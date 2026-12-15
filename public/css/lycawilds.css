@@ -160,6 +160,22 @@ body { position: relative; }
 		object-position: center;
 	}
 
+    .gene-cards {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		margin: 0.5rem;
+	}
+	.gene-cards .card {
+		flex: 1 1 max(280px, 30%);
+		min-width: 0;
+		margin: 0;
+	}
+	.gene-cards ul {
+		margin-bottom: 0;
+		padding-left: 1.25rem;
+	}
+
 /* NAVBAR ****************************************************************************************/
 
 /* A full-width bar; its links stay lined up with the page below */
