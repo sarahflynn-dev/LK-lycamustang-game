@@ -1,14 +1,12 @@
 <nav class="navbar navbar-expand-lg navbar-dark site-shell" id="headerNav">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{{ url('/') }}"
-            aria-label="{{ config('lorekeeper.settings.site_name', 'Lorekeeper') }}">
+        <a class="navbar-brand" href="{{ url('/') }}" aria-label="{{ config('lorekeeper.settings.site_name', 'Lorekeeper') }}">
             <i class="fas fa-leaf"></i>
         </a>
         {{-- Game time, in New York time (EST, or EDT in summer). site.js keeps it current. --}}
         @php $navNow = Carbon\Carbon::now('America/New_York'); @endphp
         <time class="nav-clock" datetime="{{ $navNow->toIso8601String() }}" title="Game time (New York)">{{ $navNow->format('M j, g:i A T') }}</time>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -19,35 +17,33 @@
                     <a class="nav-link" href="{{ url('/') }}"><i class="hgi hgi-stroke hgi-rounded hgi-home-07"></i>Home</a>
                 </li>
                 @if (Auth::check())
-                <li class="nav-item dropdown">
-                    <a id="queueDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown"
-                        aria-haspopup="true" aria-expanded="false" v-pre>
-                        <i class="hgi hgi-stroke hgi-rounded hgi-discover-circle"></i>Activity
-                    </a>
-                    <div class="dropdown-menu" aria-labelledby="queueDropdown">
-                        <a class="dropdown-item" href="{{ url('sightings') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Sightings
+                    <li class="nav-item dropdown">
+                        <a id="queueDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            <i class="hgi hgi-stroke hgi-rounded hgi-discover-circle"></i>Activity
                         </a>
-                        <a class="dropdown-item" href="{{ url('submissions') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-milestone"></i>Missions
-                        </a>
-                        <a class="dropdown-item" href="{{ url('shops') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-store-01"></i>Stores
-                        </a>
+                        <div class="dropdown-menu" aria-labelledby="queueDropdown">
+                            <a class="dropdown-item" href="{{ url('sightings') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Sightings
+                            </a>
+                            <a class="dropdown-item" href="{{ url('submissions') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-milestone"></i>Missions
+                            </a>
+                            <a class="dropdown-item" href="{{ url('shops') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-store-01"></i>Stores
+                            </a>
 
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('raffles') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-dices"></i>Raffles
-                        </a>
-                        <a class="dropdown-item" href="{{ url('sales') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-discount-01"></i>Sales
-                        </a>
-                    </div>
-                </li>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url('raffles') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-dices"></i>Raffles
+                            </a>
+                            <a class="dropdown-item" href="{{ url('sales') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-discount-01"></i>Sales
+                            </a>
+                        </div>
+                    </li>
                 @endif
                 <li class="nav-item dropdown">
-                    <a id="browseDropdown" class="nav-link dropdown-toggle" href="#" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                    <a id="browseDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                         <i class="hgi hgi-stroke hgi-rounded hgi-search-01"></i>Index
                     </a>
                     <div class="dropdown-menu" aria-labelledby="browseDropdown">
@@ -69,8 +65,7 @@
                     </div>
                 </li>
                 <li class="nav-item dropdown">
-                    <a id="loreDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown"
-                        aria-haspopup="true" aria-expanded="false" v-pre>
+                    <a id="loreDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                         <i class="hgi hgi-stroke hgi-rounded hgi-book-03"></i>Fieldguide
                     </a>
                     <div class="dropdown-menu" aria-labelledby="loreDropdown">
@@ -109,131 +104,125 @@
             <ul class="navbar-nav ml-auto">
                 {{-- The bell only shows while there's an unread news post --}}
                 @if (Auth::check() && Auth::user()->is_news_unread && config('lorekeeper.extensions.navbar_news_notif'))
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url('news') }}" title="Unread news" aria-label="Unread news"><i
-                            class="fa-solid fa-bell fa-shake" aria-hidden="true"></i></a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url('news') }}" title="Unread news" aria-label="Unread news"><i class="fa-solid fa-bell fa-shake" aria-hidden="true"></i></a>
+                    </li>
                 @endif
                 {{-- The tag only shows while there's an unread sale --}}
-                @if (Auth::check() && Auth::user()->is_sales_unread &&
-                config('lorekeeper.extensions.navbar_news_notif'))
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url('sales') }}" title="Unread sales" aria-label="Unread sales"><i
-                            class="fa-solid fa-tag fa-shake" aria-hidden="true"></i></a>
-                </li>
+                @if (Auth::check() && Auth::user()->is_sales_unread && config('lorekeeper.extensions.navbar_news_notif'))
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url('sales') }}" title="Unread sales" aria-label="Unread sales"><i class="fa-solid fa-tag fa-shake" aria-hidden="true"></i></a>
+                    </li>
                 @endif
                 <!-- Authentication Links -->
                 @guest
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                </li>
-                @if (Route::has('register'))
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                </li>
-                @endif
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
+                    </li>
+                    @if (Route::has('register'))
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
+                        </li>
+                    @endif
                 @else
-                @if (Auth::user()->isStaff)
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url('admin') }}"><i class="fas fa-crown"></i></a>
-                </li>
-                @endif
-                @if (Auth::user()->notifications_unread)
-                <li class="nav-item">
-                    <a class="nav-link btn btn-secondary btn-sm" href="{{ url('notifications') }}"><span
-                            class="fas fa-envelope"></span> {{ Auth::user()->notifications_unread }}</a>
-                </li>
-                @endif
+                    @if (Auth::user()->isStaff)
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url('admin') }}"><i class="fas fa-crown"></i></a>
+                        </li>
+                    @endif
+                    @if (Auth::user()->notifications_unread)
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-secondary btn-sm" href="{{ url('notifications') }}"><span class="fas fa-envelope"></span> {{ Auth::user()->notifications_unread }}</a>
+                        </li>
+                    @endif
 
-                <li class="nav-item dropdown">
-                    <a id="submitDropdown" class="nav-link dropdown-toggle" href="#" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                        Submit
-                    </a>
+                    <li class="nav-item dropdown">
+                        <a id="submitDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            Submit
+                        </a>
 
-                    <div class="dropdown-menu" aria-labelledby="submitDropdown">
-                        <a class="dropdown-item" href="{{ url('submissions/new') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-book-up-2"></i>Submit Mission
-                        </a>
-                        <a class="dropdown-item" href="{{ url('claims/new') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-upload-01"></i>Submit Claim
-                        </a>
-                        <a class="dropdown-item" href="{{ url('sightings/new') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Submit Sighting
-                        </a>
-                        <a class="dropdown-item" href="{{ url('gallery/new') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-image-upload"></i>Submit Art
-                        </a>
-                        <a class="dropdown-item" href="{{ url('imports/new') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-dna-01"></i>Submit Geno
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('reports/new') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-file-text"></i>Submit Report
-                        </a>
-                    </div>
-                </li>
+                        <div class="dropdown-menu" aria-labelledby="submitDropdown">
+                            <a class="dropdown-item" href="{{ url('submissions/new') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-book-up-2"></i>Submit Mission
+                            </a>
+                            <a class="dropdown-item" href="{{ url('claims/new') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-upload-01"></i>Submit Claim
+                            </a>
+                            <a class="dropdown-item" href="{{ url('sightings/new') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Submit Sighting
+                            </a>
+                            <a class="dropdown-item" href="{{ url('gallery/new') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-image-upload"></i>Submit Art
+                            </a>
+                            <a class="dropdown-item" href="{{ url('imports/new') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-dna-01"></i>Submit Geno
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url('reports/new') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-file-text"></i>Submit Report
+                            </a>
+                        </div>
+                    </li>
 
-                <li class="nav-item dropdown">
-                    <a id="userDropdown" class="nav-link dropdown-toggle" href="{{ Auth::user()->url }}" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                        {{ Auth::user()->name }} <span class="caret"></span>
-                    </a>
+                    <li class="nav-item dropdown">
+                        <a id="userDropdown" class="nav-link dropdown-toggle" href="{{ Auth::user()->url }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            {{ Auth::user()->name }} <span class="caret"></span>
+                        </a>
 
-                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="{{ Auth::user()->url }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-profile-02"></i>Profile
-                        </a>
-                        <a class="dropdown-item" href="{{ url('notifications') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-mail-01"></i>Notifications
-                        </a>
-                        <a class="dropdown-item" href="{{ url('account/bookmarks') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-bookmark-01"></i>Bookmarks
-                        </a>
-                        <a class="dropdown-item" href="{{ url('account/settings') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-settings-02"></i>Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('mustangs') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-horse-head"></i>{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Mustangs' }}
-                        </a>
-                        <a class="dropdown-item" href="{{ url('mustangs/genos') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-dna-01"></i>Genos
-                        </a>
-                        <a class="dropdown-item" href="{{ url('characters') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-users-round"></i>Characters
-                        </a>
-                        <a class="dropdown-item" href="{{ url('inventory') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-briefcase-business"></i>Inventory
-                        </a>
-                        <a class="dropdown-item" href="{{ url('bank') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-wallet-01"></i>Wallet
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('designs') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-swatch"></i>Designs
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('claims') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-download-01"></i>Claims
-                        </a>
-                        <a class="dropdown-item" href="{{ url('mustangs/transfers/incoming') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-move-right"></i>Transfers
-                        </a>
-                        <a class="dropdown-item" href="{{ url('trades/open') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-arrow-reload-horizontal"></i>Trades
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                            <a class="dropdown-item" href="{{ Auth::user()->url }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-profile-02"></i>Profile
+                            </a>
+                            <a class="dropdown-item" href="{{ url('notifications') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-mail-01"></i>Notifications
+                            </a>
+                            <a class="dropdown-item" href="{{ url('account/bookmarks') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-bookmark-01"></i>Bookmarks
+                            </a>
+                            <a class="dropdown-item" href="{{ url('account/settings') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-settings-02"></i>Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url('mustangs') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-horse-head"></i>{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Mustangs' }}
+                            </a>
+                            <a class="dropdown-item" href="{{ url('mustangs/genos') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-dna-01"></i>Genos
+                            </a>
+                            <a class="dropdown-item" href="{{ url('characters') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-users-round"></i>Characters
+                            </a>
+                            <a class="dropdown-item" href="{{ url('inventory') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-briefcase-business"></i>Inventory
+                            </a>
+                            <a class="dropdown-item" href="{{ url('bank') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-wallet-01"></i>Wallet
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url('designs') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-swatch"></i>Designs
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url('claims') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-download-01"></i>Claims
+                            </a>
+                            <a class="dropdown-item" href="{{ url('mustangs/transfers/incoming') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-move-right"></i>Transfers
+                            </a>
+                            <a class="dropdown-item" href="{{ url('trades/open') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-arrow-reload-horizontal"></i>Trades
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
                                                 document.getElementById('logout-form').submit();">
-                            {{ __('Logout') }}
-                        </a>
+                                {{ __('Logout') }}
+                            </a>
 
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                            @csrf
-                        </form>
-                    </div>
-                </li>
+                            <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                                @csrf
+                            </form>
+                        </div>
+                    </li>
                 @endguest
             </ul>
         </div>

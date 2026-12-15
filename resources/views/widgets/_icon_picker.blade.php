@@ -68,7 +68,8 @@
                     .append($('<i aria-hidden="true"></i>').addClass(style + ' fa-' + name))
                     .appendTo($grid);
             });
-            $('#iconPickerCount').text(matches.length > limit ? 'Showing ' + limit + ' of ' + matches.length + ' icons. Search to narrow them down.' : matches.length ? matches.length + ' icon' + (matches.length == 1 ? '' : 's') : 'No icons found.');
+            $('#iconPickerCount').text(matches.length > limit ? 'Showing ' + limit + ' of ' + matches.length + ' icons. Search to narrow them down.' : matches.length ? matches.length + ' icon' + (matches.length == 1 ? '' : 's') :
+                'No icons found.');
         }
 
         $(function() {
