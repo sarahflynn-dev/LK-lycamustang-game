@@ -342,6 +342,24 @@ class StoryManager extends Service {
         return $effect->only(['id', 'name', 'type', 'motion', 'color', 'amount', 'speed', 'opacity']) + ['url' => $effect->imageUrl];
     }
 
+    /**********************************************************************************************
+
+        CHOICES, COLLECTING AND GIVING
+
+    **********************************************************************************************/
+
+    /**
+     * Finds the item or currency a page or choice uses.
+     *
+     * @param string $type
+     * @param int    $id
+     *
+     * @return Currency|Item|null
+     */
+    public static function findAsset($type, $id) {
+        return $type == 'Item' ? Item::find($id) : Currency::where('is_user_owned', 1)->find($id);
+    }
+
     /**
      * Gets the picture, dialogue and sound of a page.
      *
@@ -691,24 +709,6 @@ class StoryManager extends Service {
             'rewards'        => collect($granted)->flatMap(fn ($group) => collect($group)->map(fn ($asset) => $asset['quantity'].' '.$asset['asset']->name)->values())->values()->all(),
             'created_at'     => Carbon::now(),
         ]);
-    }
-
-    /**********************************************************************************************
-
-        CHOICES, COLLECTING AND GIVING
-
-    **********************************************************************************************/
-
-    /**
-     * Finds the item or currency a page or choice uses.
-     *
-     * @param string $type
-     * @param int    $id
-     *
-     * @return Currency|Item|null
-     */
-    public static function findAsset($type, $id) {
-        return $type == 'Item' ? Item::find($id) : Currency::where('is_user_owned', 1)->find($id);
     }
 
     /**

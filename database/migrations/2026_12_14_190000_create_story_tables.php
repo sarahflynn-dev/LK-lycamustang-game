@@ -7,16 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
     /**
-     * Every table, parents first. They're dropped in reverse.
-     */
-    private const TABLES = [
-        'story_sprite_sets', 'story_sprites', 'story_backgrounds', 'story_tracks', 'story_effects',
-        'story_storylines', 'story_points', 'story_endings', 'story_ending_rewards', 'story_chapters', 'story_routes', 'story_episodes',
-        'story_pages', 'story_page_sprites', 'story_page_effects', 'story_choices', 'story_exits',
-        'story_playthroughs', 'story_steps', 'story_ending_claims', 'story_collections',
-    ];
-
-    /**
      * Run the migrations.
      */
     public function up(): void {
@@ -276,4 +266,13 @@ return new class extends Migration {
             Schema::dropIfExists($table);
         }
     }
+    /**
+     * Every table, parents first. They're dropped in reverse.
+     */
+    private const TABLES = [
+        'story_sprite_sets', 'story_sprites', 'story_backgrounds', 'story_tracks', 'story_effects',
+        'story_storylines', 'story_points', 'story_endings', 'story_ending_rewards', 'story_chapters', 'story_routes', 'story_episodes',
+        'story_pages', 'story_page_sprites', 'story_page_effects', 'story_choices', 'story_exits',
+        'story_playthroughs', 'story_steps', 'story_ending_claims', 'story_collections',
+    ];
 };

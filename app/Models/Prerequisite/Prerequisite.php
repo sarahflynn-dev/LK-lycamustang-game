@@ -14,28 +14,20 @@ use App\Models\User\UserItem;
 
 class Prerequisite extends Model {
     /**
-     * The things that can be required. Handler Roles are the categories human characters are placed in.
+     * The attributes that are mass assignable.
      *
      * @var array
      */
-    public const TYPES = [
-        'Role'      => CharacterCategory::class,
-        'Storyline' => StoryStoryline::class,
-        'Mission'   => Mission::class,
-        'Item'      => Item::class,
+    protected $fillable = [
+        'object_type', 'object_id', 'requirement_type', 'requirement_id', 'quantity',
     ];
 
     /**
-     * What each type is called on forms.
+     * The table associated with the model.
      *
-     * @var array
+     * @var string
      */
-    public const LABELS = [
-        'Role'      => 'Handler Role',
-        'Storyline' => 'Completed Storyline',
-        'Mission'   => 'Completed Mission',
-        'Item'      => 'Item in Inventory',
-    ];
+    protected $table = 'prerequisites';
 
     /**
      * Validation rules for forms with prerequisites.
@@ -59,22 +51,6 @@ class Prerequisite extends Model {
         'prerequisites.*.id'       => 'prerequisite',
         'prerequisites.*.quantity' => 'prerequisite quantity',
     ];
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'object_type', 'object_id', 'requirement_type', 'requirement_id', 'quantity',
-    ];
-
-    /**
-     * The table associated with the model.
-     *
-     * @var string
-     */
-    protected $table = 'prerequisites';
 
     /**
      * Get what is required.
@@ -156,4 +132,27 @@ class Prerequisite extends Model {
     private function countOwned($user) {
         return (int) UserItem::where('user_id', $user->id)->where('item_id', $this->requirement_id)->sum('count');
     }
+    /**
+     * The things that can be required. Handler Roles are the categories human characters are placed in.
+     *
+     * @var array
+     */
+    public const TYPES = [
+        'Role'      => CharacterCategory::class,
+        'Storyline' => StoryStoryline::class,
+        'Mission'   => Mission::class,
+        'Item'      => Item::class,
+    ];
+
+    /**
+     * What each type is called on forms.
+     *
+     * @var array
+     */
+    public const LABELS = [
+        'Role'      => 'Handler Role',
+        'Storyline' => 'Completed Storyline',
+        'Mission'   => 'Completed Mission',
+        'Item'      => 'Item in Inventory',
+    ];
 }

@@ -1221,29 +1221,6 @@ class MustangManager extends Service {
     }
 
     /**
-     * Checks the custom art chosen on a mustang's profile, and gets the profile fields for it.
-     *
-     * @param array   $data
-     * @param Mustang $mustang
-     *
-     * @return array
-     */
-    private function customArtData($data, $mustang) {
-        $type = $data['custom_art_type'] ?? 'none';
-        $fields = ['custom_art_type' => null, 'custom_gallery_submission_id' => null, 'custom_art_url' => null, 'custom_art_credit' => null];
-        if ($type == 'gallery') {
-            if (!$mustang->profile->customArtChoices()->contains('id', $data['custom_gallery_submission_id'] ?? null)) {
-                throw new \Exception('Please choose an accepted Gallery picture that features this mustang.');
-            }
-            $fields = ['custom_art_type' => 'gallery', 'custom_gallery_submission_id' => (int) $data['custom_gallery_submission_id']] + $fields;
-        } elseif ($type == 'link') {
-            $fields = ['custom_art_type' => 'link', 'custom_art_url' => trim($data['custom_art_url']), 'custom_art_credit' => trim($data['custom_art_credit'])] + $fields;
-        }
-
-        return $fields;
-    }
-
-    /**
      * Deletes a mustang.
      *
      * @param Mustang $mustang
@@ -1739,6 +1716,29 @@ class MustangManager extends Service {
             $data,
             'user'
         );
+    }
+
+    /**
+     * Checks the custom art chosen on a mustang's profile, and gets the profile fields for it.
+     *
+     * @param array   $data
+     * @param Mustang $mustang
+     *
+     * @return array
+     */
+    private function customArtData($data, $mustang) {
+        $type = $data['custom_art_type'] ?? 'none';
+        $fields = ['custom_art_type' => null, 'custom_gallery_submission_id' => null, 'custom_art_url' => null, 'custom_art_credit' => null];
+        if ($type == 'gallery') {
+            if (!$mustang->profile->customArtChoices()->contains('id', $data['custom_gallery_submission_id'] ?? null)) {
+                throw new \Exception('Please choose an accepted Gallery picture that features this mustang.');
+            }
+            $fields = ['custom_art_type' => 'gallery', 'custom_gallery_submission_id' => (int) $data['custom_gallery_submission_id']] + $fields;
+        } elseif ($type == 'link') {
+            $fields = ['custom_art_type' => 'link', 'custom_art_url' => trim($data['custom_art_url']), 'custom_art_credit' => trim($data['custom_art_credit'])] + $fields;
+        }
+
+        return $fields;
     }
 
     /**

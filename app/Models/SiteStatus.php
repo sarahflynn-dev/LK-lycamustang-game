@@ -4,19 +4,6 @@ namespace App\Models;
 
 class SiteStatus extends Model {
     /**
-     * The Bootstrap alert styles the banner can use.
-     */
-    public const STYLES = [
-        'info'      => 'Info',
-        'success'   => 'Success',
-        'warning'   => 'Warning',
-        'danger'    => 'Danger',
-        'secondary' => 'Secondary',
-        'light'     => 'Light',
-        'dark'      => 'Dark',
-    ];
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -66,4 +53,16 @@ class SiteStatus extends Model {
     public static function current() {
         return self::first() ?? new self;
     }
+    /**
+     * The Bootstrap alert styles the banner can use.
+     */
+    public const STYLES = [
+        'info'      => 'Info',
+        'success'   => 'Success',
+        'warning'   => 'Warning',
+        'danger'    => 'Danger',
+        'secondary' => 'Secondary',
+        'light'     => 'Light',
+        'dark'      => 'Dark',
+    ];
 }

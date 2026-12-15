@@ -261,18 +261,6 @@ class StorylineController extends StoryAdminController {
         return $this->respond($service, $service->saveEnding(StoryEnding::findOrFail($id), $data, Auth::user()), 'Ending saved.');
     }
 
-    /**
-     * Finds a chapter, route, episode or ending.
-     *
-     * @param string $type
-     * @param int    $id
-     *
-     * @return \App\Models\Model
-     */
-    private function findPart($type, $id) {
-        return StoryService::PARTS[$type][0]::findOrFail($id);
-    }
-
     /**********************************************************************************************
 
         EPISODES AND PAGES
@@ -499,16 +487,6 @@ class StorylineController extends StoryAdminController {
         return response()->json($playthrough ? $manager->getLog($playthrough) : []);
     }
 
-    /**
-     * @param StoryStoryline $storyline
-     * @param int            $id
-     *
-     * @return StoryPage
-     */
-    private function findPage($storyline, $id) {
-        return StoryPage::whereHas('episode.route.chapter', fn ($query) => $query->where('storyline_id', $storyline->id))->findOrFail($id);
-    }
-
     /**********************************************************************************************
 
         PLAYER PROGRESS
@@ -540,5 +518,27 @@ class StorylineController extends StoryAdminController {
      */
     public function postReset(StoryService $service, $id) {
         return $this->respond($service, $service->resetPlaythrough(StoryPlaythrough::findOrFail($id), Auth::user()), 'Progress reset. They can start this storyline over.');
+    }
+
+    /**
+     * Finds a chapter, route, episode or ending.
+     *
+     * @param string $type
+     * @param int    $id
+     *
+     * @return \App\Models\Model
+     */
+    private function findPart($type, $id) {
+        return StoryService::PARTS[$type][0]::findOrFail($id);
+    }
+
+    /**
+     * @param StoryStoryline $storyline
+     * @param int            $id
+     *
+     * @return StoryPage
+     */
+    private function findPage($storyline, $id) {
+        return StoryPage::whereHas('episode.route.chapter', fn ($query) => $query->where('storyline_id', $storyline->id))->findOrFail($id);
     }
 }

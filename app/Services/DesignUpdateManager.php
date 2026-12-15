@@ -870,102 +870,6 @@ class DesignUpdateManager extends Service {
     }
 
     /**
-     * Uses up the items and currency attached to a request as it's approved. Currency was taken when it was attached,
-     * so this only logs it.
-     *
-     * @param MustangDesignUpdate $request
-     * @param User                $user    the staff member approving it
-     */
-    private function consumeAddons($request, $user) {
-        $type = $request->isRegistration ? 'Mustang Registered' : ($request->mustang->is_geno ? 'Geno Design Approved' : 'Mustang Design Updated');
-        $what = $request->isRegistration ? 'registration' : ($request->mustang->is_geno ? 'Geno design approval' : 'mustang design update');
-        // Remove any added items/currency
-        // Currency has already been removed, so no action required
-        // However logs need to be added for each of these
-        $requestData = $request->data;
-        $inventoryManager = new InventoryManager;
-        if (isset($requestData['user']) && isset($requestData['user']['user_items'])) {
-            $stacks = $requestData['user']['user_items'];
-            foreach ($requestData['user']['user_items'] as $userItemId=> $quantity) {
-                $userItemRow = UserItem::find($userItemId);
-                if (!$userItemRow) {
-                    throw new \Exception('Cannot return an invalid item. ('.$userItemId.')');
-                }
-                if ($userItemRow->update_count < $quantity) {
-                    throw new \Exception('Cannot return more items than was held. ('.$userItemId.')');
-                }
-                $userItemRow->update_count -= $quantity;
-                $userItemRow->save();
-            }
-
-            $staff = $user;
-            foreach ($stacks as $stackId=> $quantity) {
-                $stack = UserItem::find($stackId);
-                $user = User::find($request->user_id);
-                if (!$inventoryManager->debitStack($user, $type, ['data' => 'Item used in '.$what.' (<a href="'.$request->url.'">#'.$request->id.'</a>)'], $stack, $quantity)) {
-                    throw new \Exception('Failed to create log for item stack.');
-                }
-            }
-            $user = $staff;
-        }
-        $currencyManager = new CurrencyManager;
-        if (isset($requestData['user']['currencies']) && $requestData['user']['currencies']) {
-            foreach ($requestData['user']['currencies'] as $currencyId=> $quantity) {
-                $currency = Currency::find($currencyId);
-                if (!$currencyManager->createLog(
-                    $request->user_id,
-                    'User',
-                    null,
-                    null,
-                    $type,
-                    'Used in '.$what.' (<a href="'.$request->url.'">#'.$request->id.'</a>)',
-                    $currencyId,
-                    $quantity
-                )) {
-                    throw new \Exception('Failed to create log for user currency.');
-                }
-            }
-        }
-        if (isset($requestData['mustang']['currencies']) && $requestData['mustang']['currencies']) {
-            foreach ($requestData['mustang']['currencies'] as $currencyId=> $quantity) {
-                $currency = Currency::find($currencyId);
-                if (!$currencyManager->createLog(
-                    $request->mustang_id,
-                    'Mustang',
-                    null,
-                    null,
-                    $type,
-                    'Used in '.$what.' (<a href="'.$request->url.'">#'.$request->id.'</a>)',
-                    $currencyId,
-                    $quantity
-                )) {
-                    throw new \Exception('Failed to create log for mustang currency.');
-                }
-            }
-        }
-    }
-
-    /**
-     * Takes the registration fee as a request is submitted, and records it on the request.
-     *
-     * @param MustangDesignUpdate $request
-     */
-    private function chargeFee($request) {
-        [$currency, $amount] = $request->mustang->registrationFee;
-        if ($amount <= 0) {
-            return;
-        }
-        if (!$currency) {
-            throw new \Exception('The registration fee isn\'t set up properly. Please contact staff.');
-        }
-        if (!(new CurrencyManager)->debitCurrency($request->user, null, 'Registration Fee', 'Fee for <a href="'.$request->url.'">registration #'.$request->id.'</a>', $currency, $amount)) {
-            throw new \Exception('You need '.strip_tags($currency->display($amount)).' to submit this registration.');
-        }
-        $request->fee_currency_id = $currency->id;
-        $request->fee_amount = $amount;
-    }
-
-    /**
      * Gives back a registration fee, when staff reject a request or send it back to be edited.
      *
      * @param MustangDesignUpdate $request
@@ -981,21 +885,6 @@ class DesignUpdateManager extends Service {
         $request->fee_currency_id = null;
         $request->fee_amount = null;
         $request->save();
-    }
-
-    /**
-     * Checks that a Registered Title is free: no other mustang has it, and no other registration waiting for staff asks for it.
-     *
-     * @param string              $title
-     * @param MustangDesignUpdate $request
-     */
-    private function checkTitle($title, $request) {
-        if (Mustang::where('registered_name', $title)->where('id', '!=', $request->mustang_id)->exists()) {
-            throw new \Exception('Another mustang already has the title '.e($title).'. Please choose another.');
-        }
-        if (MustangDesignUpdate::where('update_type', 'Mustang')->where('status', 'Pending')->where('id', '!=', $request->id)->where('registered_name', $title)->exists()) {
-            throw new \Exception('Another registration waiting for approval has asked for the title '.e($title).'. Please choose another.');
-        }
     }
 
     /**
@@ -1095,5 +984,116 @@ class DesignUpdateManager extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Uses up the items and currency attached to a request as it's approved. Currency was taken when it was attached,
+     * so this only logs it.
+     *
+     * @param MustangDesignUpdate $request
+     * @param User                $user    the staff member approving it
+     */
+    private function consumeAddons($request, $user) {
+        $type = $request->isRegistration ? 'Mustang Registered' : ($request->mustang->is_geno ? 'Geno Design Approved' : 'Mustang Design Updated');
+        $what = $request->isRegistration ? 'registration' : ($request->mustang->is_geno ? 'Geno design approval' : 'mustang design update');
+        // Remove any added items/currency
+        // Currency has already been removed, so no action required
+        // However logs need to be added for each of these
+        $requestData = $request->data;
+        $inventoryManager = new InventoryManager;
+        if (isset($requestData['user']) && isset($requestData['user']['user_items'])) {
+            $stacks = $requestData['user']['user_items'];
+            foreach ($requestData['user']['user_items'] as $userItemId=> $quantity) {
+                $userItemRow = UserItem::find($userItemId);
+                if (!$userItemRow) {
+                    throw new \Exception('Cannot return an invalid item. ('.$userItemId.')');
+                }
+                if ($userItemRow->update_count < $quantity) {
+                    throw new \Exception('Cannot return more items than was held. ('.$userItemId.')');
+                }
+                $userItemRow->update_count -= $quantity;
+                $userItemRow->save();
+            }
+
+            $staff = $user;
+            foreach ($stacks as $stackId=> $quantity) {
+                $stack = UserItem::find($stackId);
+                $user = User::find($request->user_id);
+                if (!$inventoryManager->debitStack($user, $type, ['data' => 'Item used in '.$what.' (<a href="'.$request->url.'">#'.$request->id.'</a>)'], $stack, $quantity)) {
+                    throw new \Exception('Failed to create log for item stack.');
+                }
+            }
+            $user = $staff;
+        }
+        $currencyManager = new CurrencyManager;
+        if (isset($requestData['user']['currencies']) && $requestData['user']['currencies']) {
+            foreach ($requestData['user']['currencies'] as $currencyId=> $quantity) {
+                $currency = Currency::find($currencyId);
+                if (!$currencyManager->createLog(
+                    $request->user_id,
+                    'User',
+                    null,
+                    null,
+                    $type,
+                    'Used in '.$what.' (<a href="'.$request->url.'">#'.$request->id.'</a>)',
+                    $currencyId,
+                    $quantity
+                )) {
+                    throw new \Exception('Failed to create log for user currency.');
+                }
+            }
+        }
+        if (isset($requestData['mustang']['currencies']) && $requestData['mustang']['currencies']) {
+            foreach ($requestData['mustang']['currencies'] as $currencyId=> $quantity) {
+                $currency = Currency::find($currencyId);
+                if (!$currencyManager->createLog(
+                    $request->mustang_id,
+                    'Mustang',
+                    null,
+                    null,
+                    $type,
+                    'Used in '.$what.' (<a href="'.$request->url.'">#'.$request->id.'</a>)',
+                    $currencyId,
+                    $quantity
+                )) {
+                    throw new \Exception('Failed to create log for mustang currency.');
+                }
+            }
+        }
+    }
+
+    /**
+     * Takes the registration fee as a request is submitted, and records it on the request.
+     *
+     * @param MustangDesignUpdate $request
+     */
+    private function chargeFee($request) {
+        [$currency, $amount] = $request->mustang->registrationFee;
+        if ($amount <= 0) {
+            return;
+        }
+        if (!$currency) {
+            throw new \Exception('The registration fee isn\'t set up properly. Please contact staff.');
+        }
+        if (!(new CurrencyManager)->debitCurrency($request->user, null, 'Registration Fee', 'Fee for <a href="'.$request->url.'">registration #'.$request->id.'</a>', $currency, $amount)) {
+            throw new \Exception('You need '.strip_tags($currency->display($amount)).' to submit this registration.');
+        }
+        $request->fee_currency_id = $currency->id;
+        $request->fee_amount = $amount;
+    }
+
+    /**
+     * Checks that a Registered Title is free: no other mustang has it, and no other registration waiting for staff asks for it.
+     *
+     * @param string              $title
+     * @param MustangDesignUpdate $request
+     */
+    private function checkTitle($title, $request) {
+        if (Mustang::where('registered_name', $title)->where('id', '!=', $request->mustang_id)->exists()) {
+            throw new \Exception('Another mustang already has the title '.e($title).'. Please choose another.');
+        }
+        if (MustangDesignUpdate::where('update_type', 'Mustang')->where('status', 'Pending')->where('id', '!=', $request->id)->where('registered_name', $title)->exists()) {
+            throw new \Exception('Another registration waiting for approval has asked for the title '.e($title).'. Please choose another.');
+        }
     }
 }

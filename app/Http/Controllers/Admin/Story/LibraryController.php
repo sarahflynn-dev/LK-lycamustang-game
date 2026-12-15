@@ -15,8 +15,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class LibraryController extends StoryAdminController {
-    private const COLOR = ['required', 'regex:/^#[0-9a-fA-F]{6}$/'];
-
     /**********************************************************************************************
 
         SPRITE SETS
@@ -239,4 +237,5 @@ class LibraryController extends StoryAdminController {
 
         return $this->respond($service, $service->deleteFromLibrary($class::findOrFail($id), Auth::user()), 'Deleted.', $isOwnPage ? url('admin/story/'.$type) : null);
     }
+    private const COLOR = ['required', 'regex:/^#[0-9a-fA-F]{6}$/'];
 }

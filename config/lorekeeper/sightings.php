@@ -30,8 +30,8 @@ return [
         'caught'  => 'You managed to net the mustang! With the help of local rangers, you load the wild horse onto a trailer and start to head back to your home facility.',
         // Shown instead of the one above to users without a Facility
         'caught_herd' => 'You managed to net the mustang! With the help of local rangers, you load the wild horse onto a trailer and head out to release it with your herd.',
-        'lost'    => 'Someone else caught this mustang before you could reach it.',
-        'give_up' => 'You call off the chase, and the mustang disappears from view.',
+        'lost'        => 'Someone else caught this mustang before you could reach it.',
+        'give_up'     => 'You call off the chase, and the mustang disappears from view.',
     ],
 
     // Both choices always have the same chance of success.

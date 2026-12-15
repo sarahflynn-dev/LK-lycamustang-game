@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangImage;
 use Illuminate\Console\Command;
-use Intervention\Image\Facades\Image;
 
 class WatermarkOldImages extends Command {
     /**

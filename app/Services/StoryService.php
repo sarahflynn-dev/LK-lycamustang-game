@@ -24,54 +24,6 @@ use App\Models\User\User;
 use Illuminate\Support\Facades\DB;
 
 class StoryService extends Service {
-    /*
-    |--------------------------------------------------------------------------
-    | Story Service
-    |--------------------------------------------------------------------------
-    |
-    | Handles everything staff make for Story Mode: the art, music and effects
-    | libraries, and storylines with their chapters, routes, episodes and pages.
-    |
-    */
-
-    /**
-     * The parts that make up a storyline: their model, the column that holds their parent, and their parent's model.
-     */
-    public const PARTS = [
-        'chapters' => [StoryChapter::class, 'storyline_id', StoryStoryline::class],
-        'endings'  => [StoryEnding::class, 'storyline_id', StoryStoryline::class],
-        'routes'   => [StoryRoute::class, 'chapter_id', StoryChapter::class],
-        'episodes' => [StoryEpisode::class, 'route_id', StoryRoute::class],
-        'pages'    => [StoryPage::class, 'episode_id', StoryEpisode::class],
-    ];
-
-    /**
-     * Runs a change, undoing all of it if any part fails.
-     *
-     * @param \App\Models\User\User $user
-     * @param string                $action
-     * @param callable              $change returns the thing that was changed
-     *
-     * @return mixed
-     */
-    private function change($user, $action, $change) {
-        DB::beginTransaction();
-
-        try {
-            $result = $change();
-            $name = is_object($result) ? ($result->name ?? 'a page') : $result;
-            if (!$this->logAdminAction($user, $action, $action.': '.e($name))) {
-                throw new \Exception('Failed to log admin action.');
-            }
-
-            return $this->commitReturn($result);
-        } catch (\Exception $e) {
-            $this->setError('error', $e->getMessage());
-        }
-
-        return $this->rollbackReturn(false);
-    }
-
     /**********************************************************************************************
 
         LIBRARIES
@@ -81,9 +33,9 @@ class StoryService extends Service {
     /**
      * Creates or edits a sprite set. New sets need a default sprite.
      *
-     * @param StorySpriteSet|null   $set
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param StorySpriteSet|null $set
+     * @param array               $data
+     * @param User                $user
      *
      * @return bool|StorySpriteSet
      */
@@ -108,10 +60,10 @@ class StoryService extends Service {
     /**
      * Adds a sprite to a set, or edits one.
      *
-     * @param StorySpriteSet        $set
-     * @param StorySprite|null      $sprite
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param StorySpriteSet   $set
+     * @param StorySprite|null $sprite
+     * @param array            $data
+     * @param User             $user
      *
      * @return bool|StorySprite
      */
@@ -137,9 +89,9 @@ class StoryService extends Service {
     /**
      * Creates or edits a background.
      *
-     * @param StoryBackground|null  $background
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param StoryBackground|null $background
+     * @param array                $data
+     * @param User                 $user
      *
      * @return bool|StoryBackground
      */
@@ -162,9 +114,9 @@ class StoryService extends Service {
     /**
      * Creates or edits a track: music, or a short sound.
      *
-     * @param StoryTrack|null       $track
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param StoryTrack|null $track
+     * @param array           $data
+     * @param User            $user
      *
      * @return bool|StoryTrack
      */
@@ -192,9 +144,9 @@ class StoryService extends Service {
     /**
      * Creates or edits an effect. Uploaded images have the type "image", and the rest are built-in effects.
      *
-     * @param StoryEffect|null      $effect
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param StoryEffect|null $effect
+     * @param array            $data
+     * @param User             $user
      *
      * @return bool|StoryEffect
      */
@@ -225,8 +177,8 @@ class StoryService extends Service {
     /**
      * Deletes something from the libraries, unless a page uses it.
      *
-     * @param \App\Models\Model     $model
-     * @param \App\Models\User\User $user
+     * @param \App\Models\Model $model
+     * @param User              $user
      *
      * @return bool
      */
@@ -248,6 +200,631 @@ class StoryService extends Service {
 
             return $name;
         });
+    }
+
+    /**********************************************************************************************
+
+        STORYLINES
+
+    **********************************************************************************************/
+
+    /**
+     * Creates or edits a storyline and its points.
+     *
+     * @param StoryStoryline|null $storyline
+     * @param array               $data
+     * @param User                $user
+     *
+     * @return bool|StoryStoryline
+     */
+    public function saveStoryline($storyline, $data, $user) {
+        return $this->change($user, $storyline ? 'Updated Storyline' : 'Created Storyline', function () use ($storyline, $data) {
+            $fields = [
+                'name'               => $data['name'],
+                'summary'            => $data['summary'] ?? null,
+                'description'        => $data['description'] ?? null,
+                'parsed_description' => !empty($data['description']) ? parse($data['description']) : null,
+            ];
+
+            if ($storyline) {
+                $storyline->update($fields);
+                $this->savePoints($storyline, $data['points'] ?? []);
+            } else {
+                $storyline = StoryStoryline::create($fields + ['is_published' => 0, 'sort' => StoryStoryline::max('sort') + 1]);
+                // Something to start writing in
+                $chapter = StoryChapter::create(['storyline_id' => $storyline->id, 'name' => 'Chapter 1', 'sort' => 0]);
+                $route = StoryRoute::create(['chapter_id' => $chapter->id, 'name' => 'Main', 'sort' => 0]);
+                StoryEpisode::create(['route_id' => $route->id, 'name' => 'Episode 1', 'sort' => 0, 'is_published' => 0]);
+            }
+            (new PrerequisiteService)->save($storyline, $data['prerequisites'] ?? []);
+            $this->saveOptionalImage($storyline, $data);
+
+            return $storyline;
+        });
+    }
+
+    /**
+     * Publishes or hides a storyline. It has to pass the story check first.
+     *
+     * @param StoryStoryline $storyline
+     * @param bool           $isPublished
+     * @param User           $user
+     *
+     * @return bool|StoryStoryline
+     */
+    public function publishStoryline($storyline, $isPublished, $user) {
+        return $this->change($user, $isPublished ? 'Published Storyline' : 'Hid Storyline', function () use ($storyline, $isPublished) {
+            if ($isPublished && $this->check($storyline)['errors']) {
+                throw new \Exception('Please fix the problems in the story check before publishing.');
+            }
+            $storyline->update(['is_published' => $isPublished]);
+
+            return $storyline;
+        });
+    }
+
+    /**
+     * Deletes a storyline that nobody has played.
+     *
+     * @param StoryStoryline $storyline
+     * @param User           $user
+     *
+     * @return bool
+     */
+    public function deleteStoryline($storyline, $user) {
+        return $this->change($user, 'Deleted Storyline', function () use ($storyline) {
+            if ($storyline->playthroughs()->exists()) {
+                throw new \Exception('Players have progress in this storyline, so it can\'t be deleted. You can hide it instead.');
+            }
+            (new PrerequisiteService)->checkUnused('Storyline', $storyline->id);
+            foreach ($storyline->endings as $ending) {
+                $this->checkUnclaimed($ending);
+            }
+
+            $images = collect($storyline->endings)->push($storyline)->filter(fn ($model) => $model->image_hash)->map(fn ($model) => $model->imagePath.'/'.$model->imageFileName)->all();
+            $name = $storyline->name;
+            $storyline->prerequisites()->delete();
+            $storyline->delete();
+            array_map([$this, 'removeFile'], $images);
+
+            return $name;
+        });
+    }
+
+    /**********************************************************************************************
+
+        CHAPTERS, ROUTES, EPISODES AND ENDINGS
+
+    **********************************************************************************************/
+
+    /**
+     * Adds a chapter, route, episode or ending to the end of its list.
+     *
+     * @param string $type
+     * @param int    $parentId
+     * @param string $name
+     * @param User   $user
+     *
+     * @return \App\Models\Model|bool
+     */
+    public function addPart($type, $parentId, $name, $user) {
+        return $this->change($user, 'Added Story '.ucfirst($type), function () use ($type, $parentId, $name) {
+            [$class, $key, $parentClass] = self::PARTS[$type];
+            $parentClass::findOrFail($parentId);
+            $part = $class::create([$key => $parentId, 'name' => $name, 'sort' => ($class::where($key, $parentId)->max('sort') ?? -1) + 1]);
+            if ($type == 'chapters') {
+                StoryRoute::create(['chapter_id' => $part->id, 'name' => 'Main', 'sort' => 0]);
+            }
+
+            return $part;
+        });
+    }
+
+    /**
+     * Renames a chapter, route or episode, and publishes or hides episodes.
+     *
+     * @param string            $type
+     * @param \App\Models\Model $part
+     * @param array             $data
+     * @param User              $user
+     *
+     * @return \App\Models\Model|bool
+     */
+    public function updatePart($type, $part, $data, $user) {
+        return $this->change($user, 'Updated Story '.ucfirst($type), function () use ($type, $part, $data) {
+            $fields = ['name' => $data['name']];
+            if ($type == 'episodes') {
+                $fields['is_published'] = !empty($data['is_published']);
+                if ($fields['is_published'] && !$part->pages()->exists()) {
+                    throw new \Exception('Add at least one page before publishing this episode.');
+                }
+            }
+            $part->update($fields);
+
+            return $part;
+        });
+    }
+
+    /**
+     * Saves a new order for storylines, or for one parent's chapters, routes, episodes, pages or endings.
+     *
+     * @param string $type
+     * @param array  $ids
+     * @param User   $user
+     *
+     * @return bool
+     */
+    public function sort($type, $ids, $user) {
+        return (bool) $this->change($user, 'Sorted Story '.ucfirst($type), function () use ($type, $ids) {
+            [$class, $key] = $type == 'storylines' ? [StoryStoryline::class, null] : self::PARTS[$type];
+            $parts = $class::whereIn('id', $ids)->get();
+            if ($parts->count() != count(array_unique($ids)) || ($key && $parts->pluck($key)->unique()->count() != 1)) {
+                throw new \Exception('This list has changed since you opened it. Please refresh and try again.');
+            }
+            foreach (array_values($ids) as $sort => $id) {
+                $class::where('id', $id)->update(['sort' => $sort]);
+            }
+
+            return 'New order';
+        });
+    }
+
+    /**
+     * Deletes a chapter, route, episode or ending, unless players or other parts of the story depend on it.
+     *
+     * @param string            $type
+     * @param \App\Models\Model $part
+     * @param User              $user
+     *
+     * @return bool
+     */
+    public function deletePart($type, $part, $user) {
+        return $this->change($user, 'Deleted Story '.ucfirst($type), function () use ($type, $part) {
+            $image = null;
+            if ($type == 'endings') {
+                $this->checkUnclaimed($part);
+                $this->checkNotTargeted(['ending' => [$part->id]]);
+                if (StoryPlaythrough::where('ending_id', $part->id)->exists()) {
+                    throw new \Exception('Players have already reached this ending, so it can\'t be deleted.');
+                }
+                $image = $part->image_hash ? $part->imagePath.'/'.$part->imageFileName : null;
+            } else {
+                $routes = $type == 'chapters' ? $part->routes()->pluck('id')->all() : ($type == 'routes' ? [$part->id] : []);
+                $episodes = $type == 'episodes' ? [$part->id] : StoryEpisode::whereIn('route_id', $routes)->pluck('id')->all();
+                $pages = StoryPage::whereIn('episode_id', $episodes)->pluck('id')->all();
+
+                if ($type == 'routes' && StoryRoute::where('chapter_id', $part->chapter_id)->count() == 1) {
+                    throw new \Exception('Every chapter needs at least one route.');
+                }
+                $players = StoryPlaythrough::where('status', 'active')->where(function ($query) use ($routes, $episodes, $pages) {
+                    $query->whereIn('page_id', $pages)
+                        ->orWhere(fn ($query) => $query->whereIn('waiting_type', ['episode', 'after_episode'])->whereIn('waiting_id', $episodes))
+                        ->orWhere(fn ($query) => $query->where('waiting_type', 'route')->whereIn('waiting_id', $routes));
+                })->count();
+                if ($players) {
+                    throw new \Exception($players.' '.($players == 1 ? 'player is' : 'players are').' in this part of the story right now, so it can\'t be deleted.');
+                }
+                // Links from inside the part go along with it
+                $this->checkNotTargeted(['route' => $routes, 'episode' => $episodes], $routes, $pages);
+            }
+
+            $name = $part->name;
+            $part->delete();
+            if ($image) {
+                $this->removeFile($image);
+            }
+
+            return $name;
+        });
+    }
+
+    /**
+     * Saves where a route leads once its last episode ends.
+     *
+     * @param StoryRoute $route
+     * @param array      $exits
+     * @param User       $user
+     *
+     * @return bool|StoryRoute
+     */
+    public function saveExits($route, $exits, $user) {
+        return $this->change($user, 'Updated Story Exits', function () use ($route, $exits) {
+            $points = $route->chapter->storyline->points()->pluck('id')->all();
+            $route->exits()->delete();
+            $sort = 0;
+            foreach ($exits as $exit) {
+                if (empty($exit['target'])) {
+                    continue;
+                }
+                [$type, $id] = $this->readTarget($exit['target'], ['route', 'ending']);
+                $this->checkForward($route, null, $type, $id);
+
+                $pointId = !empty($exit['point_id']) ? (int) $exit['point_id'] : null;
+                if ($pointId && !in_array($pointId, $points)) {
+                    throw new \Exception('Those points don\'t belong to this storyline.');
+                }
+                StoryExit::create([
+                    'route_id'    => $route->id,
+                    'sort'        => $sort++,
+                    'point_id'    => $pointId,
+                    'operator'    => $pointId ? $exit['operator'] : null,
+                    'value'       => $pointId ? (int) ($exit['value'] ?? 0) : null,
+                    'target_type' => $type,
+                    'target_id'   => $id,
+                ]);
+            }
+
+            return $route;
+        });
+    }
+
+    /**
+     * Saves an ending and its rewards.
+     *
+     * @param StoryEnding $ending
+     * @param array       $data
+     * @param User        $user
+     *
+     * @return bool|StoryEnding
+     */
+    public function saveEnding($ending, $data, $user) {
+        return $this->change($user, 'Updated Story Ending', function () use ($ending, $data) {
+            $ending->update(['name' => $data['name'], 'description' => $data['description'] ?? null]);
+            $this->saveOptionalImage($ending, $data);
+
+            $ending->rewards()->delete();
+            foreach ($data['rewardable_type'] ?? [] as $key => $type) {
+                if (!$type || empty($data['rewardable_id'][$key])) {
+                    continue;
+                }
+                $reward = $ending->rewards()->make(['rewardable_type' => $type, 'rewardable_id' => $data['rewardable_id'][$key], 'quantity' => max(1, (int) ($data['quantity'][$key] ?? 1))]);
+                if (!$reward->reward) {
+                    throw new \Exception('One of the rewards doesn\'t exist anymore.');
+                }
+                $reward->save();
+            }
+
+            return $ending;
+        });
+    }
+
+    /**********************************************************************************************
+
+        PAGES
+
+    **********************************************************************************************/
+
+    /**
+     * Adds a page after another one, or at the end. It starts with the same background and sprites as the page before it.
+     *
+     * @param StoryEpisode   $episode
+     * @param StoryPage|null $after
+     * @param User           $user
+     *
+     * @return bool|StoryPage
+     */
+    public function addPage($episode, $after, $user) {
+        return $this->change($user, 'Added Story Page', function () use ($episode, $after) {
+            $pages = $episode->pages()->get();
+            $after ??= $pages->last();
+            $page = StoryPage::create(['episode_id' => $episode->id, 'background_id' => $after?->background_id, 'sort' => 0]);
+            foreach ($after?->sprites ?? [] as $sprite) {
+                // Animations play once per page, so they aren't carried over
+                StoryPageSprite::create(['page_id' => $page->id, 'position' => $sprite->position, 'sprite_id' => $sprite->sprite_id, 'is_flipped' => $sprite->is_flipped]);
+            }
+
+            $position = $after ? $pages->search(fn ($other) => $other->id == $after->id) + 1 : 0;
+            $ids = $pages->pluck('id')->all();
+            array_splice($ids, $position, 0, [$page->id]);
+            foreach ($ids as $sort => $id) {
+                StoryPage::where('id', $id)->update(['sort' => $sort]);
+            }
+
+            return $page->fresh();
+        });
+    }
+
+    /**
+     * Saves a page and everything on it.
+     *
+     * @param StoryPage $page
+     * @param array     $data
+     * @param User      $user
+     *
+     * @return bool|StoryPage
+     */
+    public function savePage($page, $data, $user) {
+        return $this->change($user, 'Updated Story Page', function () use ($page, $data) {
+            $sprites = array_filter($data['sprites'] ?? [], fn ($sprite) => !empty($sprite['sprite_id']));
+            $speaker = $data['speaker'] ?? null;
+            if ($speaker && !isset($sprites[$speaker])) {
+                throw new \Exception('There\'s no sprite on the '.$speaker.', so they can\'t be the one speaking.');
+            }
+
+            [$collectType, $collectId] = $this->readAsset($data['collect'] ?? null);
+            $choices = array_values(array_filter($data['choices'] ?? [], fn ($choice) => trim($choice['text'] ?? '') !== ''));
+            if ($collectType && $choices) {
+                throw new \Exception('A page can have something to collect or have choices, but not both. Put them on separate pages.');
+            }
+            if (count($choices) > config('lorekeeper.story.max_choices')) {
+                throw new \Exception('A page can have up to '.config('lorekeeper.story.max_choices').' choices.');
+            }
+
+            $musicAction = $data['music_action'] ?? null;
+            if ($musicAction == 'begin' && !StoryTrack::where('type', 'music')->where('id', $data['music_id'] ?? null)->exists()) {
+                throw new \Exception('Please choose which track begins.');
+            }
+
+            $page->update([
+                'background_id'    => $data['background_id'] ?? null,
+                'speaker'          => $speaker,
+                'text'             => isset($data['text']) ? str_replace("\r\n", "\n", $data['text']) : null,
+                'music_action'     => $musicAction,
+                'music_id'         => $musicAction == 'begin' ? $data['music_id'] : null,
+                'sound_id'         => $data['sound_id'] ?? null,
+                'collect_type'     => $collectType,
+                'collect_id'       => $collectId,
+                'collect_quantity' => max(1, (int) ($data['collect_quantity'] ?? 1)),
+                'collect_once'     => $collectType && !empty($data['collect_once']),
+            ]);
+
+            $page->sprites()->delete();
+            foreach ($sprites as $position => $sprite) {
+                StoryPageSprite::create([
+                    'page_id'    => $page->id,
+                    'position'   => $position,
+                    'sprite_id'  => $sprite['sprite_id'],
+                    'animation'  => $sprite['animation'] ?? null,
+                    'is_flipped' => !empty($sprite['is_flipped']),
+                ]);
+            }
+
+            $page->effects()->delete();
+            foreach ($data['effects'] ?? [] as $effectId => $change) {
+                if ($change) {
+                    StoryPageEffect::create(['page_id' => $page->id, 'effect_id' => $effectId, 'is_on' => $change == 'on']);
+                }
+            }
+
+            $this->saveChoices($page, $choices);
+
+            return $page;
+        });
+    }
+
+    /**
+     * Deletes a page. Players who are on it move to the next one.
+     *
+     * @param StoryPage $page
+     * @param User      $user
+     *
+     * @return bool
+     */
+    public function deletePage($page, $user) {
+        return $this->change($user, 'Deleted Story Page', function () use ($page) {
+            $this->checkNotTargeted(['page' => [$page->id]]);
+            if ($page->episode->is_published && $page->episode->pages()->count() == 1) {
+                throw new \Exception('This is the only page in a published episode. Unpublish the episode first.');
+            }
+
+            $manager = new StoryManager;
+            foreach (StoryPlaythrough::where('status', 'active')->where('page_id', $page->id)->lockForUpdate()->get() as $playthrough) {
+                $manager->leaveDeletedPage($playthrough, $page);
+            }
+            $page->delete();
+
+            return 'A page in '.$page->episode->name;
+        });
+    }
+
+    /**
+     * Lists everywhere a choice or exit could lead, for a drop-down.
+     *
+     * @param StoryRoute     $route
+     * @param StoryPage|null $page
+     *
+     * @return array
+     */
+    public function getTargets($route, $page = null) {
+        $storyline = $route->chapter->storyline;
+        $targets = [];
+
+        if ($page) {
+            foreach ($page->episode->pages()->get()->values() as $key => $other) {
+                if ($this->isAfter($page, $other)) {
+                    $targets['Later pages in this episode']['page:'.$other->id] = 'Page '.($key + 1).($other->text ? ': '.mb_strimwidth($other->text, 0, 50, '…') : '');
+                }
+            }
+        }
+        foreach ($storyline->chapters()->with('routes.episodes', 'routes.chapter')->get() as $chapter) {
+            foreach ($chapter->routes as $other) {
+                if ($this->isForward($route, $page, 'route', $other->id)) {
+                    $targets['Routes']['route:'.$other->id] = $other->fullName;
+                }
+                foreach ($page ? $other->episodes : [] as $episode) {
+                    if ($this->isForward($route, $page, 'episode', $episode->id)) {
+                        $targets['Episodes']['episode:'.$episode->id] = $other->fullName.' / '.$episode->name;
+                    }
+                }
+            }
+        }
+        foreach ($storyline->endings as $ending) {
+            $targets['Endings']['ending:'.$ending->id] = $ending->name;
+        }
+
+        return $targets;
+    }
+
+    /**
+     * Clears a player's unfinished playthrough. Ending rewards are tracked separately, so they can't be claimed again.
+     *
+     * @param StoryPlaythrough $playthrough
+     * @param User             $user
+     *
+     * @return bool
+     */
+    public function resetPlaythrough($playthrough, $user) {
+        return $this->change($user, 'Reset Story Progress', function () use ($playthrough) {
+            $player = User::lockForUpdate()->find($playthrough->user_id);
+            if ($playthrough->fresh()?->status != 'active') {
+                throw new \Exception('This playthrough is already finished.');
+            }
+            $playthrough->delete();
+
+            return $player->name.' in '.$playthrough->storyline->name;
+        });
+    }
+
+    /**********************************************************************************************
+
+        STORY CHECK
+
+    **********************************************************************************************/
+
+    /**
+     * Looks through a storyline for anything that would trap or confuse players.
+     * Errors stop it from being published, and warnings don't.
+     *
+     * @param StoryStoryline $storyline
+     *
+     * @return array
+     */
+    public function check($storyline) {
+        $errors = $warnings = [];
+        $chapters = $storyline->chapters()->with('routes.exits', 'routes.chapter', 'routes.episodes.pages.choices', 'routes.episodes.pages.sprites')->get();
+        $routes = $chapters->flatMap->routes->keyBy('id');
+        $episodes = $routes->flatMap->episodes->keyBy('id');
+        $endings = $storyline->endings()->get()->keyBy('id');
+
+        $first = $chapters->first()?->routes->first()?->episodes->first();
+        if (!$first || !$first->pages->count() || !$first->is_published) {
+            $errors[] = 'The first episode needs at least one page and has to be published, or players can\'t start.';
+        }
+        if (!$endings->count()) {
+            $warnings[] = 'There are no endings yet, so players can\'t finish or earn rewards.';
+        }
+
+        // Every place in the story, and the places each one leads to
+        $links = [];
+        foreach ($routes as $route) {
+            $isLastRule = false;
+            foreach ($route->exits as $exit) {
+                $isLastRule = $isLastRule || !$exit->point_id;
+                if (!$this->isForward($route, null, $exit->target_type, $exit->target_id)) {
+                    $errors[] = 'The end of "'.$route->fullName.'" leads to an earlier or missing part.';
+                }
+                $links['end:'.$route->id][] = $exit->target_type.':'.$exit->target_id;
+            }
+            if (!$isLastRule) {
+                $warnings[] = '"'.$route->fullName.'" '.($route->exits->count() ? 'doesn\'t say where to go when none of its rules fit' : 'doesn\'t lead anywhere yet').'. Players who get to the end will see "To be continued".';
+            }
+
+            $routeEpisodes = $route->episodes->values();
+            $links['route:'.$route->id][] = $routeEpisodes->count() ? 'episode:'.$routeEpisodes[0]->id : null;
+            if (!$routeEpisodes->count()) {
+                $warnings[] = '"'.$route->fullName.'" has no episodes.';
+            }
+            foreach ($routeEpisodes as $key => $episode) {
+                $after = isset($routeEpisodes[$key + 1]) ? 'episode:'.$routeEpisodes[$key + 1]->id : 'end:'.$route->id;
+                $pages = $episode->pages->values();
+                if (!$episode->is_published) {
+                    $warnings[] = '"'.$episode->name.'" in "'.$route->fullName.'" isn\'t published. Players who get there will see "To be continued".';
+                }
+                $links['episode:'.$episode->id][] = $pages->count() ? 'page:'.$pages[0]->id : null;
+
+                foreach ($pages as $number => $page) {
+                    $place = $episode->name.', page '.($number + 1);
+                    $next = isset($pages[$number + 1]) ? 'page:'.$pages[$number + 1]->id : $after;
+                    if (!$page->choices->count()) {
+                        $links['page:'.$page->id][] = $next;
+                    } elseif (!$page->choices->contains(fn ($choice) => $choice->isFree)) {
+                        $errors[] = $place.': at least one choice needs to be open to everyone.';
+                    }
+                    foreach ($page->choices as $choice) {
+                        if (!$this->isForward($route, $page, $choice->target_type, $choice->target_id)) {
+                            $errors[] = $place.': the choice "'.$choice->text.'" leads to an earlier or missing part.';
+                        }
+                        if ($choice->give_type && !StoryManager::findAsset($choice->give_type, $choice->give_id)) {
+                            $errors[] = $place.': the choice "'.$choice->text.'" asks for an item or currency that was deleted.';
+                        }
+                        $links['page:'.$page->id][] = $choice->target_type == 'next' ? $next : $choice->target_type.':'.$choice->target_id;
+                    }
+                    if ($page->collect_type && !StoryManager::findAsset($page->collect_type, $page->collect_id)) {
+                        $errors[] = $place.': the item or currency to collect was deleted.';
+                    }
+                    if ($page->speaker && !$page->sprites->contains('position', $page->speaker)) {
+                        $errors[] = $place.': the speaker isn\'t on the page.';
+                    }
+                    if (!$page->background_id) {
+                        $warnings[] = $place.' has no background.';
+                    }
+                }
+            }
+        }
+
+        // Walk through the story from the start. Meeting a place that's still being walked means the story loops.
+        $state = [];
+        $loops = [];
+        $start = $chapters->first()?->routes->first();
+        $stack = $start ? [['route:'.$start->id, 0]] : [];
+        while ($stack) {
+            [$place, $index] = array_pop($stack);
+            $state[$place] = 1;
+            $nexts = array_values(array_filter($links[$place] ?? []));
+            if ($index >= count($nexts)) {
+                $state[$place] = 2;
+                continue;
+            }
+            $stack[] = [$place, $index + 1];
+            $next = $nexts[$index];
+            if (($state[$next] ?? 0) == 1) {
+                $loops[$next] = true;
+            } elseif (!isset($state[$next])) {
+                $stack[] = [$next, 0];
+            }
+        }
+        if ($loops) {
+            $errors[] = 'Some routes lead back to each other, so players could go around in circles. Check where the routes in the same chapter lead.';
+        }
+        foreach ($endings as $ending) {
+            if (!isset($state['ending:'.$ending->id])) {
+                $warnings[] = 'Nothing leads to the ending "'.$ending->name.'".';
+            }
+        }
+        foreach ($routes as $route) {
+            if (!isset($state['route:'.$route->id]) && !$route->episodes->contains(fn ($episode) => isset($state['episode:'.$episode->id]))) {
+                $warnings[] = 'Nothing leads to the route "'.$route->fullName.'".';
+            }
+        }
+
+        return ['errors' => array_values(array_unique($errors)), 'warnings' => array_values(array_unique($warnings))];
+    }
+
+    /**
+     * Runs a change, undoing all of it if any part fails.
+     *
+     * @param User     $user
+     * @param string   $action
+     * @param callable $change returns the thing that was changed
+     *
+     * @return mixed
+     */
+    private function change($user, $action, $change) {
+        DB::beginTransaction();
+
+        try {
+            $result = $change();
+            $name = is_object($result) ? ($result->name ?? 'a page') : $result;
+            if (!$this->logAdminAction($user, $action, $action.': '.e($name))) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn($result);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
     }
 
     /**
@@ -326,95 +903,6 @@ class StoryService extends Service {
         }
     }
 
-    /**********************************************************************************************
-
-        STORYLINES
-
-    **********************************************************************************************/
-
-    /**
-     * Creates or edits a storyline and its points.
-     *
-     * @param StoryStoryline|null   $storyline
-     * @param array                 $data
-     * @param \App\Models\User\User $user
-     *
-     * @return bool|StoryStoryline
-     */
-    public function saveStoryline($storyline, $data, $user) {
-        return $this->change($user, $storyline ? 'Updated Storyline' : 'Created Storyline', function () use ($storyline, $data) {
-            $fields = [
-                'name'               => $data['name'],
-                'summary'            => $data['summary'] ?? null,
-                'description'        => $data['description'] ?? null,
-                'parsed_description' => !empty($data['description']) ? parse($data['description']) : null,
-            ];
-
-            if ($storyline) {
-                $storyline->update($fields);
-                $this->savePoints($storyline, $data['points'] ?? []);
-            } else {
-                $storyline = StoryStoryline::create($fields + ['is_published' => 0, 'sort' => StoryStoryline::max('sort') + 1]);
-                // Something to start writing in
-                $chapter = StoryChapter::create(['storyline_id' => $storyline->id, 'name' => 'Chapter 1', 'sort' => 0]);
-                $route = StoryRoute::create(['chapter_id' => $chapter->id, 'name' => 'Main', 'sort' => 0]);
-                StoryEpisode::create(['route_id' => $route->id, 'name' => 'Episode 1', 'sort' => 0, 'is_published' => 0]);
-            }
-            (new PrerequisiteService)->save($storyline, $data['prerequisites'] ?? []);
-            $this->saveOptionalImage($storyline, $data);
-
-            return $storyline;
-        });
-    }
-
-    /**
-     * Publishes or hides a storyline. It has to pass the story check first.
-     *
-     * @param StoryStoryline        $storyline
-     * @param bool                  $isPublished
-     * @param \App\Models\User\User $user
-     *
-     * @return bool|StoryStoryline
-     */
-    public function publishStoryline($storyline, $isPublished, $user) {
-        return $this->change($user, $isPublished ? 'Published Storyline' : 'Hid Storyline', function () use ($storyline, $isPublished) {
-            if ($isPublished && $this->check($storyline)['errors']) {
-                throw new \Exception('Please fix the problems in the story check before publishing.');
-            }
-            $storyline->update(['is_published' => $isPublished]);
-
-            return $storyline;
-        });
-    }
-
-    /**
-     * Deletes a storyline that nobody has played.
-     *
-     * @param StoryStoryline        $storyline
-     * @param \App\Models\User\User $user
-     *
-     * @return bool
-     */
-    public function deleteStoryline($storyline, $user) {
-        return $this->change($user, 'Deleted Storyline', function () use ($storyline) {
-            if ($storyline->playthroughs()->exists()) {
-                throw new \Exception('Players have progress in this storyline, so it can\'t be deleted. You can hide it instead.');
-            }
-            (new PrerequisiteService)->checkUnused('Storyline', $storyline->id);
-            foreach ($storyline->endings as $ending) {
-                $this->checkUnclaimed($ending);
-            }
-
-            $images = collect($storyline->endings)->push($storyline)->filter(fn ($model) => $model->image_hash)->map(fn ($model) => $model->imagePath.'/'.$model->imageFileName)->all();
-            $name = $storyline->name;
-            $storyline->prerequisites()->delete();
-            $storyline->delete();
-            array_map([$this, 'removeFile'], $images);
-
-            return $name;
-        });
-    }
-
     /**
      * Saves the list of points. Any left out are removed, unless the story uses them.
      *
@@ -473,203 +961,6 @@ class StoryService extends Service {
         }
     }
 
-    /**********************************************************************************************
-
-        CHAPTERS, ROUTES, EPISODES AND ENDINGS
-
-    **********************************************************************************************/
-
-    /**
-     * Adds a chapter, route, episode or ending to the end of its list.
-     *
-     * @param string                $type
-     * @param int                   $parentId
-     * @param string                $name
-     * @param \App\Models\User\User $user
-     *
-     * @return \App\Models\Model|bool
-     */
-    public function addPart($type, $parentId, $name, $user) {
-        return $this->change($user, 'Added Story '.ucfirst($type), function () use ($type, $parentId, $name) {
-            [$class, $key, $parentClass] = self::PARTS[$type];
-            $parentClass::findOrFail($parentId);
-            $part = $class::create([$key => $parentId, 'name' => $name, 'sort' => ($class::where($key, $parentId)->max('sort') ?? -1) + 1]);
-            if ($type == 'chapters') {
-                StoryRoute::create(['chapter_id' => $part->id, 'name' => 'Main', 'sort' => 0]);
-            }
-
-            return $part;
-        });
-    }
-
-    /**
-     * Renames a chapter, route or episode, and publishes or hides episodes.
-     *
-     * @param string                $type
-     * @param \App\Models\Model     $part
-     * @param array                 $data
-     * @param \App\Models\User\User $user
-     *
-     * @return \App\Models\Model|bool
-     */
-    public function updatePart($type, $part, $data, $user) {
-        return $this->change($user, 'Updated Story '.ucfirst($type), function () use ($type, $part, $data) {
-            $fields = ['name' => $data['name']];
-            if ($type == 'episodes') {
-                $fields['is_published'] = !empty($data['is_published']);
-                if ($fields['is_published'] && !$part->pages()->exists()) {
-                    throw new \Exception('Add at least one page before publishing this episode.');
-                }
-            }
-            $part->update($fields);
-
-            return $part;
-        });
-    }
-
-    /**
-     * Saves a new order for storylines, or for one parent's chapters, routes, episodes, pages or endings.
-     *
-     * @param string                $type
-     * @param array                 $ids
-     * @param \App\Models\User\User $user
-     *
-     * @return bool
-     */
-    public function sort($type, $ids, $user) {
-        return (bool) $this->change($user, 'Sorted Story '.ucfirst($type), function () use ($type, $ids) {
-            [$class, $key] = $type == 'storylines' ? [StoryStoryline::class, null] : self::PARTS[$type];
-            $parts = $class::whereIn('id', $ids)->get();
-            if ($parts->count() != count(array_unique($ids)) || ($key && $parts->pluck($key)->unique()->count() != 1)) {
-                throw new \Exception('This list has changed since you opened it. Please refresh and try again.');
-            }
-            foreach (array_values($ids) as $sort => $id) {
-                $class::where('id', $id)->update(['sort' => $sort]);
-            }
-
-            return 'New order';
-        });
-    }
-
-    /**
-     * Deletes a chapter, route, episode or ending, unless players or other parts of the story depend on it.
-     *
-     * @param string                $type
-     * @param \App\Models\Model     $part
-     * @param \App\Models\User\User $user
-     *
-     * @return bool
-     */
-    public function deletePart($type, $part, $user) {
-        return $this->change($user, 'Deleted Story '.ucfirst($type), function () use ($type, $part) {
-            $image = null;
-            if ($type == 'endings') {
-                $this->checkUnclaimed($part);
-                $this->checkNotTargeted(['ending' => [$part->id]]);
-                if (StoryPlaythrough::where('ending_id', $part->id)->exists()) {
-                    throw new \Exception('Players have already reached this ending, so it can\'t be deleted.');
-                }
-                $image = $part->image_hash ? $part->imagePath.'/'.$part->imageFileName : null;
-            } else {
-                $routes = $type == 'chapters' ? $part->routes()->pluck('id')->all() : ($type == 'routes' ? [$part->id] : []);
-                $episodes = $type == 'episodes' ? [$part->id] : StoryEpisode::whereIn('route_id', $routes)->pluck('id')->all();
-                $pages = StoryPage::whereIn('episode_id', $episodes)->pluck('id')->all();
-
-                if ($type == 'routes' && StoryRoute::where('chapter_id', $part->chapter_id)->count() == 1) {
-                    throw new \Exception('Every chapter needs at least one route.');
-                }
-                $players = StoryPlaythrough::where('status', 'active')->where(function ($query) use ($routes, $episodes, $pages) {
-                    $query->whereIn('page_id', $pages)
-                        ->orWhere(fn ($query) => $query->whereIn('waiting_type', ['episode', 'after_episode'])->whereIn('waiting_id', $episodes))
-                        ->orWhere(fn ($query) => $query->where('waiting_type', 'route')->whereIn('waiting_id', $routes));
-                })->count();
-                if ($players) {
-                    throw new \Exception($players.' '.($players == 1 ? 'player is' : 'players are').' in this part of the story right now, so it can\'t be deleted.');
-                }
-                // Links from inside the part go along with it
-                $this->checkNotTargeted(['route' => $routes, 'episode' => $episodes], $routes, $pages);
-            }
-
-            $name = $part->name;
-            $part->delete();
-            if ($image) {
-                $this->removeFile($image);
-            }
-
-            return $name;
-        });
-    }
-
-    /**
-     * Saves where a route leads once its last episode ends.
-     *
-     * @param StoryRoute            $route
-     * @param array                 $exits
-     * @param \App\Models\User\User $user
-     *
-     * @return bool|StoryRoute
-     */
-    public function saveExits($route, $exits, $user) {
-        return $this->change($user, 'Updated Story Exits', function () use ($route, $exits) {
-            $points = $route->chapter->storyline->points()->pluck('id')->all();
-            $route->exits()->delete();
-            $sort = 0;
-            foreach ($exits as $exit) {
-                if (empty($exit['target'])) {
-                    continue;
-                }
-                [$type, $id] = $this->readTarget($exit['target'], ['route', 'ending']);
-                $this->checkForward($route, null, $type, $id);
-
-                $pointId = !empty($exit['point_id']) ? (int) $exit['point_id'] : null;
-                if ($pointId && !in_array($pointId, $points)) {
-                    throw new \Exception('Those points don\'t belong to this storyline.');
-                }
-                StoryExit::create([
-                    'route_id'    => $route->id,
-                    'sort'        => $sort++,
-                    'point_id'    => $pointId,
-                    'operator'    => $pointId ? $exit['operator'] : null,
-                    'value'       => $pointId ? (int) ($exit['value'] ?? 0) : null,
-                    'target_type' => $type,
-                    'target_id'   => $id,
-                ]);
-            }
-
-            return $route;
-        });
-    }
-
-    /**
-     * Saves an ending and its rewards.
-     *
-     * @param StoryEnding           $ending
-     * @param array                 $data
-     * @param \App\Models\User\User $user
-     *
-     * @return bool|StoryEnding
-     */
-    public function saveEnding($ending, $data, $user) {
-        return $this->change($user, 'Updated Story Ending', function () use ($ending, $data) {
-            $ending->update(['name' => $data['name'], 'description' => $data['description'] ?? null]);
-            $this->saveOptionalImage($ending, $data);
-
-            $ending->rewards()->delete();
-            foreach ($data['rewardable_type'] ?? [] as $key => $type) {
-                if (!$type || empty($data['rewardable_id'][$key])) {
-                    continue;
-                }
-                $reward = $ending->rewards()->make(['rewardable_type' => $type, 'rewardable_id' => $data['rewardable_id'][$key], 'quantity' => max(1, (int) ($data['quantity'][$key] ?? 1))]);
-                if (!$reward->reward) {
-                    throw new \Exception('One of the rewards doesn\'t exist anymore.');
-                }
-                $reward->save();
-            }
-
-            return $ending;
-        });
-    }
-
     /**
      * @param StoryEnding $ending
      */
@@ -697,135 +988,6 @@ class StoryService extends Service {
                 throw new \Exception('The route "'.$exit->route->fullName.'" leads here. Change where it goes first.');
             }
         }
-    }
-
-    /**********************************************************************************************
-
-        PAGES
-
-    **********************************************************************************************/
-
-    /**
-     * Adds a page after another one, or at the end. It starts with the same background and sprites as the page before it.
-     *
-     * @param StoryEpisode          $episode
-     * @param StoryPage|null        $after
-     * @param \App\Models\User\User $user
-     *
-     * @return bool|StoryPage
-     */
-    public function addPage($episode, $after, $user) {
-        return $this->change($user, 'Added Story Page', function () use ($episode, $after) {
-            $pages = $episode->pages()->get();
-            $after ??= $pages->last();
-            $page = StoryPage::create(['episode_id' => $episode->id, 'background_id' => $after?->background_id, 'sort' => 0]);
-            foreach ($after?->sprites ?? [] as $sprite) {
-                // Animations play once per page, so they aren't carried over
-                StoryPageSprite::create(['page_id' => $page->id, 'position' => $sprite->position, 'sprite_id' => $sprite->sprite_id, 'is_flipped' => $sprite->is_flipped]);
-            }
-
-            $position = $after ? $pages->search(fn ($other) => $other->id == $after->id) + 1 : 0;
-            $ids = $pages->pluck('id')->all();
-            array_splice($ids, $position, 0, [$page->id]);
-            foreach ($ids as $sort => $id) {
-                StoryPage::where('id', $id)->update(['sort' => $sort]);
-            }
-
-            return $page->fresh();
-        });
-    }
-
-    /**
-     * Saves a page and everything on it.
-     *
-     * @param StoryPage             $page
-     * @param array                 $data
-     * @param \App\Models\User\User $user
-     *
-     * @return bool|StoryPage
-     */
-    public function savePage($page, $data, $user) {
-        return $this->change($user, 'Updated Story Page', function () use ($page, $data) {
-            $sprites = array_filter($data['sprites'] ?? [], fn ($sprite) => !empty($sprite['sprite_id']));
-            $speaker = $data['speaker'] ?? null;
-            if ($speaker && !isset($sprites[$speaker])) {
-                throw new \Exception('There\'s no sprite on the '.$speaker.', so they can\'t be the one speaking.');
-            }
-
-            [$collectType, $collectId] = $this->readAsset($data['collect'] ?? null);
-            $choices = array_values(array_filter($data['choices'] ?? [], fn ($choice) => trim($choice['text'] ?? '') !== ''));
-            if ($collectType && $choices) {
-                throw new \Exception('A page can have something to collect or have choices, but not both. Put them on separate pages.');
-            }
-            if (count($choices) > config('lorekeeper.story.max_choices')) {
-                throw new \Exception('A page can have up to '.config('lorekeeper.story.max_choices').' choices.');
-            }
-
-            $musicAction = $data['music_action'] ?? null;
-            if ($musicAction == 'begin' && !StoryTrack::where('type', 'music')->where('id', $data['music_id'] ?? null)->exists()) {
-                throw new \Exception('Please choose which track begins.');
-            }
-
-            $page->update([
-                'background_id'    => $data['background_id'] ?? null,
-                'speaker'          => $speaker,
-                'text'             => isset($data['text']) ? str_replace("\r\n", "\n", $data['text']) : null,
-                'music_action'     => $musicAction,
-                'music_id'         => $musicAction == 'begin' ? $data['music_id'] : null,
-                'sound_id'         => $data['sound_id'] ?? null,
-                'collect_type'     => $collectType,
-                'collect_id'       => $collectId,
-                'collect_quantity' => max(1, (int) ($data['collect_quantity'] ?? 1)),
-                'collect_once'     => $collectType && !empty($data['collect_once']),
-            ]);
-
-            $page->sprites()->delete();
-            foreach ($sprites as $position => $sprite) {
-                StoryPageSprite::create([
-                    'page_id'    => $page->id,
-                    'position'   => $position,
-                    'sprite_id'  => $sprite['sprite_id'],
-                    'animation'  => $sprite['animation'] ?? null,
-                    'is_flipped' => !empty($sprite['is_flipped']),
-                ]);
-            }
-
-            $page->effects()->delete();
-            foreach ($data['effects'] ?? [] as $effectId => $change) {
-                if ($change) {
-                    StoryPageEffect::create(['page_id' => $page->id, 'effect_id' => $effectId, 'is_on' => $change == 'on']);
-                }
-            }
-
-            $this->saveChoices($page, $choices);
-
-            return $page;
-        });
-    }
-
-    /**
-     * Deletes a page. Players who are on it move to the next one.
-     *
-     * @param StoryPage             $page
-     * @param \App\Models\User\User $user
-     *
-     * @return bool
-     */
-    public function deletePage($page, $user) {
-        return $this->change($user, 'Deleted Story Page', function () use ($page) {
-            $this->checkNotTargeted(['page' => [$page->id]]);
-            if ($page->episode->is_published && $page->episode->pages()->count() == 1) {
-                throw new \Exception('This is the only page in a published episode. Unpublish the episode first.');
-            }
-
-            $manager = new StoryManager;
-            foreach (StoryPlaythrough::where('status', 'active')->where('page_id', $page->id)->lockForUpdate()->get() as $playthrough) {
-                $manager->leaveDeletedPage($playthrough, $page);
-            }
-            $page->delete();
-
-            return 'A page in '.$page->episode->name;
-        });
     }
 
     /**
@@ -970,187 +1132,24 @@ class StoryService extends Service {
     private function isAfter($first, $second) {
         return [$second->sort, $second->id] > [$first->sort, $first->id];
     }
+    /*
+    |--------------------------------------------------------------------------
+    | Story Service
+    |--------------------------------------------------------------------------
+    |
+    | Handles everything staff make for Story Mode: the art, music and effects
+    | libraries, and storylines with their chapters, routes, episodes and pages.
+    |
+    */
 
     /**
-     * Lists everywhere a choice or exit could lead, for a drop-down.
-     *
-     * @param StoryRoute     $route
-     * @param StoryPage|null $page
-     *
-     * @return array
+     * The parts that make up a storyline: their model, the column that holds their parent, and their parent's model.
      */
-    public function getTargets($route, $page = null) {
-        $storyline = $route->chapter->storyline;
-        $targets = [];
-
-        if ($page) {
-            foreach ($page->episode->pages()->get()->values() as $key => $other) {
-                if ($this->isAfter($page, $other)) {
-                    $targets['Later pages in this episode']['page:'.$other->id] = 'Page '.($key + 1).($other->text ? ': '.mb_strimwidth($other->text, 0, 50, '…') : '');
-                }
-            }
-        }
-        foreach ($storyline->chapters()->with('routes.episodes', 'routes.chapter')->get() as $chapter) {
-            foreach ($chapter->routes as $other) {
-                if ($this->isForward($route, $page, 'route', $other->id)) {
-                    $targets['Routes']['route:'.$other->id] = $other->fullName;
-                }
-                foreach ($page ? $other->episodes : [] as $episode) {
-                    if ($this->isForward($route, $page, 'episode', $episode->id)) {
-                        $targets['Episodes']['episode:'.$episode->id] = $other->fullName.' / '.$episode->name;
-                    }
-                }
-            }
-        }
-        foreach ($storyline->endings as $ending) {
-            $targets['Endings']['ending:'.$ending->id] = $ending->name;
-        }
-
-        return $targets;
-    }
-
-    /**
-     * Clears a player's unfinished playthrough. Ending rewards are tracked separately, so they can't be claimed again.
-     *
-     * @param StoryPlaythrough      $playthrough
-     * @param \App\Models\User\User $user
-     *
-     * @return bool
-     */
-    public function resetPlaythrough($playthrough, $user) {
-        return $this->change($user, 'Reset Story Progress', function () use ($playthrough) {
-            $player = User::lockForUpdate()->find($playthrough->user_id);
-            if ($playthrough->fresh()?->status != 'active') {
-                throw new \Exception('This playthrough is already finished.');
-            }
-            $playthrough->delete();
-
-            return $player->name.' in '.$playthrough->storyline->name;
-        });
-    }
-
-    /**********************************************************************************************
-
-        STORY CHECK
-
-    **********************************************************************************************/
-
-    /**
-     * Looks through a storyline for anything that would trap or confuse players.
-     * Errors stop it from being published, and warnings don't.
-     *
-     * @param StoryStoryline $storyline
-     *
-     * @return array
-     */
-    public function check($storyline) {
-        $errors = $warnings = [];
-        $chapters = $storyline->chapters()->with('routes.exits', 'routes.chapter', 'routes.episodes.pages.choices', 'routes.episodes.pages.sprites')->get();
-        $routes = $chapters->flatMap->routes->keyBy('id');
-        $episodes = $routes->flatMap->episodes->keyBy('id');
-        $endings = $storyline->endings()->get()->keyBy('id');
-
-        $first = $chapters->first()?->routes->first()?->episodes->first();
-        if (!$first || !$first->pages->count() || !$first->is_published) {
-            $errors[] = 'The first episode needs at least one page and has to be published, or players can\'t start.';
-        }
-        if (!$endings->count()) {
-            $warnings[] = 'There are no endings yet, so players can\'t finish or earn rewards.';
-        }
-
-        // Every place in the story, and the places each one leads to
-        $links = [];
-        foreach ($routes as $route) {
-            $isLastRule = false;
-            foreach ($route->exits as $exit) {
-                $isLastRule = $isLastRule || !$exit->point_id;
-                if (!$this->isForward($route, null, $exit->target_type, $exit->target_id)) {
-                    $errors[] = 'The end of "'.$route->fullName.'" leads to an earlier or missing part.';
-                }
-                $links['end:'.$route->id][] = $exit->target_type.':'.$exit->target_id;
-            }
-            if (!$isLastRule) {
-                $warnings[] = '"'.$route->fullName.'" '.($route->exits->count() ? 'doesn\'t say where to go when none of its rules fit' : 'doesn\'t lead anywhere yet').'. Players who get to the end will see "To be continued".';
-            }
-
-            $routeEpisodes = $route->episodes->values();
-            $links['route:'.$route->id][] = $routeEpisodes->count() ? 'episode:'.$routeEpisodes[0]->id : null;
-            if (!$routeEpisodes->count()) {
-                $warnings[] = '"'.$route->fullName.'" has no episodes.';
-            }
-            foreach ($routeEpisodes as $key => $episode) {
-                $after = isset($routeEpisodes[$key + 1]) ? 'episode:'.$routeEpisodes[$key + 1]->id : 'end:'.$route->id;
-                $pages = $episode->pages->values();
-                if (!$episode->is_published) {
-                    $warnings[] = '"'.$episode->name.'" in "'.$route->fullName.'" isn\'t published. Players who get there will see "To be continued".';
-                }
-                $links['episode:'.$episode->id][] = $pages->count() ? 'page:'.$pages[0]->id : null;
-
-                foreach ($pages as $number => $page) {
-                    $place = $episode->name.', page '.($number + 1);
-                    $next = isset($pages[$number + 1]) ? 'page:'.$pages[$number + 1]->id : $after;
-                    if (!$page->choices->count()) {
-                        $links['page:'.$page->id][] = $next;
-                    } elseif (!$page->choices->contains(fn ($choice) => $choice->isFree)) {
-                        $errors[] = $place.': at least one choice needs to be open to everyone.';
-                    }
-                    foreach ($page->choices as $choice) {
-                        if (!$this->isForward($route, $page, $choice->target_type, $choice->target_id)) {
-                            $errors[] = $place.': the choice "'.$choice->text.'" leads to an earlier or missing part.';
-                        }
-                        if ($choice->give_type && !StoryManager::findAsset($choice->give_type, $choice->give_id)) {
-                            $errors[] = $place.': the choice "'.$choice->text.'" asks for an item or currency that was deleted.';
-                        }
-                        $links['page:'.$page->id][] = $choice->target_type == 'next' ? $next : $choice->target_type.':'.$choice->target_id;
-                    }
-                    if ($page->collect_type && !StoryManager::findAsset($page->collect_type, $page->collect_id)) {
-                        $errors[] = $place.': the item or currency to collect was deleted.';
-                    }
-                    if ($page->speaker && !$page->sprites->contains('position', $page->speaker)) {
-                        $errors[] = $place.': the speaker isn\'t on the page.';
-                    }
-                    if (!$page->background_id) {
-                        $warnings[] = $place.' has no background.';
-                    }
-                }
-            }
-        }
-
-        // Walk through the story from the start. Meeting a place that's still being walked means the story loops.
-        $state = [];
-        $loops = [];
-        $start = $chapters->first()?->routes->first();
-        $stack = $start ? [['route:'.$start->id, 0]] : [];
-        while ($stack) {
-            [$place, $index] = array_pop($stack);
-            $state[$place] = 1;
-            $nexts = array_values(array_filter($links[$place] ?? []));
-            if ($index >= count($nexts)) {
-                $state[$place] = 2;
-                continue;
-            }
-            $stack[] = [$place, $index + 1];
-            $next = $nexts[$index];
-            if (($state[$next] ?? 0) == 1) {
-                $loops[$next] = true;
-            } elseif (!isset($state[$next])) {
-                $stack[] = [$next, 0];
-            }
-        }
-        if ($loops) {
-            $errors[] = 'Some routes lead back to each other, so players could go around in circles. Check where the routes in the same chapter lead.';
-        }
-        foreach ($endings as $ending) {
-            if (!isset($state['ending:'.$ending->id])) {
-                $warnings[] = 'Nothing leads to the ending "'.$ending->name.'".';
-            }
-        }
-        foreach ($routes as $route) {
-            if (!isset($state['route:'.$route->id]) && !$route->episodes->contains(fn ($episode) => isset($state['episode:'.$episode->id]))) {
-                $warnings[] = 'Nothing leads to the route "'.$route->fullName.'".';
-            }
-        }
-
-        return ['errors' => array_values(array_unique($errors)), 'warnings' => array_values(array_unique($warnings))];
-    }
+    public const PARTS = [
+        'chapters' => [StoryChapter::class, 'storyline_id', StoryStoryline::class],
+        'endings'  => [StoryEnding::class, 'storyline_id', StoryStoryline::class],
+        'routes'   => [StoryRoute::class, 'chapter_id', StoryChapter::class],
+        'episodes' => [StoryEpisode::class, 'route_id', StoryRoute::class],
+        'pages'    => [StoryPage::class, 'episode_id', StoryEpisode::class],
+    ];
 }
