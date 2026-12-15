@@ -1,0 +1,10 @@
+/data/
+/mustangs/
+/mustang-updates/
+/avatars/
+/gallery/
+!/avatars/
+/avatars/*
+!/avatars/default.jpg
+/background-*
+/characters/

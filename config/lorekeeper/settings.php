@@ -1,0 +1,355 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Settings
+|--------------------------------------------------------------------------
+|
+| These are settings that affect how the site works.
+| These are not expected to be changed often or on short schedule and are
+| therefore separate from the settings modifiable in the admin panel.
+| It's highly recommended that you do any required modifications to this file
+| as well as config/app.php before you start using the site.
+|
+*/
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Version
+    |--------------------------------------------------------------------------
+    |
+    | This is the current version of Lorekeeper that your site is on.
+    | Do not change this value!
+    |
+    */
+    'version'                                           => '3.0.0',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site Name
+    |--------------------------------------------------------------------------
+    |
+    | This differs from the app name in that it is allowed to contain spaces
+    | (APP_NAME in .env cannot take spaces). This will be displayed on the
+    | site wherever the name needs to be displayed.
+    |
+    */
+    'site_name'                                         => 'Lyca Wilds',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site Description
+    |--------------------------------------------------------------------------
+    |
+    | This is the description used for the site in meta tags-- previews
+    | displayed on various social media sites, discord, and the like.
+    | It is not, however, displayed on the site itself. This should be kept short and snappy!
+    |
+    */
+    'site_desc'                                         => 'The Lyca Mustang HARPG is an art role-playing game based on a fictional equine breed.',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Alias Requirement
+    |--------------------------------------------------------------------------
+    |
+    | Whether or not users are required to link an off-site account to access
+    | the site's full features. Note that this does not disable aliases outright,
+    | and you should still set up at least one of the auth options provided.
+    | Note also that any functionality which makes use of the alias system
+    | (e.g. ownership checking for mustangs only associated with an off-site account)
+    | will still work provided users link the relevant alias(es).
+    |
+    */
+    'require_alias'                                     => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mustang Codes
+    |--------------------------------------------------------------------------
+    |
+    | mustang_codes:
+    |       This is used in the automatic generation of mustang codes.
+    |       {category}: This is replaced by the mustang category code.
+    |       {number}: This is replaced by the mustang number.
+    |       {year}: This is replaced by the current year.
+    |
+    |       e.g. Under the default setting ({category}-{number}),
+    |       a mustang in a category called "Geno" (code "Geno") with number 001
+    |       will have the mustang code of Geno-001.
+    |
+    |       !IMPORTANT!
+    |       As this is used to generate the mustang's URL, sticking to
+    |       alphanumeric, hyphen (-) and underscore (_) mustangs
+    |       is advised.
+    |
+    | mustang_number_digits:
+    |       This specifies the default number of digits for {number} when
+    |       pulled automatically.
+    |
+    |       e.g. If the next number is 2, setting this to 3 would give 002.
+    |
+    | mustang_pull_number:
+    |       This determines if the next {number} is pulled from the highest
+    |       existing number, or the highest number in the category.
+    |       This value can be "all" (default) or "category".
+    |
+    |       e.g. if the following mustangs exist:
+    |       Standard (STD) category: STD-001, STD-002, STD-003
+    |       Geno (Geno) category:      Geno-001, Geno-002
+    |       If mustang_pull_number is 'all':
+    |           The next number pulled will be 004 regardless of category.
+    |       If mustang_pull_number is 'category':
+    |           The next number pulled for STD will be 004.
+    |           The next number pulled for Geno will be 003.
+    |
+    | reset_mustang_status_on_transfer:
+    |       This determines whether owner-set mustang status--
+    |       trading, gift art, and gift writing--
+    |       should be cleared when the mustang is transferred to a new owner.
+    |       Default: 0/Disabled, 1 to enable.
+    |
+    | reset_mustang_profile_on_transfer:
+    |       This determines whether mustang name and profile should be cleared
+    |       when the mustang is transferred to a new owner.
+    |       Default: 0/Disabled, 1 to enable.
+    |
+    | clear_geno_name_on_approval:
+    |       Whether the "name" given to a Geno should be cleared when a design update for it is approved/
+    |       the Geno becomes a full mustang.
+    |       Default: 0/Disabled, 1 to enable.
+    |
+    */
+    'mustang_codes'                                   => '{category}-{number}',
+    'mustang_number_digits'                           => 3,
+    'mustang_pull_number'                             => 'all',
+
+    'reset_mustang_status_on_transfer'                => 0,
+    'reset_mustang_profile_on_transfer'               => 0,
+    'clear_geno_name_on_approval'                     => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Trim Masterlist Images
+    |--------------------------------------------------------------------------
+    |
+    | 0: Keep the empty space around a mustang, so that its background shows there.
+    | 1: Trim it off, so that the mustang touches the edges of its picture.
+    |
+    */
+    'masterlist_image_trim'                             => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Masterlist Images
+    |--------------------------------------------------------------------------
+    |
+    | 0: Do not watermark. 1: Automatically watermark masterlist images.
+    |
+    | Dimension, in pixels, to scale submitted masterlist images to. Enter "0" to disable resizing.
+    |
+    | Which dimension to scale submitted masterlist images on. Options are 'shorter' and 'longer'.
+    | Only takes effect if masterlist_image_dimension is set. Defaults to 'shorter'.
+    |
+    | File format to encode masterlist image uploads to.
+    | Set to null to leave images in their original formats.
+    | Example:
+    | 'masterlist_image_format' => null,
+    |
+    | Color to fill non-transparent images in when masterlist_image_format is set.
+    | This is in an endeavor to make images with a transparent background
+    | compress better. Set to null to disable.
+    | Example:
+    | 'masterlist_image_background' => '#ffffff',
+    |
+    */
+    'watermark_masterlist_images'                       => 0,
+
+    'masterlist_image_dimension'                        => 0,
+    'masterlist_image_dimension_target'                 => 'shorter',
+
+    'masterlist_image_format'                           => null,
+    'masterlist_image_background'                       => '#ffffff',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Masterlist Image Fullsizes
+    |--------------------------------------------------------------------------
+    |
+    | 0: Do not store full-sized masterlist images (for view by the mustang\'s owner) and staff.
+    | 1: Store full-sized images uploaded to the masterlist. Not retroactive either way.
+    |
+    | Size, in pixels, to cap full-sized masterlist images at (if storing full-sized images is enabled).
+    | Images above this cap in either dimension will be resized to suit. Enter "0" to disable resizing.
+    |
+    | File format to encode full-sized masterlist image uploads to.
+    | Set to null to leave images in their original formats.
+    | Example:
+    | 'masterlist_fullsizes_format' => null,
+    |
+    */
+    'store_masterlist_fullsizes'                        => 0,
+    'masterlist_fullsizes_cap'                          => 0,
+    'masterlist_fullsizes_format'                       => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Masterlist Thumbnail Dimensions & Watermarking
+    |--------------------------------------------------------------------------
+    |
+    | This affects the dimensions used by the mustang thumbnail cropper.
+    | Using a smallish size is recommended to reduce the amount of time
+    | needed to load the masterlist pages.
+    |
+    | 0: Default thumbnail cropping behavior. 1: Watermark thumbnails.
+    | Expects the whole of the mustang to be visible in the thumbnail.
+    |
+    */
+    'masterlist_thumbnails'                             => [
+        'width'  => 200,
+        'height' => 200,
+    ],
+
+    'watermark_masterlist_thumbnails'                   => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Watermark Resizing
+    |--------------------------------------------------------------------------
+    |
+    | This affects the size of the watermark, resizing it to fit the masterlist image.
+    | This requires the 'watermark_masterlist_images' option to be set to 1.
+    |
+    | 0: Does not automatically resize watermark. 1: Resize watermarks.
+    | Expects the whole of the mustang to be visible in the thumbnail.
+    |
+    | The watermark percent is the scale of the watermark.
+    | The default is '0.9', or 90 percent of the image to be watermarked.
+    |
+    | The final option is to also resize watermarks on thumbnails.
+    | It will assume the same scale as masterlist image.
+    | 0: Does not resize thumbnail watermarks. 1: Resizes thumbnail watermarks.
+    | This requires the 'watermark_masterlist_thumbnails' option to be set to 1.
+    |
+    */
+
+    'watermark_resizing'                                => 0,
+    'watermark_percent'                                 => 0.9,
+    'watermark_resizing_thumb'                          => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Masterlist Image Automation Replacing Cropper
+    |--------------------------------------------------------------------------
+    |
+    | This feature will replace the thumbnail cropper as option at image uploads.
+    | It will automatically add transparent borders to the images to make them square,
+    | based on the bigger dimension (between width/height).
+    | Thumbnails will effectively be small previews of the full masterlist images.
+    | This feature will not replace the manual uploading of thumbnails.
+    |
+    | Simply change to "1" to enable, or keep at "0" to disable.
+    |
+    */
+    'masterlist_image_automation'                       => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Masterlist Image Automation Removing Manual Upload For Users
+    |--------------------------------------------------------------------------
+    |
+    | NOTE: This feature will only function if the above feature, the
+    | Masterlist Image Automation Replacing Cropper, is also enabled.
+    |
+    | The following option is for if you DO want to disable the manual uploading
+    | of thumbnails, to ensure users do not attempt to upload their
+    | own thumbnails regardless of the automation.
+    | This will remove it purely for users, not administration.
+    |
+    | 0: Keeps the manual thumbnail upload for users.
+    | 1: Hides the thumbnail upload for users.
+    |
+    */
+    'masterlist_image_automation_hide_manual_thumbnail' => 0,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Gallery Image Settings
+    |--------------------------------------------------------------------------
+    |
+    | This affects images submitted to on-site galleries.
+    |
+    | Size, in pixels, to cap gallery images at.
+    | Images above this cap in either dimension will be resized to suit. Enter "0" to disable resizing.
+    |
+    | File format to encode gallery image uploads to.
+    | Set to null to leave images in their original formats.
+    | Example:
+    | 'gallery_images_format' => null,
+    |
+    */
+    'gallery_images_cap'    => 0,
+    'gallery_images_format' => null,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Trade Asset Limit
+    |--------------------------------------------------------------------------
+    |
+    | This is an arbitrary upper limit on how many things (items, currencies,
+    | mustangs) a trade can contain. While this can potentially be higher,
+    | there are limits on data storage, so raising this is not recommended.
+    |
+    */
+    'trade_asset_limit'                                 => 20,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Shop Purchase Limit
+    |--------------------------------------------------------------------------
+    |
+    | This is an arbitrary upper limit on how many items a user can buy in a
+    | single shop transaction.
+    |
+    */
+    'default_purchase_limit'                            => 99,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Currency Symbol
+    |--------------------------------------------------------------------------
+    |
+    | Symbol for the (real world) currency used for sales posts.
+    |
+    */
+    'currency_symbol'                                   => '$',
+
+    /*
+    |--------------------------------------------------------------------------
+    | User Username Changes
+    |--------------------------------------------------------------------------
+    |
+    | allow_username_changes: Whether or not users can change their usernames.
+    | Set to 0 to disable.
+    |
+    | username_change_cooldown: Cooldown period, in days, before a user can change their username again.
+    | Set to 0 / null to disable.
+    |
+    */
+
+    'allow_username_changes'                            => 0,
+    'username_change_cooldown'                          => 30,
+
+    /*
+    |--------------------------------------------------------------------------
+    | What You See Is What You Get (WYSIWYG) Comments
+    |--------------------------------------------------------------------------
+    |
+    | Whether or not to use a WYSIWYG editor for comments.
+    | 1: Use WYSIWYG editor. 0: Use markdown / plain text editor.
+    |
+    */
+    'wysiwyg_comments'                                  => 1,
+];

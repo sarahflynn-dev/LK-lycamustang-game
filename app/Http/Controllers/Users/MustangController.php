@@ -1,0 +1,172 @@
+<?php
+
+namespace App\Http\Controllers\Users;
+
+use App\Facades\Settings;
+use App\Http\Controllers\Controller;
+use App\Models\Mustang\Mustang;
+use App\Models\Mustang\MustangTransfer;
+use App\Models\User\User;
+use App\Services\MustangManager;
+use App\Services\UserService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class MustangController extends Controller {
+    /*
+    |--------------------------------------------------------------------------
+    | Mustang Controller
+    |--------------------------------------------------------------------------
+    |
+    | Handles displaying of the user's mustangs and transfers.
+    |
+    */
+
+    /**
+     * Shows the user's mustangs, as a wild herd unless they have a Facility.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getIndex() {
+        $mustangs = Auth::user()->mustangs()->with('image', 'background.stack.item')->visible()->whereNull('trade_id')->get();
+
+        return view(Auth::user()->isWildHerd ? 'home.herd' : 'home.mustangs', [
+            'mustangs' => $mustangs,
+        ]);
+    }
+
+    /**
+     * Shows the user's Genos.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getGenos() {
+        $slots = Auth::user()->genos()->with('image')->get();
+
+        return view('home.genos', [
+            'slots' => $slots,
+        ]);
+    }
+
+    /**
+     * Names the user's wild herd.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postHerdName(Request $request, UserService $service) {
+        $data = $request->validate(['herd_name' => 'nullable|string|max:50']);
+
+        if ($service->updateHerdName($data['herd_name'] ?? null, Auth::user())) {
+            flash('Herd name saved.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->to('mustangs');
+    }
+
+    /**
+     * Opens or closes the user's Facility.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postFacility(Request $request, UserService $service) {
+        $data = $request->validate(['open' => 'required|boolean']);
+
+        if ($service->updateFacility((bool) $data['open'], Auth::user())) {
+            flash($data['open'] ? 'Your Facility is open.' : 'Your Facility is closed, and your herd is back.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->to('mustangs');
+    }
+
+    /**
+     * Sorts the user's mustangs.
+     *
+     * @param App\Services\MustangManager $service
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postSortMustangs(Request $request, MustangManager $service) {
+        if ($service->sortMustangs($request->only(['sort']), Auth::user())) {
+            flash('Mustangs sorted successfully.')->success();
+
+            return redirect()->back();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Shows the user's transfers.
+     *
+     * @param string $type
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getTransfers($type = 'incoming') {
+        $transfers = MustangTransfer::with('sender.rank')->with('recipient.rank')->with('mustang.image');
+        $user = Auth::user();
+
+        switch ($type) {
+            case 'incoming':
+                $transfers->where('recipient_id', $user->id)->active();
+                break;
+            case 'outgoing':
+                $transfers->where('sender_id', $user->id)->active();
+                break;
+            case 'completed':
+                $transfers->where(function ($query) use ($user) {
+                    $query->where('recipient_id', $user->id)->orWhere('sender_id', $user->id);
+                })->completed();
+                break;
+        }
+
+        return view('home.mustang_transfers', [
+            'transfers'      => $transfers->orderBy('id', 'DESC')->paginate(20),
+            'transfersQueue' => Settings::get('open_transfers_queue'),
+        ]);
+    }
+
+    /**
+     * Transfers one of the user's own mustangs.
+     *
+     * @param App\Services\MustangManager $service
+     * @param int                         $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postHandleTransfer(Request $request, MustangManager $service, $id) {
+        if (!Auth::check()) {
+            abort(404);
+        }
+
+        $action = $request->get('action');
+
+        if ($action == 'Cancel' && $service->cancelTransfer(['transfer_id' => $id], Auth::user())) {
+            flash('Transfer cancelled.')->success();
+        } elseif ($service->processTransfer($request->only(['action']) + ['transfer_id' => $id], Auth::user())) {
+            if (strtolower($action) == 'approve') {
+                flash('Transfer '.strtolower($action).'d.')->success();
+            } else {
+                flash('Transfer '.strtolower($action).'ed.')->success();
+            }
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+}

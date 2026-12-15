@@ -1,0 +1,182 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Browse Routes
+|--------------------------------------------------------------------------
+|
+| Routes for pages that don't require being logged in to view,
+| specifically the information pages.
+|
+*/
+
+/**************************************************************************************************
+    Widgets
+**************************************************************************************************/
+
+Route::get('items/{id}', 'Users\InventoryController@getStack');
+Route::get('items/mustang/{id}', 'Users\InventoryController@getMustangStack');
+
+/**************************************************************************************************
+    News
+**************************************************************************************************/
+// PROFILES
+Route::group(['prefix' => 'news'], function () {
+    Route::get('/', 'NewsController@getIndex');
+    Route::get('{id}.{slug?}', 'NewsController@getNews');
+    Route::get('{id}.', 'NewsController@getNews');
+});
+
+/**************************************************************************************************
+    Sales
+**************************************************************************************************/
+// PROFILES
+Route::group(['prefix' => 'sales'], function () {
+    Route::get('/', 'SalesController@getIndex');
+    Route::get('{id}.{slug?}', 'SalesController@getSales');
+    Route::get('{id}.', 'SalesController@getSales');
+});
+
+/**************************************************************************************************
+    Users
+**************************************************************************************************/
+Route::get('/users', 'BrowseController@getUsers');
+Route::get('/blacklist', 'BrowseController@getBlacklist');
+Route::get('/deactivated-list', 'BrowseController@getDeactivated');
+
+// PROFILES
+Route::group(['prefix' => 'user', 'namespace' => 'Users'], function () {
+    Route::get('{name}/gallery', 'UserController@getUserGallery');
+    Route::get('{name}/favorites', 'UserController@getUserFavorites');
+    Route::get('{name}/favorites/own-mustangs', 'UserController@getUserOwnMustangFavorites');
+
+    Route::get('{name}', 'UserController@getUser');
+    Route::get('{name}/aliases', 'UserController@getUserAliases');
+    Route::get('{name}/mustangs', 'UserController@getUserMustangs');
+    Route::get('{name}/sublist/{key}', 'UserController@getUserSublist');
+    Route::get('{name}/genos', 'UserController@getUserGenos');
+    Route::get('{name}/handlers', 'UserController@getUserHandlers');
+    Route::get('{name}/inventory', 'UserController@getUserInventory');
+    Route::get('{name}/bank', 'UserController@getUserBank');
+
+    Route::get('{name}/currency-logs', 'UserController@getUserCurrencyLogs');
+    Route::get('{name}/item-logs', 'UserController@getUserItemLogs');
+    Route::get('{name}/ownership', 'UserController@getUserOwnershipLogs');
+    Route::get('{name}/submissions', 'UserController@getUserSubmissions');
+});
+
+/**************************************************************************************************
+    Mustangs
+**************************************************************************************************/
+Route::get('/masterlist', 'BrowseController@getMustangs');
+Route::get('/genos', 'BrowseController@getGenos');
+Route::get('/handlers', 'CharacterController@getHandlers');
+Route::get('/handlers/{id}', 'CharacterController@getHandler')->whereNumber('id');
+Route::get('/sublist/{key}', 'BrowseController@getSublist');
+Route::group(['prefix' => 'mustang', 'namespace' => 'Mustangs'], function () {
+    Route::get('{slug}', 'MustangController@getMustang');
+    Route::get('{slug}/profile', 'MustangController@getMustangProfile');
+    Route::get('{slug}/bank', 'MustangController@getMustangBank');
+    Route::get('{slug}/inventory', 'MustangController@getMustangInventory');
+    Route::get('{slug}/images', 'MustangController@getMustangImages');
+
+    Route::get('{slug}/currency-logs', 'MustangController@getMustangCurrencyLogs');
+    Route::get('{slug}/item-logs', 'MustangController@getMustangItemLogs');
+    Route::get('{slug}/ownership', 'MustangController@getMustangOwnershipLogs');
+    Route::get('{slug}/change-log', 'MustangController@getMustangLogs');
+    Route::get('{slug}/submissions', 'MustangController@getMustangSubmissions');
+
+    Route::get('{slug}/gallery', 'MustangController@getMustangGallery');
+
+    Route::get('{slug}/lineage', 'LineageController@getLineage');
+    Route::get('{slug}/{type}', 'LineageController@getDescendants')->whereIn('type', ['children', 'grandchildren', 'great-grandchildren']);
+});
+Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs'], function () {
+    Route::get('{id}', 'GenoController@getMustang');
+    Route::get('{id}/profile', 'GenoController@getMustangProfile');
+    Route::get('{id}/ownership', 'GenoController@getMustangOwnershipLogs');
+    Route::get('{id}/change-log', 'GenoController@getMustangLogs');
+});
+
+/**************************************************************************************************
+    World
+**************************************************************************************************/
+
+Route::group(['prefix' => 'world'], function () {
+    Route::get('/', 'WorldController@getIndex');
+
+    Route::get('currencies', 'WorldController@getCurrencies');
+    Route::get('genetics', 'WorldController@getGenetics');
+    Route::get('rarities', 'WorldController@getRarities');
+    Route::get('species', 'WorldController@getSpecieses');
+    Route::get('subtypes', 'WorldController@getSubtypes');
+    Route::get('species/{id}/traits', 'WorldController@getSpeciesFeatures');
+    Route::get('species/{speciesId}/trait/{id}', 'WorldController@getSpeciesFeatureDetail')->where(['id' => '[0-9]+', 'speciesId' => '[0-9]+']);
+    Route::get('item-categories', 'WorldController@getItemCategories');
+    Route::get('items', 'WorldController@getItems');
+    Route::get('items/{id}', 'WorldController@getItem');
+    Route::get('trait-categories', 'WorldController@getFeatureCategories');
+    Route::get('traits', 'WorldController@getFeatures');
+    Route::get('mustang-categories', 'WorldController@getMustangCategories');
+});
+
+Route::group(['prefix' => 'missions'], function () {
+    Route::get('/', 'MissionsController@getIndex');
+    Route::get('mission-categories', 'MissionsController@getMissionCategories');
+    Route::get('missions', 'MissionsController@getMissions');
+    Route::get('{id}', 'MissionsController@getMission');
+});
+
+Route::group(['prefix' => 'shops'], function () {
+    Route::get('/', 'ShopController@getIndex');
+    Route::get('{id}', 'ShopController@getShop')->where(['id' => '[0-9]+']);
+    Route::get('{id}/{stockId}', 'ShopController@getShopStock')->where(['id' => '[0-9]+', 'stockId' => '[0-9]+']);
+});
+
+/**************************************************************************************************
+    Site Pages
+**************************************************************************************************/
+Route::get('credits', 'PageController@getCreditsPage');
+Route::get('info/{key}', 'PageController@getPage');
+Route::get('todos', 'PageController@getTodos');
+
+/**************************************************************************************************
+    Raffles
+**************************************************************************************************/
+Route::group(['prefix' => 'raffles'], function () {
+    Route::get('/', 'RaffleController@getRaffleIndex');
+    Route::get('view/{id}', 'RaffleController@getRaffleTickets');
+});
+
+/**************************************************************************************************
+    Submissions
+**************************************************************************************************/
+Route::group(['prefix' => 'submissions', 'namespace' => 'Users'], function () {
+    Route::get('view/{id}', 'SubmissionController@getSubmission');
+});
+Route::group(['prefix' => 'claims', 'namespace' => 'Users'], function () {
+    Route::get('view/{id}', 'SubmissionController@getClaim');
+});
+
+/**************************************************************************************************
+    Comments
+**************************************************************************************************/
+Route::get('comment/{id}', 'PermalinkController@getComment');
+
+/**************************************************************************************************
+    Galleries
+**************************************************************************************************/
+Route::group(['prefix' => 'gallery'], function () {
+    Route::get('/', 'GalleryController@getGalleryIndex');
+    Route::get('all', 'GalleryController@getAll');
+    Route::get('{id}', 'GalleryController@getGallery');
+    Route::get('view/{id}', 'GalleryController@getSubmission');
+    Route::get('view/favorites/{id}', 'GalleryController@getSubmissionFavorites');
+});
+
+/**************************************************************************************************
+    Reports
+**************************************************************************************************/
+Route::group(['prefix' => 'reports', 'namespace' => 'Users'], function () {
+    Route::get('/bug-reports', 'ReportController@getBugIndex');
+});

@@ -1,0 +1,401 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Mission\Mission;
+use App\Models\Mission\MissionCategory;
+use App\Models\Mission\MissionReward;
+use App\Models\Submission\Submission;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+
+class MissionService extends Service {
+    /*
+    |--------------------------------------------------------------------------
+    | Mission Service
+    |--------------------------------------------------------------------------
+    |
+    | Handles the creation and editing of mission categories and missions.
+    |
+    */
+
+    /**********************************************************************************************
+
+        MISSION CATEGORIES
+
+    **********************************************************************************************/
+
+    /**
+     * Create a category.
+     *
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return bool|MissionCategory
+     */
+    public function createMissionCategory($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            $data = $this->populateCategoryData($data);
+
+            $image = null;
+            if (isset($data['image']) && $data['image']) {
+                $data['has_image'] = 1;
+                $data['hash'] = randomString(10);
+                $image = $data['image'];
+                unset($data['image']);
+            } else {
+                $data['has_image'] = 0;
+            }
+
+            $category = MissionCategory::create($data);
+
+            if ($image) {
+                $this->handleImage($image, $category->categoryImagePath, $category->categoryImageFileName);
+            }
+
+            return $this->commitReturn($category);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Update a category.
+     *
+     * @param MissionCategory       $category
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return bool|MissionCategory
+     */
+    public function updateMissionCategory($category, $data, $user) {
+        DB::beginTransaction();
+
+        try {
+            // More specific validation
+            if (MissionCategory::where('name', $data['name'])->where('id', '!=', $category->id)->exists()) {
+                throw new \Exception('The name has already been taken.');
+            }
+
+            $data = $this->populateCategoryData($data, $category);
+
+            $image = null;
+            if (isset($data['image']) && $data['image']) {
+                $data['has_image'] = 1;
+                $data['hash'] = randomString(10);
+                $image = $data['image'];
+                unset($data['image']);
+            }
+
+            $category->update($data);
+
+            if ($image) {
+                $this->handleImage($image, $category->categoryImagePath, $category->categoryImageFileName);
+            }
+
+            return $this->commitReturn($category);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Delete a category.
+     *
+     * @param MissionCategory $category
+     *
+     * @return bool
+     */
+    public function deleteMissionCategory($category) {
+        DB::beginTransaction();
+
+        try {
+            // Check first if the category is currently in use
+            if (Mission::where('mission_category_id', $category->id)->exists()) {
+                throw new \Exception('A mission with this category exists. Please change its category first.');
+            }
+
+            if ($category->has_image) {
+                $this->deleteImage($category->categoryImagePath, $category->categoryImageFileName);
+            }
+            $category->delete();
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Sorts category order.
+     *
+     * @param array $data
+     *
+     * @return bool
+     */
+    public function sortMissionCategory($data) {
+        DB::beginTransaction();
+
+        try {
+            // explode the sort array and reverse it since the order is inverted
+            $sort = array_reverse(explode(',', $data));
+
+            foreach ($sort as $key => $s) {
+                MissionCategory::where('id', $s)->update(['sort' => $key]);
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**********************************************************************************************
+
+        MISSIONS
+
+    **********************************************************************************************/
+
+    /**
+     * Creates a new mission.
+     *
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return bool|Mission
+     */
+    public function createMission($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            if (isset($data['mission_category_id']) && $data['mission_category_id'] == 'none') {
+                $data['mission_category_id'] = null;
+            }
+
+            if ((isset($data['mission_category_id']) && $data['mission_category_id']) && !MissionCategory::where('id', $data['mission_category_id'])->exists()) {
+                throw new \Exception('The selected mission category is invalid.');
+            }
+
+            $data = $this->populateData($data);
+
+            $image = null;
+            if (isset($data['image']) && $data['image']) {
+                $data['has_image'] = 1;
+                $data['hash'] = randomString(10);
+                $image = $data['image'];
+                unset($data['image']);
+            } else {
+                $data['has_image'] = 0;
+            }
+
+            if (!isset($data['hide_submissions']) && !$data['hide_submissions']) {
+                $data['hide_submissions'] = 0;
+            }
+
+            $mission = Mission::create(Arr::only($data, ['mission_category_id', 'name', 'summary', 'description', 'parsed_description', 'is_active', 'start_at', 'end_at', 'hide_before_start', 'hide_after_end', 'has_image', 'prefix', 'hide_submissions', 'staff_only', 'hash', 'character_category_id', 'character_category_limit', 'facility_only']));
+
+            if ($image) {
+                $this->handleImage($image, $mission->imagePath, $mission->imageFileName);
+            }
+
+            $this->populateRewards(Arr::only($data, ['rewardable_type', 'rewardable_id', 'quantity']), $mission);
+            (new PrerequisiteService)->save($mission, $data['prerequisites'] ?? []);
+
+            return $this->commitReturn($mission);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Updates a mission.
+     *
+     * @param Mission               $mission
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return bool|Mission
+     */
+    public function updateMission($mission, $data, $user) {
+        DB::beginTransaction();
+
+        try {
+            if (isset($data['mission_category_id']) && $data['mission_category_id'] == 'none') {
+                $data['mission_category_id'] = null;
+            }
+
+            // More specific validation
+            if (Mission::where('name', $data['name'])->where('id', '!=', $mission->id)->exists()) {
+                throw new \Exception('The name has already been taken.');
+            }
+            if ((isset($data['mission_category_id']) && $data['mission_category_id']) && !MissionCategory::where('id', $data['mission_category_id'])->exists()) {
+                throw new \Exception('The selected mission category is invalid.');
+            }
+            if (isset($data['prefix']) && Mission::where('prefix', $data['prefix'])->where('id', '!=', $mission->id)->exists()) {
+                throw new \Exception('That prefix has already been taken.');
+            }
+
+            $data = $this->populateData($data, $mission);
+
+            $image = null;
+            if (isset($data['image']) && $data['image']) {
+                $data['has_image'] = 1;
+                $data['hash'] = randomString(10);
+                $image = $data['image'];
+                unset($data['image']);
+            }
+
+            if (!isset($data['hide_submissions']) && !$data['hide_submissions']) {
+                $data['hide_submissions'] = 0;
+            }
+
+            $mission->update(Arr::only($data, ['mission_category_id', 'name', 'summary', 'description', 'parsed_description', 'is_active', 'start_at', 'end_at', 'hide_before_start', 'hide_after_end', 'has_image', 'prefix', 'hide_submissions', 'staff_only', 'hash', 'character_category_id', 'character_category_limit', 'facility_only']));
+
+            if ($image) {
+                $this->handleImage($image, $mission->imagePath, $mission->imageFileName);
+            }
+
+            $this->populateRewards(Arr::only($data, ['rewardable_type', 'rewardable_id', 'quantity']), $mission);
+            (new PrerequisiteService)->save($mission, $data['prerequisites'] ?? []);
+
+            return $this->commitReturn($mission);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Deletes a mission.
+     *
+     * @param Mission $mission
+     *
+     * @return bool
+     */
+    public function deleteMission($mission) {
+        DB::beginTransaction();
+
+        try {
+            // Check first if the category is currently in use
+            if (Submission::where('mission_id', $mission->id)->exists()) {
+                throw new \Exception('A submission under this mission exists. Deleting the mission will break the submission page - consider setting the mission to be not active instead.');
+            }
+
+            (new PrerequisiteService)->checkUnused('Mission', $mission->id);
+
+            $mission->rewards()->delete();
+            $mission->prerequisites()->delete();
+            if ($mission->has_image) {
+                $this->deleteImage($mission->imagePath, $mission->imageFileName);
+            }
+            $mission->delete();
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Handle category data.
+     *
+     * @param array                $data
+     * @param MissionCategory|null $category
+     *
+     * @return array
+     */
+    private function populateCategoryData($data, $category = null) {
+        if (isset($data['description']) && $data['description']) {
+            $data['parsed_description'] = parse($data['description']);
+        } elseif (!isset($data['description']) && !$data['description']) {
+            $data['parsed_description'] = null;
+        }
+
+        if (isset($data['remove_image'])) {
+            if ($category && $category->has_image && $data['remove_image']) {
+                $data['has_image'] = 0;
+                $this->deleteImage($category->categoryImagePath, $category->categoryImageFileName);
+            }
+            unset($data['remove_image']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Processes user input for creating/updating a mission.
+     *
+     * @param array   $data
+     * @param Mission $mission
+     *
+     * @return array
+     */
+    private function populateData($data, $mission = null) {
+        if (isset($data['description']) && $data['description']) {
+            $data['parsed_description'] = parse($data['description']);
+        }
+
+        if (!isset($data['hide_before_start'])) {
+            $data['hide_before_start'] = 0;
+        }
+        if (!isset($data['hide_after_end'])) {
+            $data['hide_after_end'] = 0;
+        }
+        if (!isset($data['is_active'])) {
+            $data['is_active'] = 0;
+        }
+        if (!isset($data['staff_only'])) {
+            $data['staff_only'] = 0;
+        }
+        $data['facility_only'] ??= 0;
+        $data['character_category_id'] ??= null;
+        $data['character_category_limit'] ??= 1;
+
+        if (isset($data['remove_image'])) {
+            if ($mission && $mission->has_image && $data['remove_image']) {
+                $data['has_image'] = 0;
+                $this->deleteImage($mission->imagePath, $mission->imageFileName);
+            }
+            unset($data['remove_image']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Processes user input for creating/updating mission rewards.
+     *
+     * @param array   $data
+     * @param Mission $mission
+     */
+    private function populateRewards($data, $mission) {
+        // Clear the old rewards...
+        $mission->rewards()->delete();
+
+        if (isset($data['rewardable_type'])) {
+            foreach ($data['rewardable_type'] as $key => $type) {
+                MissionReward::create([
+                    'mission_id'       => $mission->id,
+                    'rewardable_type'  => $type,
+                    'rewardable_id'    => $data['rewardable_id'][$key],
+                    'quantity'         => $data['quantity'][$key],
+                ]);
+            }
+        }
+    }
+}

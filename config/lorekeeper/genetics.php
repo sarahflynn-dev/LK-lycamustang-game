@@ -1,0 +1,172 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Genetics
+    |--------------------------------------------------------------------------
+    |
+    | The breed's genes, coat names and anomalies, from the Mustang Breed Idea Board.
+    | Used by App\Helpers\Genetics to read genotypes, and shown in Fieldguide > Genetics.
+    |
+    */
+
+    'breed' => 'Lyca Mustang',
+
+    // The shortest and tallest a mustang can be, in hands. The decimal is inches, so 15.3 is followed by 16.0
+    'heights' => ['min' => 15.0, 'max' => 20.1],
+
+    // Every locus, in the order its genes are written in a genotype, with the alleles that can sit there.
+    // "n" (no copy) is allowed everywhere except extension and agouti.
+    'loci' => [
+        'extension'    => ['E', 'e'],
+        'agouti'       => ['A', 'a'],
+        'cream'        => ['Cr', 'prl'],
+        'champagne'    => ['Ch'],
+        'ochre'        => ['Och'],
+        'cherry'       => ['Sc'],
+        'smoke'        => ['S'],
+        'mushroom'     => ['Mu'],
+        'grey'         => ['G'],
+        'silver'       => ['Z'],
+        'flaxen'       => ['f'],
+        'tinted'       => ['t'],
+        'sooty'        => ['Sty'],
+        'pangare'      => ['P'],
+        'dun'          => ['D'],
+        'roan'         => ['Rn'],
+        'tobiano'      => ['T'],
+        'sabino'       => ['Sb'],
+        'overo'        => ['O'],
+        'white'        => ['W'],
+        'leopard'      => ['Lp'],
+        'pattern'      => ['PATN1', 'PATN2'],
+        'holstein'     => ['Hn'],
+        'shepard'      => ['Sh'],
+        'osprey'       => ['Osp'],
+        'peony'        => ['Py'],
+        'monarch'      => ['Kb'],
+        'carto'        => ['Ct'],
+        'distribution' => ['Mr', 'Str', 'trt'],
+    ],
+
+    // Names for the dilutes, used when a horse has a combination the chart below doesn't name.
+    'dilutes' => [
+        'CrCr'  => 'Double Cream',
+        'Cr'    => 'Cream',
+        'Crprl' => 'Cream Pearl',
+        'prl'   => 'Pearl',
+        'Ch'    => 'Champagne',
+        'Och'   => 'Ochre',
+        'Sc'    => 'Cherry',
+        'S'     => 'Smoke',
+        'Mu'    => 'Mushroom',
+    ],
+
+    // Coat names by dilute, on a [chestnut, bay, black] base. Keys list the dilutes in the order above.
+    'coats' => [
+        ''          => ['Chestnut', 'Bay', 'Black'],
+        'Cr'        => ['Palomino', 'Buckskin', 'Smoky Black'],
+        'Och'       => ['Red Ochre', 'Maple Bay', 'Black Ochre'],
+        'Sc'        => ['Cherry', 'Cherry Bay', 'Black Cherry'],
+        'S'         => ['Powder', 'Blue Bay', 'Blue Black'],
+        'Mu'        => ['Mushroom', 'Mushroom Bay', 'Smoky Mushroom'],
+        'prl'       => ['Gold Pearl', 'Bay Pearl', 'Black Pearl'],
+        'Ch'        => ['Gold Champagne', 'Amber Champagne', 'Classic Champagne'],
+        'CrCr'      => ['Cremello', 'Perlino', 'Smoky Cream'],
+        'Crprl'     => ['Palomino Pearl', 'Buckskin Pearl', 'Smoky Black Pearl'],
+
+        'Cr Och'    => ['Ochre Palomino', 'Ochre Buckskin', 'Smoky Ochre'],
+        'Cr Sc'     => ['Strawberry Red', 'Strawberry Buckskin', 'Smoky Red'],
+        'Cr S'      => ['Lavender', 'Lavender Bay', 'Black Lavender'],
+        'Cr Mu'     => ['Mushroom Palomino', 'Mushroom Buckskin', 'Mushroom Smoky Black'],
+        'Cr Ch'     => ['Gold Cream Champagne', 'Amber Cream Champagne', 'Classic Cream Champagne'],
+
+        'CrCr Och'  => ['Ochre Cremello', 'Ochre Perlino', 'Ochre Smoky Cream'],
+        'CrCr Sc'   => ['Strawberry Cremello', 'Strawberry Perlino', 'Strawberry Smoky Cream'],
+        'CrCr S'    => ['Lilac', 'Lilac Bay', 'Black Lilac'],
+        'CrCr Mu'   => ['Mushroom Cremello', 'Mushroom Perlino', 'Mushroom Smoky Cream'],
+        'CrCr Ch'   => ['Ivory Champagne', 'Amber Ivory Champagne', 'Classic Ivory Champagne'],
+
+        'Crprl Och' => ['Ochre Palomino Pearl', 'Ochre Buckskin Pearl', 'Smoky Ochre Pearl'],
+        'Crprl Sc'  => ['Strawberry Pearl', 'Strawberry Buckskin Pearl', 'Smoky Red Pearl'],
+        'Crprl S'   => ['Lavender Pearl', 'Lavender Bay Pearl', 'Black Lavender Pearl'],
+        'Crprl Mu'  => ['Mushroom Palomino Pearl', 'Mushroom Buckskin Pearl', 'Mushroom Smoky Black Pearl'],
+        'Crprl Ch'  => ['Gold Cream Pearl Champagne', 'Amber Cream Pearl Champagne', 'Classic Cream Pearl Champagne'],
+
+        'prl Och'   => ['Sunny Ochre', 'Mustard Bay', 'Mustard Black'],
+        'prl Sc'    => ['Red Pearl', 'Cranberry Bay', 'Black Cherry Pearl'],
+        'prl S'     => ['Blue Silver', 'Silver Bay', 'Smoky Silver'],
+        'prl Mu'    => ['Waxed Chestnut', 'Waxed Oyster Bay', 'Wither Black'],
+        'prl Ch'    => ['Gold Pearl Champagne', 'Bay Pearl Champagne', 'Black Pearl Champagne'],
+
+        'Ch Och'    => ['Sienna', 'Sienna Bay', 'Sienna Black'],
+        'Ch Sc'     => ['Red Champagne', 'Amber Red Champagne', 'Classic Red Champagne'],
+        'Ch S'      => ['Russian Blue', 'Steel Bay', 'Steel'],
+        'Ch Mu'     => ['Chanterelle', 'Chanterelle Bay', 'Chanterelle Black'],
+
+        'Och Sc'    => ['Rust', 'Rusted Bay', 'Rusted Black'],
+        'Och S'     => ['Sage', 'Hunter Bay', 'Nightcap'],
+        'Och Mu'    => ['Toadstool', 'Portabella', 'Truffle'],
+        'Sc S'      => ['Plum', 'Plum Bay', 'Plum Black'],
+        'Sc Mu'     => ['Rosegold', 'Rosegold Bay', 'Smoky Rosegold'],
+        'S Mu'      => ['Flint Chestnut', 'India Bay', 'Blueblack'],
+    ],
+
+    // What the Fieldguide says about each gene: name => [how it's written, description]
+    'guide' => [
+        'Breed-Specific Coat Colors' => [
+            'Ochre'    => ['Och', 'A dramatic yellow coat color with unusual dark or light points. It dramatically warms the skin underneath the coat. Smoke and Ochre on the same coat create a gray-greenish color.'],
+            'Cherry'   => ['Sc', 'A vivid red tone with even points.'],
+            'Smoke'    => ['S', 'A washed out blue tone with notable dark points.'],
+            'Mushroom' => ['Mu', 'No one is sure how this dilute made its way into a wild north-eastern breed, but it is expressed uniquely here. It dilutes red pigment on chestnut-based horses, turning their coat anywhere from a light, dirty cream to a deep chocolate.'],
+        ],
+        'White Markings' => [
+            'Tobiano'        => ['T', null],
+            'Sabino'         => ['Sb', null],
+            'Overo'          => ['O', null],
+            'Dominant White' => ['W', null],
+            'Appaloosa'      => ['Lp, PATN1, PATN2', 'Snowflake (nLp), Varnish Roan (LpLp), Leopard (nLp PATN1), Blanket (nLp PATN2), Fewspot (LpLp PATN1PATN1) and Snowcap (LpLp PATN2PATN2). Varnish Roan can appear as a Frosted variant, and Fewspot as a Mottled variant.'],
+        ],
+        'Modifiers' => [
+            'Grey'    => ['G', 'Almost always expressed with dapples in this breed.'],
+            'Silver'  => ['Z', null],
+            'Flaxen'  => ['f', 'Needs two copies to show.'],
+            'Sooty'   => ['Sty', 'Can darken up to 80% of the coat in this breed.'],
+            'Pangare' => ['P', null],
+            'Dun'     => ['D', null],
+            'Roan'    => ['Rn', null],
+        ],
+        'Mutations' => [
+            'Tinted'        => ['t', 'Dark hairs that affect the mane and the base of the tail, in the darkest color of the coat. They appear even where white is touching. Think the opposite of silver and flaxen. Needs two copies to show, alongside Silver or Flaxen.'],
+            'Holstein'      => ['Hn', 'A "blotching" pattern that only appears on splash, overo or tobiano. It breaks any large white pattern into circular, rounded or clumped shapes, in all areas affected by the white marking.'],
+            'Shepard'       => ['Sh', 'A dramatic distribution of light and dark hairs, in a pattern similar to a husky or a wolf. ShSh causes a white underbelly.'],
+            'Osprey'        => ['Osp', 'An underbelly white mark, named after the bird of prey. It also darkens the skin on the head underneath the white hair, and can cause yellow eyes or heterochromia. OspOsp must cover 50% of the body.'],
+            'Peony'         => ['Py', 'Lightens or "grays" the skin underneath all markings. Notably causes a lavender purple or gray eye color.'],
+            'Monarch'       => ['Kb', 'A white marking that looks like a "reverse" splash. It only affects the frame of the horse, not the head or neck, and does not cross areas affected by Overo.'],
+            'Carto'         => ['Ct', 'Turns white markings into an outline of their original placement. On nCt, overlapping markings share one outline. On CtCt, they pass through one another and sometimes create filled spaces. With Roan, it creates a hazy roaning frame around the affected area. It has no visible effect on Appaloosa patterns.'],
+            'Tortoiseshell' => ['trt', 'All modifiers appear marbled instead of evenly distributed. Needs two copies to show. With Merle (Mrtrt), all coat colors follow the merle pattern instead. Shares a locus with Striped and Merle.'],
+            'Striped'       => ['Str', 'Creates long stripes that cross the frame. Not to be confused with Dun. Shares a locus with Tortoiseshell and Merle.'],
+            'Merle'         => ['Mr', 'Large, dark blotches all around the frame of the body, avoiding the points. MrMr also affects the head, mane, tail and legs. Shares a locus with Tortoiseshell and Striped.'],
+        ],
+    ],
+
+    // Non-genetic traits, so they aren't part of a genotype and foals don't inherit them.
+    'anomalies' => [
+        'Chimera'       => null,
+        'Vitiligo'      => null,
+        'Brindle'       => null,
+        'Lacing'        => 'Not hereditary in this breed. Directly linked to sun damage, fungal infections and injuries.',
+        'Bend-or Spots' => null,
+        'Grease Spots'  => null,
+        'Wooly'         => 'The mane "ridge" extends into the neck, creating the look of a false lion\'s mane. It matches the color of the mane and is affected by white markings. Appears randomly after an improper shedding of the winter coat. It must appear on the neck, and can include thicker whiskers, a longer beard or ear tufts.',
+        'Apollo'        => 'A dramatic freckling that originates from the topline. Freckles appear as the darkest color on the base coat, and affect the skin color underneath.',
+        'Bleached'      => 'A sun-bleached lightening of the head and neck, or even down to the withers. This area is slightly lighter than the lightest color on the base coat.',
+        'Cloaked'       => 'A random distribution of dark hairs that creates false dark points on one or more of the head, neck, legs or flank. Skin color stays the same as the base coat.',
+        'Mosaic'        => 'Some or all white markings are replaced with a different coat color. It can change the dilute, add up to 2 common markings and up to 1 white marking, and add a randomized oddity.',
+        'Frost'         => 'Extended mapping, or a hazy distribution of white hair, underneath all white markings. It can be minimal or maximal and doesn\'t have to be uniform, but must extend out of a white marking.',
+    ],
+
+    'free_markings' => ['Natural White', 'Somatic (minimal expression)', 'Ermine Spots', 'Cat-tracks', 'Dappling', 'Reverse Dappling'],
+];

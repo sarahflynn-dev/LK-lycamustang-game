@@ -1,0 +1,420 @@
+<?php
+
+namespace App\Services;
+
+use App\Facades\Notifications;
+use App\Facades\Settings;
+use App\Helpers\Genetics;
+use App\Models\Rarity;
+use App\Models\Sighting\Sighting;
+use App\Models\Sighting\SightingAttempt;
+use App\Models\Species\Species;
+use App\Models\User\User;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+
+class SightingService extends Service {
+    /*
+    |--------------------------------------------------------------------------
+    | Sighting Service
+    |--------------------------------------------------------------------------
+    |
+    | Handles wild mustang sightings: the staff side (adding, releasing, handing
+    | over) and the player side (chasing and catching).
+    |
+    | Wherever both a user and a sighting are locked, the user is locked first.
+    |
+    */
+
+    /**********************************************************************************************
+
+        CHASES
+
+    **********************************************************************************************/
+
+    /**
+     * Gets when a user may start another chase, or null if they may now.
+     *
+     * @param User $user
+     *
+     * @return \Carbon\Carbon|null
+     */
+    public function getCooldown($user) {
+        $minutes = max(0, (int) (Settings::get('sighting_cooldown') ?? 2));
+        $last = SightingAttempt::where('user_id', $user->id)->where('status', 'failed')->orderByDesc('ended_at')->first();
+        $end = $last?->ended_at?->copy()->addMinutes($minutes);
+
+        return $end && $end->isFuture() ? $end : null;
+    }
+
+    /**
+     * Gets the chase a user is in the middle of, if any.
+     *
+     * @param User $user
+     *
+     * @return SightingAttempt|null
+     */
+    public function getActiveAttempt($user) {
+        return SightingAttempt::with('sighting')->where('user_id', $user->id)->where('status', 'active')->first();
+    }
+
+    /**
+     * Starts a chase.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     *
+     * @return bool|SightingAttempt
+     */
+    public function startChase($sighting, $user) {
+        DB::beginTransaction();
+
+        try {
+            // Holding the user's row means two requests at once can't start two chases
+            User::where('id', $user->id)->lockForUpdate()->first();
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+
+            if (!$sighting || $sighting->status != 'active') {
+                throw new \Exception('This mustang is no longer in the area.');
+            }
+            if ($this->getActiveAttempt($user)) {
+                throw new \Exception('You are already chasing a mustang. Finish or call off that chase first.');
+            }
+            if ($this->getCooldown($user)) {
+                throw new \Exception('You need to catch your breath before starting another chase.');
+            }
+
+            $scenarios = array_keys(config('lorekeeper.sightings.scenarios.'.$sighting->rarity, []));
+            if (count($scenarios) < $sighting->rolls) {
+                throw new \Exception('There are not enough scenarios set up for this rarity.');
+            }
+
+            $attempt = SightingAttempt::create([
+                'sighting_id' => $sighting->id,
+                'user_id'     => $user->id,
+                'scenarios'   => array_slice(Arr::shuffle($scenarios), 0, $sighting->rolls),
+            ]);
+
+            return $this->commitReturn($attempt);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Makes a choice in a chase, and rolls for whether it works out.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     * @param int      $step     the number of rolls the player had passed when they chose
+     *
+     * @return bool|string pass, fail, caught or lost
+     */
+    public function makeChoice($sighting, $user, $step) {
+        DB::beginTransaction();
+
+        try {
+            User::where('id', $user->id)->lockForUpdate()->first();
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+            $attempt = SightingAttempt::where('sighting_id', $sighting->id)->where('user_id', $user->id)->orderByDesc('id')->lockForUpdate()->first();
+
+            if ($attempt && $attempt->status == 'lost') {
+                return $this->commitReturn('lost');
+            }
+            if (!$attempt || $attempt->status != 'active') {
+                throw new \Exception('You are not chasing this mustang.');
+            }
+            // Stops a double click from being counted as the answer to the next situation too
+            if ($attempt->rolls_passed != $step) {
+                throw new \Exception('You have already made that choice.');
+            }
+
+            $chance = min(100, max(0, (int) (Settings::get('sighting_pass_chance') ?? 60)));
+            if (random_int(1, 100) > $chance) {
+                $attempt->update(['status' => 'failed', 'ended_at' => now()]);
+
+                return $this->commitReturn('fail');
+            }
+
+            $passed = $attempt->rolls_passed + 1;
+            if ($passed < count($attempt->scenarios)) {
+                $attempt->update(['rolls_passed' => $passed]);
+
+                return $this->commitReturn('pass');
+            }
+
+            $attempt->update(['rolls_passed' => $passed, 'status' => 'caught', 'ended_at' => now()]);
+            $sighting->update(['status' => 'caught', 'user_id' => $user->id, 'caught_at' => now()]);
+            $this->endChases($sighting);
+
+            return $this->commitReturn('caught');
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Calls off a chase. This counts as a failed attempt, so the cooldown applies.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     *
+     * @return bool
+     */
+    public function giveUp($sighting, $user) {
+        return (bool) SightingAttempt::where('sighting_id', $sighting->id)->where('user_id', $user->id)->where('status', 'active')
+            ->update(['status' => 'failed', 'ended_at' => now()]);
+    }
+
+    /**********************************************************************************************
+
+        STAFF
+
+    **********************************************************************************************/
+
+    /**
+     * Adds a sighting to the pool.
+     *
+     * @param array $data
+     * @param User  $user
+     *
+     * @return bool|Sighting
+     */
+    public function createSighting($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            $sighting = Sighting::create(Arr::except(Genetics::fill($data), ['image', 'remove_image']));
+            $this->updateImage($sighting, $data);
+
+            if (!$this->logAdminAction($user, 'Created Sighting', 'Created '.$sighting->displayName)) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn($sighting);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Edits a sighting.
+     *
+     * @param Sighting $sighting
+     * @param array    $data
+     * @param User     $user
+     *
+     * @return bool|Sighting
+     */
+    public function updateSighting($sighting, $data, $user) {
+        DB::beginTransaction();
+
+        try {
+            if ($sighting->status == 'claimed') {
+                throw new \Exception('This mustang has been handed over. Edit it from its own page instead.');
+            }
+
+            $sighting->update(Arr::except(Genetics::fill($data), ['image', 'remove_image']));
+            $this->updateImage($sighting, $data);
+
+            if (!$this->logAdminAction($user, 'Edited Sighting', 'Edited '.$sighting->displayName)) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn($sighting);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Deletes a sighting nobody has caught.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     *
+     * @return bool
+     */
+    public function deleteSighting($sighting, $user) {
+        DB::beginTransaction();
+
+        try {
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+            if (!$sighting || !in_array($sighting->status, ['pool', 'active'])) {
+                throw new \Exception('This mustang has been caught, so it can\'t be deleted.');
+            }
+            if (!$this->logAdminAction($user, 'Deleted Sighting', 'Deleted '.e($sighting->name))) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            $sighting->attempts()->delete();
+            $sighting->delete();
+            DB::commit();
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+
+            return $this->rollbackReturn(false);
+        }
+
+        $this->removeImage($sighting);
+
+        return true;
+    }
+
+    /**
+     * Moves sightings from the pool into the feed.
+     *
+     * @param int|null $count how many to pick at random; the weekly number if left out
+     * @param int|null $id    release this one instead of picking
+     *
+     * @return int the number released
+     */
+    public function releaseSightings($count = null, $id = null) {
+        $count ??= max(0, (int) (Settings::get('sightings_per_week') ?? 5));
+
+        return DB::transaction(function () use ($count, $id) {
+            $ids = $id ? [$id] : Sighting::where('status', 'pool')->inRandomOrder()->limit($count)->pluck('id');
+
+            return Sighting::whereIn('id', $ids)->where('status', 'pool')->update(['status' => 'active', 'released_at' => now()]);
+        });
+    }
+
+    /**
+     * Gives a caught mustang to the player who caught it, as a Geno.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     *
+     * @return \App\Models\Mustang\Mustang|bool
+     */
+    public function handOver($sighting, $user) {
+        DB::beginTransaction();
+
+        try {
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+            if (!$sighting || $sighting->status != 'caught') {
+                throw new \Exception('This mustang is not waiting to be handed over.');
+            }
+
+            $data = Arr::only($sighting->toArray(), ['name', 'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly']) + [
+                // These are set by name, so they're skipped if staff haven't made a matching species or rarity
+                'species_id'      => Species::where('name', $sighting->breed)->value('id'),
+                'rarity_id'       => Rarity::where('name', $sighting->rarityName)->value('id'),
+                'user_id'         => $sighting->user_id,
+                'description'     => $sighting->description,
+                'is_visible'      => 1,
+                'is_giftable'     => 1,
+                'is_tradeable'    => 1,
+                'is_sellable'     => 1,
+                'artist_id'       => [], 'artist_url' => [],
+                'designer_id'     => [], 'designer_url' => [],
+                'feature_id'      => [], 'feature_data' => [],
+            ];
+            if ($sighting->image_hash) {
+                $data['image'] = $data['thumbnail'] = $sighting->imagePath.'/'.$sighting->imageFileName;
+                $data['extension'] = $data['fullsize_extension'] = $sighting->image_extension;
+                $data['default_image'] = true; // Copies the image rather than moving it, so the sighting keeps its own
+            }
+
+            $manager = new MustangManager;
+            if (!$mustang = $manager->createMustang($data, $user, true)) {
+                throw new \Exception($manager->errors()->first() ?: 'Failed to create the Geno.');
+            }
+            $sighting->update(['status' => 'claimed', 'mustang_id' => $mustang->id]);
+
+            return $this->commitReturn($mustang);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Takes a caught mustang back from a player who hasn't finalized their claim, and returns it to the feed.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     *
+     * @return bool
+     */
+    public function returnToFeed($sighting, $user) {
+        DB::beginTransaction();
+
+        try {
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+            if (!$sighting || $sighting->status != 'caught') {
+                throw new \Exception('This mustang is not waiting to be handed over.');
+            }
+
+            $catcher = $sighting->user;
+            $sighting->update(['status' => 'active', 'user_id' => null, 'caught_at' => null, 'released_at' => now()]);
+
+            if ($catcher && $catcher->id != $user->id) {
+                Notifications::create('SIGHTING_RETURNED', $catcher, [
+                    'sighting_id'   => $sighting->id,
+                    'sighting_name' => e($sighting->name),
+                ]);
+            }
+            if (!$this->logAdminAction($user, 'Returned Sighting', 'Returned '.$sighting->displayName.' to the feed')) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Ends every chase still in progress for a mustang that has been caught.
+     *
+     * @param Sighting $sighting
+     */
+    private function endChases($sighting) {
+        $sighting->attempts()->where('status', 'active')->update(['status' => 'lost', 'ended_at' => now()]);
+    }
+
+    /**
+     * Saves, replaces or removes a sighting's image.
+     *
+     * @param Sighting $sighting
+     * @param array    $data
+     */
+    private function updateImage($sighting, $data) {
+        if (!isset($data['image']) && !isset($data['remove_image'])) {
+            return;
+        }
+
+        $this->removeImage($sighting);
+        if (isset($data['image'])) {
+            $sighting->update(['image_hash' => randomString(10), 'image_extension' => $data['image']->extension()]);
+            if (!$this->handleImage($data['image'], $sighting->imagePath, $sighting->imageFileName)) {
+                throw new \Exception('Failed to save the image.');
+            }
+        } else {
+            $sighting->update(['image_hash' => null, 'image_extension' => null]);
+        }
+    }
+
+    /**
+     * Deletes a sighting's image file, if it has one.
+     *
+     * @param Sighting $sighting
+     */
+    private function removeImage($sighting) {
+        if ($sighting->image_hash && file_exists($sighting->imagePath.'/'.$sighting->imageFileName)) {
+            $this->deleteImage($sighting->imagePath, $sighting->imageFileName);
+        }
+    }
+}

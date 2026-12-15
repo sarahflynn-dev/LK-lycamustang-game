@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Helpers;
+
+class Genetics {
+    /*
+    |--------------------------------------------------------------------------
+    | Genetics
+    |--------------------------------------------------------------------------
+    |
+    | Reads genotypes written like "Ee Aa nCr nT" and works out the phenotype,
+    | using the genes and coat names in config/lorekeeper/genetics.php.
+    |
+    */
+
+    /**
+     * Reads a genotype.
+     *
+     * @param string|null $text genes separated by spaces, commas or slashes
+     *
+     * @return array genotype (tidied up), phenotype and errors; the first two are null if there are errors
+     */
+    public static function read($text) {
+        $pairs = self::pairs();
+        $genes = [];
+        $errors = [];
+
+        foreach (preg_split('/[\s,\/]+/', (string) $text, -1, PREG_SPLIT_NO_EMPTY) as $gene) {
+            if (!isset($pairs[$gene])) {
+                $errors[] = '"'.$gene.'" is not a gene in this breed. Capital letters matter, and each gene needs both copies, such as nCr or CrCr.';
+                continue;
+            }
+
+            [$locus, $alleles] = $pairs[$gene];
+            if (isset($genes[$locus])) {
+                $errors[] = '"'.implode('', $genes[$locus]).'" and "'.$gene.'" can\'t be on the same horse, because they share a locus.';
+                continue;
+            }
+            $genes[$locus] = $alleles;
+        }
+
+        if (!$errors && !isset($genes['extension'], $genes['agouti'])) {
+            $errors[] = 'A genotype needs both base genes, such as Ee Aa.';
+        }
+        if ($errors) {
+            return ['genotype' => null, 'phenotype' => null, 'errors' => $errors];
+        }
+
+        $genotype = [];
+        foreach (array_keys(config('lorekeeper.genetics.loci')) as $locus) {
+            if (isset($genes[$locus])) {
+                $genotype[] = implode('', $genes[$locus]);
+            }
+        }
+
+        return ['genotype' => implode(' ', $genotype), 'phenotype' => self::phenotype($genes), 'errors' => []];
+    }
+
+    /**
+     * Tidies up the genotype in form data, and fills in the phenotype if it was left empty.
+     * A genotype that can't be read is left as it is, so staff can still record something unusual.
+     *
+     * @param array $data
+     *
+     * @return array
+     */
+    public static function fill($data) {
+        if (empty($data['genotype'])) {
+            return $data;
+        }
+
+        $result = self::read($data['genotype']);
+        if (!$result['errors']) {
+            $data['genotype'] = $result['genotype'];
+            if (empty($data['phenotype'])) {
+                $data['phenotype'] = $result['phenotype'];
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Describes how a set of genes looks.
+     *
+     * @param array $genes pairs of alleles, by locus
+     *
+     * @return string
+     */
+    private static function phenotype($genes) {
+        $count = fn ($locus, $allele) => count(array_keys($genes[$locus] ?? [], $allele, true));
+        $shown = [];
+        $carried = [];
+
+        // Coat
+        $dilutes = [];
+        $cream = $count('cream', 'Cr');
+        $pearl = $count('cream', 'prl');
+        if ($cream == 2) {
+            $dilutes[] = 'CrCr';
+        } elseif ($cream && $pearl) {
+            $dilutes[] = 'Crprl';
+        } elseif ($cream) {
+            $dilutes[] = 'Cr';
+        } elseif ($pearl == 2) {
+            $dilutes[] = 'prl';
+        } elseif ($pearl) {
+            $carried[] = 'Pearl';
+        }
+        foreach (['champagne' => 'Ch', 'ochre' => 'Och', 'cherry' => 'Sc', 'smoke' => 'S', 'mushroom' => 'Mu'] as $locus => $allele) {
+            if ($count($locus, $allele)) {
+                $dilutes[] = $allele;
+            }
+        }
+        $base = $count('extension', 'e') == 2 ? 0 : ($count('agouti', 'A') ? 1 : 2);
+        $shown[] = self::coat($dilutes, $base);
+
+        // Modifiers
+        $isTinted = $count('tinted', 't') == 2;
+        $silver = $count('silver', 'Z');
+        $flaxen = $count('flaxen', 'f');
+        if ($count('grey', 'G')) {
+            $shown[] = 'Grey';
+        }
+        if ($silver) {
+            $shown[] = ($isTinted ? 'Tinted ' : '').'Silver';
+        }
+        if ($flaxen == 2) {
+            $shown[] = ($isTinted ? 'Tinted ' : '').'Flaxen';
+        } elseif ($flaxen) {
+            $carried[] = ($count('tinted', 't') && !$silver ? 'Tinted ' : '').'Flaxen';
+        }
+        // Tinted only shows with two copies, on top of Silver or Flaxen
+        if ($count('tinted', 't') && !($isTinted && ($silver || $flaxen == 2)) && !($flaxen == 1 && !$silver)) {
+            $carried[] = 'Tinted';
+        }
+        foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', 'Dun'], 'roan' => ['Rn', 'Roan']] as $locus => [$allele, $name]) {
+            if ($count($locus, $allele)) {
+                $shown[] = $name;
+            }
+        }
+
+        // White markings
+        foreach (['tobiano' => ['T', 'Tobiano'], 'sabino' => ['Sb', 'Sabino'], 'overo' => ['O', 'Overo'], 'white' => ['W', 'Dominant White']] as $locus => [$allele, $name]) {
+            if ($count($locus, $allele)) {
+                $shown[] = $name;
+            }
+        }
+        $lp = $count('leopard', 'Lp');
+        $patterns = [1 => $count('pattern', 'PATN1'), 2 => $count('pattern', 'PATN2')];
+        if ($lp) {
+            $used = null;
+            if ($lp == 2 && $patterns[1] == 2) {
+                [$name, $used] = ['Fewspot', 1];
+            } elseif ($lp == 2 && $patterns[2] == 2) {
+                [$name, $used] = ['Snowcap', 2];
+            } elseif ($lp == 2) {
+                $name = 'Varnish Roan';
+            } elseif ($patterns[1]) {
+                [$name, $used] = ['Leopard', 1];
+            } elseif ($patterns[2]) {
+                [$name, $used] = ['Blanket', 2];
+            } else {
+                $name = 'Snowflake';
+            }
+            $shown[] = $name;
+        }
+        foreach ($patterns as $number => $copies) {
+            if ($copies && (!$lp || $used != $number)) {
+                $carried[] = 'PATN'.$number;
+            }
+        }
+
+        // Mutations
+        $hasWhite = $count('tobiano', 'T') || $count('sabino', 'Sb') || $count('overo', 'O') || $count('white', 'W') || $count('osprey', 'Osp') || $count('monarch', 'Kb');
+        if ($count('holstein', 'Hn')) {
+            if ($count('tobiano', 'T') || $count('overo', 'O')) {
+                $shown[] = 'Holstein';
+            } else {
+                $carried[] = 'Holstein';
+            }
+        }
+        foreach (['shepard' => ['Sh', 'Shepard'], 'osprey' => ['Osp', 'Osprey'], 'peony' => ['Py', 'Peony'], 'monarch' => ['Kb', 'Monarch']] as $locus => [$allele, $name]) {
+            if ($count($locus, $allele)) {
+                $shown[] = $name;
+            }
+        }
+        if ($count('carto', 'Ct')) {
+            if ($hasWhite || $count('roan', 'Rn')) {
+                $shown[] = 'Carto';
+            } else {
+                $carried[] = 'Carto';
+            }
+        }
+        $tortoiseshell = $count('distribution', 'trt');
+        if ($count('distribution', 'Mr')) {
+            $shown[] = $tortoiseshell ? 'Tortoiseshell Merle' : 'Merle';
+        }
+        if ($count('distribution', 'Str')) {
+            $shown[] = 'Striped';
+        }
+        if ($tortoiseshell == 2) {
+            $shown[] = 'Tortoiseshell';
+        } elseif ($tortoiseshell && !$count('distribution', 'Mr')) {
+            $carried[] = 'Tortoiseshell';
+        }
+
+        return implode(', ', $shown).($carried ? ' (carries '.implode(', ', $carried).')' : '');
+    }
+
+    /**
+     * Names a coat. Combinations the chart doesn't cover use the closest name it does have, plus the other dilutes.
+     *
+     * @param array $dilutes in the order used by the chart
+     * @param int   $base    0 for chestnut, 1 for bay, 2 for black
+     *
+     * @return string
+     */
+    private static function coat($dilutes, $base) {
+        $coats = config('lorekeeper.genetics.coats');
+        $key = implode(' ', $dilutes);
+        if (isset($coats[$key])) {
+            return $coats[$key][$base];
+        }
+
+        // Three or more dilutes: name the first charted pair, then list the rest
+        foreach ($dilutes as $i => $first) {
+            foreach (array_slice($dilutes, $i + 1) as $second) {
+                if (isset($coats[$first.' '.$second])) {
+                    $rest = array_map(fn ($dilute) => config('lorekeeper.genetics.dilutes.'.$dilute), array_diff($dilutes, [$first, $second]));
+
+                    return $coats[$first.' '.$second][$base].' with '.implode(' and ', $rest);
+                }
+            }
+        }
+
+        return $coats[''][$base];
+    }
+
+    /**
+     * Lists every way a pair of alleles can be written, with its locus and the tidy order.
+     *
+     * @return array
+     */
+    private static function pairs() {
+        $pairs = [];
+        foreach (config('lorekeeper.genetics.loci') as $locus => $alleles) {
+            $isBase = in_array($locus, ['extension', 'agouti']);
+            foreach ($alleles as $i => $first) {
+                foreach (array_slice($alleles, $i) as $second) {
+                    $pairs[$first.$second] = $pairs[$second.$first] = [$locus, [$first, $second]];
+                }
+                if (!$isBase) {
+                    $pairs['n'.$first] = $pairs[$first.'n'] = [$locus, ['n', $first]];
+                }
+            }
+        }
+        // The pattern genes are often written without the n
+        $pairs['PATN1'] = $pairs['nPATN1'];
+        $pairs['PATN2'] = $pairs['nPATN2'];
+
+        return $pairs;
+    }
+}
