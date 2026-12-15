@@ -175,6 +175,22 @@ body { position: relative; }
 		margin-bottom: 0;
 		padding-left: 1.25rem;
 	}
+    	/* An image card with a caption pill below it */
+	.img-item {
+		flex: 1 1 0;
+		min-width: 0;
+		text-align: center;
+	}
+	.img-item .info-pill {
+		border-radius: var(--lw-radius-sm);
+		font-size: 11px;
+		line-height: 1.4;
+		margin-top: .5rem;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		padding: .25rem .8rem;
+		white-space: normal;
+	}
 
 /* NAVBAR ****************************************************************************************/
 
