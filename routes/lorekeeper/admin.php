@@ -228,6 +228,15 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     Route::post('creators/layer/edit/{id}', 'CharacterCreatorController@postEditLayer')->whereNumber('id');
     Route::post('creators/layeroption/{optionId}/layers/sort', 'CharacterCreatorController@postSortLayers')->whereNumber('optionId');
 
+    // RECIPES (Crafting System extension)
+    Route::get('recipes', 'RecipeController@getIndex');
+    Route::get('recipes/create', 'RecipeController@getCreateRecipe');
+    Route::post('recipes/create', 'RecipeController@postCreateRecipe');
+    Route::get('recipes/edit/{id}', 'RecipeController@getEditRecipe')->whereNumber('id');
+    Route::post('recipes/edit/{id}', 'RecipeController@postEditRecipe')->whereNumber('id');
+    Route::get('recipes/delete/{id}', 'RecipeController@getDeleteRecipe')->whereNumber('id');
+    Route::post('recipes/delete/{id}', 'RecipeController@postDeleteRecipe')->whereNumber('id');
+
     // FEATURES (TRAITS)
     Route::get('trait-categories', 'FeatureController@getIndex');
     Route::get('trait-categories/create', 'FeatureController@getCreateFeatureCategory');
@@ -364,6 +373,9 @@ Route::group(['prefix' => 'grants', 'namespace' => 'Users', 'middleware' => 'pow
     Route::post('items', 'GrantController@postItems');
 
     Route::get('item-search', 'GrantController@getItemSearch');
+
+    Route::get('recipes', 'GrantController@getRecipes');
+    Route::post('recipes', 'GrantController@postRecipes');
 });
 
 // SIGHTINGS

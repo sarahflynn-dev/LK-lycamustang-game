@@ -296,6 +296,20 @@ class UserController extends Controller {
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
+    public function getUserRecipeLogs($name) {
+        return view('user.recipe_logs', [
+            'user' => $this->user,
+            'logs' => $this->user->getRecipeLogs(0),
+        ]);
+    }
+
+    /**
+     * Shows a user's item logs.
+     *
+     * @param string $name
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
     public function getUserItemLogs($name) {
         $user = $this->user;
 

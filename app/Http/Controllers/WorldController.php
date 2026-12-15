@@ -407,6 +407,48 @@ class WorldController extends Controller {
     }
 
     /**
+     * Shows the recipes page (Crafting System extension).
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getRecipes(Request $request) {
+        $query = \App\Models\Recipe\Recipe::visible(Auth::user())->with('ingredients', 'limits');
+        if ($request->get('name')) {
+            $query->where('name', 'LIKE', '%'.$request->get('name').'%');
+        }
+        if ($request->get('type') == 'locked') {
+            $query->where('needs_unlocking', 1);
+        } elseif ($request->get('type') == 'free') {
+            $query->where('needs_unlocking', 0);
+        } elseif ($request->get('type') == 'known' && Auth::check()) {
+            $query->knownBy(Auth::user());
+        }
+
+        return view('world.recipes.recipes', [
+            'recipes' => $query->orderBy('name')->paginate(20)->appends($request->query()),
+        ]);
+    }
+
+    /**
+     * Shows a recipe's page (Crafting System extension).
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getRecipe($id) {
+        $recipe = \App\Models\Recipe\Recipe::visible(Auth::user())->with('ingredients', 'limits')->find($id);
+        if (!$recipe) {
+            abort(404);
+        }
+
+        return view('world.recipes.recipe_page', [
+            'recipe' => $recipe,
+            'known'  => $recipe->isKnownBy(Auth::user()),
+        ]);
+    }
+
+    /**
      * Shows an individual item's page.
      *
      * @param int $id

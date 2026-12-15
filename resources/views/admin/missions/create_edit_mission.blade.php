@@ -120,7 +120,7 @@
     <h3>Rewards</h3>
     <p>Rewards are credited on a per-user basis. Mods are able to modify the specific rewards granted at approval time.</p>
     <p>You can add loot tables containing any kind of currencies (both user- and mustang-attached), but be sure to keep track of which are being distributed! Mustang-only currencies cannot be given to users.</p>
-    @include('widgets._loot_select', ['loots' => $mission->rewards, 'showLootTables' => true, 'showRaffles' => true])
+    @include('widgets._loot_select', ['loots' => $mission->rewards, 'showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true])
 
     <div class="row">
         <div class="col-md-8 form-group">
@@ -139,7 +139,7 @@
 
     {!! Form::close() !!}
 
-    @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => true])
+    @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true])
 
     @if ($mission->id)
         <h3>Preview</h3>
@@ -153,7 +153,7 @@
 
 @section('scripts')
     @parent
-    @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true])
+    @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true])
     @include('widgets._datetimepicker_js')
     <script>
         $(document).ready(function() {

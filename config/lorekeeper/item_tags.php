@@ -13,6 +13,12 @@ return [
     |
     */
 
+    'recipe' => [
+        'name'             => 'Recipe',
+        'text_color'       => '#ffffff',
+        'background_color' => '#6d4c8a',
+    ],
+
     'box'  => [
         'name'             => 'Box',
         'text_color'       => '#ffffff',

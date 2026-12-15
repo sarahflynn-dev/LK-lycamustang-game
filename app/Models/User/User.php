@@ -182,6 +182,26 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     /**
+     * Get the recipes the user has unlocked (Crafting System extension).
+     */
+    public function recipes() {
+        return $this->belongsToMany(\App\Models\Recipe\Recipe::class, 'user_recipes')->withTimestamps();
+    }
+
+    /**
+     * Get the user's recipe logs (Crafting System extension).
+     *
+     * @param int $limit
+     *
+     * @return \Illuminate\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
+     */
+    public function getRecipeLogs($limit = 10) {
+        $query = \App\Models\User\UserRecipeLog::with('recipe', 'sender')->where('recipient_id', $this->id)->orderBy('id', 'DESC');
+
+        return $limit ? $query->take($limit)->get() : $query->paginate(30);
+    }
+
+    /**
      * Get all of the user's gallery submissions.
      */
     public function gallerySubmissions() {

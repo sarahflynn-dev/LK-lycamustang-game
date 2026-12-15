@@ -83,6 +83,36 @@ class GrantController extends Controller {
     }
 
     /**
+     * Shows the recipe grant page (Crafting System extension).
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getRecipes() {
+        return view('admin.grants.recipes', [
+            'users'   => User::orderBy('id')->pluck('name', 'id'),
+            'recipes' => \App\Models\Recipe\Recipe::where('needs_unlocking', 1)->orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
+
+    /**
+     * Grants recipes to users (Crafting System extension).
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postRecipes(Request $request, \App\Services\RecipeService $service) {
+        $given = $service->grantRecipes($request->only(['names', 'recipe_ids', 'data']), Auth::user());
+        if ($given !== false) {
+            flash($given ? 'Recipes granted successfully ('.$given.' newly unlocked).' : 'Everyone chosen already knew those recipes.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Show the item search page.
      *
      * @return \Illuminate\Contracts\Support\Renderable

@@ -99,6 +99,9 @@
                         <a class="dropdown-item" href="{{ url('world') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-horse-saddle"></i>Equipment
                         </a>
+                        <a class="dropdown-item" href="{{ url('world/recipes') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-cook-book"></i>Recipes
+                        </a>
                     </div>
                 </li>
 
@@ -212,6 +215,9 @@
                             </a>
                             <a class="dropdown-item" href="{{ url('inventory') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-briefcase-business"></i>Inventory
+                            </a>
+                            <a class="dropdown-item" href="{{ url('crafting') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-anvil"></i>Crafting
                             </a>
                             <a class="dropdown-item" href="{{ url('bank') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-wallet-01"></i>Wallet

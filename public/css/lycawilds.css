@@ -1000,3 +1000,12 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 
 /* ================= RARITY ICONS ================= */
 .rarity-icon{height:1.2em;width:auto;max-width:2.4em;vertical-align:-.2em;object-fit:contain}
+
+/* ================= CRAFTING ================= */
+.recipe-image{display:block;max-width:150px}
+.recipe-image img{max-width:100%;height:auto;border-radius:.5rem}
+.recipe-heading{text-transform:uppercase;letter-spacing:.05em;font-size:.8rem;color:#8a7f76;margin-bottom:.35rem}
+.recipe-list{padding-left:1.1rem;margin-bottom:.75rem}
+.recipe-list li{margin-bottom:.15rem}
+.recipe-details{border-top:1px solid rgba(0,0,0,.08);padding-top:.75rem}
+.craft-ingredient .card-body{display:block}

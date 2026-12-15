@@ -69,6 +69,9 @@ class MissionReward extends Model {
             case 'Raffle':
                 return $this->belongsTo(Raffle::class, 'rewardable_id');
                 break;
+            case 'Recipe':
+                return $this->belongsTo(\App\Models\Recipe\Recipe::class, 'rewardable_id');
+                break;
         }
 
         return null;

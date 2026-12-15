@@ -458,4 +458,11 @@ return [
         'message' => 'You received rewards for being in the {rank_name} rank: {rewards}. (<a href="{url}">View Inventory</a>)',
         'url'     => 'inventory',
     ],
+
+    // RECIPE_GRANT (Crafting System extension)
+    1108 => [
+        'name'    => 'Recipe Grant',
+        'message' => 'You have unlocked the recipe <a href="{recipe_url}">{recipe_name}</a>, from <a href="{sender_url}">{sender_name}</a>. (<a href="{url}">View Crafting</a>)',
+        'url'     => 'crafting',
+    ],
 ];

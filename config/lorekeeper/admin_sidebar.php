@@ -152,6 +152,10 @@ return [
                 'name' => 'Item Grants',
                 'url'  => 'admin/grants/items',
             ],
+            [
+                'name' => 'Recipe Grants',
+                'url'  => 'admin/grants/recipes',
+            ],
         ],
     ],
     'Masterlist' => [
@@ -260,6 +264,10 @@ return [
             [
                 'name' => 'Character Creators',
                 'url'  => 'admin/data/creators',
+            ],
+            [
+                'name' => 'Recipes',
+                'url'  => 'admin/data/recipes',
             ],
             [
                 'name' => 'Currency',

@@ -682,6 +682,13 @@ class SubmissionManager extends Service {
                             }
                             $reward = Raffle::find($data['rewardable_id'][$key]);
                             break;
+                        case 'Recipe':
+                            // Crafting System extension: staff only
+                            if (!$isStaff) {
+                                break;
+                            }
+                            $reward = \App\Models\Recipe\Recipe::where('needs_unlocking', 1)->find($data['rewardable_id'][$key]);
+                            break;
                     }
                     if (!$reward) {
                         continue;

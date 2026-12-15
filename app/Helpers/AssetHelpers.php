@@ -72,7 +72,7 @@ function calculateGroupCurrency($data) {
  */
 function getAssetKeys($isMustang = false) {
     if (!$isMustang) {
-        return ['items', 'currencies', 'raffle_tickets', 'loot_tables', 'user_items', 'mustangs'];
+        return ['items', 'currencies', 'raffle_tickets', 'loot_tables', 'user_items', 'mustangs', 'recipes'];
     } else {
         return ['currencies', 'items', 'mustang_items', 'loot_tables'];
     }
@@ -134,6 +134,14 @@ function getAssetModelString($type, $namespaced = true) {
                 return '\App\Models\Mustang\Mustang';
             } else {
                 return 'Mustang';
+            }
+            break;
+
+        case 'recipes':
+            if ($namespaced) {
+                return '\App\Models\Recipe\Recipe';
+            } else {
+                return 'Recipe';
             }
             break;
 
@@ -327,6 +335,14 @@ function fillUserAssets($assets, $sender, $recipient, $logType, $data) {
             $service = new App\Services\MustangManager;
             foreach ($contents as $asset) {
                 if (!$service->moveMustang($asset['asset'], $recipient, $data, $asset['quantity'], $logType)) {
+                    return false;
+                }
+            }
+        } elseif ($key == 'recipes' && count($contents)) {
+            // Crafting System extension: unlocks the recipe; one already known is skipped
+            $service = new App\Services\RecipeService;
+            foreach ($contents as $asset) {
+                if (!$service->creditRecipe($sender, $recipient, $logType, $data, $asset['asset'])) {
                     return false;
                 }
             }

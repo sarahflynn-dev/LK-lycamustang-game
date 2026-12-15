@@ -10,6 +10,9 @@
         @if ($showRaffles)
             var $raffleSelect = $('#lootRowData').find('.raffle-select');
         @endif
+        @if ($showRecipes ?? false)
+            var $recipeSelect = $('#lootRowData').find('.recipe-select');
+        @endif
 
         $('#lootTableBody .selectize').selectize();
         attachRemoveListener($('#lootTableBody .remove-loot-button'));
@@ -35,6 +38,9 @@
             @if ($showRaffles)
                 else if (val == 'Raffle') $clone = $raffleSelect.clone();
             @endif
+            @if ($showRecipes ?? false)
+                else if (val == 'Recipe') $clone = $recipeSelect.clone();
+            @endif
 
             $cell.html('');
             $cell.append($clone);
@@ -53,6 +59,9 @@
                 @endif
                 @if ($showRaffles)
                     else if (val == 'Raffle') $clone = $raffleSelect.clone();
+                @endif
+                @if ($showRecipes ?? false)
+                    else if (val == 'Recipe') $clone = $recipeSelect.clone();
                 @endif
 
                 $cell.html('');

@@ -306,6 +306,12 @@ Route::group(['prefix' => __('showcase.showcases'), 'namespace' => 'Users'], fun
     Character Creator (Character Creator extension)
 **************************************************************************************************/
 
+Route::group(['prefix' => 'crafting', 'namespace' => 'Users'], function () {
+    Route::get('/', 'CraftingController@getIndex');
+    Route::get('{id}', 'CraftingController@getCraft')->whereNumber('id');
+    Route::post('{id}', 'CraftingController@postCraft')->whereNumber('id')->middleware('throttle:30,1');
+});
+
 Route::group(['prefix' => 'character-creator'], function () {
     Route::get('pictures', 'CharacterCreatorController@getPictures');
     Route::post('{id}/create', 'CharacterCreatorController@postCreate')->whereNumber('id')->middleware('throttle:10,1');

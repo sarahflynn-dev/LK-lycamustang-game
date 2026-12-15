@@ -160,4 +160,5 @@ class Notification extends Model {
     public const SIGHTING_RETURNED = 600;
     public const BIRTHDAY_REWARDED = 1105;
     public const RANK_REWARD = 1107;
+    public const RECIPE_GRANT = 1108;
 }
