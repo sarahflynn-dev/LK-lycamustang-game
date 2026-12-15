@@ -44,10 +44,10 @@ class SettingsController extends Controller {
      */
     public function postSiteStatus(Request $request) {
         $data = $request->validate([
-            'is_active' => 'nullable|boolean',
-            'style'     => ['required', Rule::in(array_keys(SiteStatus::STYLES))],
+            'is_active'      => 'nullable|boolean',
+            'style'          => ['required', Rule::in(array_keys(SiteStatus::STYLES))],
             'status_message' => 'nullable|string|max:5000',
-            'link'      => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S*$#i'],
+            'link'           => ['nullable', 'string', 'max:500', 'regex:#^(https?://|/(?!/))\S*$#i'],
         ], [
             'link.regex'          => 'The link needs to start with https:// or, for a page on this site, with a slash.',
         ]);

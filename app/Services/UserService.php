@@ -312,32 +312,6 @@ class UserService extends Service {
     }
 
     /**
-     * Checks a Facility's name and art.
-     *
-     * @param array $data
-     * @param User  $user
-     *
-     * @return array the fields to save
-     */
-    private function facilityDetails($data, $user) {
-        $name = trim(strip_tags($data['facility_name'] ?? ''));
-        if ($name === '') {
-            throw new \Exception('Please name your Facility.');
-        }
-        if (mb_strlen($name) > 50) {
-            throw new \Exception('Your Facility\'s name can be up to 50 characters long.');
-        }
-        if (!(int) Settings::get('facility_gallery_id')) {
-            throw new \Exception('Facilities can\'t be opened yet. Staff haven\'t chosen the Facilities gallery.');
-        }
-        if (!GallerySubmission::facilityChoices($user)->where('id', (int) ($data['facility_submission_id'] ?? 0))->exists()) {
-            throw new \Exception('Please choose one of your accepted pieces in the Facilities gallery.');
-        }
-
-        return ['facility_name' => $name, 'facility_submission_id' => (int) $data['facility_submission_id']];
-    }
-
-    /**
      * Updates user's birthday setting.
      *
      * @param mixed $data
@@ -785,5 +759,31 @@ class UserService extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Checks a Facility's name and art.
+     *
+     * @param array $data
+     * @param User  $user
+     *
+     * @return array the fields to save
+     */
+    private function facilityDetails($data, $user) {
+        $name = trim(strip_tags($data['facility_name'] ?? ''));
+        if ($name === '') {
+            throw new \Exception('Please name your Facility.');
+        }
+        if (mb_strlen($name) > 50) {
+            throw new \Exception('Your Facility\'s name can be up to 50 characters long.');
+        }
+        if (!(int) Settings::get('facility_gallery_id')) {
+            throw new \Exception('Facilities can\'t be opened yet. Staff haven\'t chosen the Facilities gallery.');
+        }
+        if (!GallerySubmission::facilityChoices($user)->where('id', (int) ($data['facility_submission_id'] ?? 0))->exists()) {
+            throw new \Exception('Please choose one of your accepted pieces in the Facilities gallery.');
+        }
+
+        return ['facility_name' => $name, 'facility_submission_id' => (int) $data['facility_submission_id']];
     }
 }

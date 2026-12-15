@@ -30,7 +30,7 @@ class UserSettings extends Model {
      * @var array
      */
     protected $casts = [
-        'banned_at'      => 'datetime',
+        'banned_at'          => 'datetime',
         'deactivated_at'     => 'datetime',
         'facility_opened_at' => 'datetime',
     ];

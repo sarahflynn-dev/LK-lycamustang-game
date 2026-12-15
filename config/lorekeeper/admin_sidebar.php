@@ -24,8 +24,8 @@ return [
         'group'    => 'Site',
         'icon'     => 'fas fa-cog',
         'position' => 12,
-        'power' => 'admin',
-        'links' => [
+        'power'    => 'admin',
+        'links'    => [
             [
                 'name' => 'User Ranks',
                 'url'  => 'admin/users/ranks',
@@ -44,8 +44,8 @@ return [
         'group'    => 'Community',
         'icon'     => 'far fa-flag',
         'position' => 2,
-        'power' => 'manage_reports',
-        'links' => [
+        'power'    => 'manage_reports',
+        'links'    => [
             [
                 'name' => 'Report Queue',
                 'url'  => 'admin/reports/pending',
@@ -56,8 +56,8 @@ return [
         'group'    => 'Publishing',
         'icon'     => 'far fa-newspaper',
         'position' => 5,
-        'power' => 'manage_news',
-        'links' => [
+        'power'    => 'manage_news',
+        'links'    => [
             [
                 'name' => 'News',
                 'url'  => 'admin/news',
@@ -68,8 +68,8 @@ return [
         'group'    => 'Publishing',
         'icon'     => 'fas fa-tag',
         'position' => 6,
-        'power' => 'manage_sales',
-        'links' => [
+        'power'    => 'manage_sales',
+        'links'    => [
             [
                 'name' => 'Sales',
                 'url'  => 'admin/sales',
@@ -80,8 +80,8 @@ return [
         'group'    => 'Publishing',
         'icon'     => 'far fa-file-alt',
         'position' => 7,
-        'power' => 'edit_pages',
-        'links' => [
+        'power'    => 'edit_pages',
+        'links'    => [
             [
                 'name' => 'Pages',
                 'url'  => 'admin/pages',
@@ -96,8 +96,8 @@ return [
         'group'    => 'Community',
         'icon'     => 'fas fa-user-friends',
         'position' => 3,
-        'power' => 'edit_user_info',
-        'links' => [
+        'power'    => 'edit_user_info',
+        'links'    => [
             [
                 'name' => 'User Index',
                 'url'  => 'admin/users',
@@ -112,8 +112,8 @@ return [
         'group'    => 'Community',
         'icon'     => 'fas fa-inbox',
         'position' => 1,
-        'power' => 'manage_submissions',
-        'links' => [
+        'power'    => 'manage_submissions',
+        'links'    => [
             [
                 'name' => 'Gallery Submissions',
                 'url'  => 'admin/gallery/submissions',
@@ -136,8 +136,8 @@ return [
         'group'    => 'Community',
         'icon'     => 'fas fa-gift',
         'position' => 4,
-        'power' => 'edit_inventories',
-        'links' => [
+        'power'    => 'edit_inventories',
+        'links'    => [
             [
                 'name' => 'Currency Grants',
                 'url'  => 'admin/grants/user-currency',
@@ -152,8 +152,8 @@ return [
         'group'    => 'World',
         'icon'     => 'fas fa-horse-head',
         'position' => 9,
-        'power' => 'manage_mustangs',
-        'links' => [
+        'power'    => 'manage_mustangs',
+        'links'    => [
             [
                 'name' => 'Create Mustang',
                 'url'  => 'admin/masterlist/create-mustang',
@@ -184,8 +184,8 @@ return [
         'group'    => 'World',
         'icon'     => 'fas fa-database',
         'position' => 10,
-        'power' => 'edit_data',
-        'links' => [
+        'power'    => 'edit_data',
+        'links'    => [
             [
                 'name' => 'Facilities',
                 'url'  => 'admin/data/facilities',
@@ -254,8 +254,8 @@ return [
         'group'    => 'World',
         'icon'     => 'fas fa-book-open',
         'position' => 11,
-        'power' => 'manage_story',
-        'links' => [
+        'power'    => 'manage_story',
+        'links'    => [
             [
                 'name' => 'Storylines',
                 'url'  => 'admin/story/storylines',
@@ -292,8 +292,8 @@ return [
         'group'    => 'Publishing',
         'icon'     => 'fas fa-ticket-alt',
         'position' => 8,
-        'power' => 'manage_raffles',
-        'links' => [
+        'power'    => 'manage_raffles',
+        'links'    => [
             [
                 'name' => 'Raffles',
                 'url'  => 'admin/raffles',
@@ -304,8 +304,8 @@ return [
         'group'    => 'Site',
         'icon'     => 'fas fa-sliders-h',
         'position' => 13,
-        'power' => 'edit_site_settings',
-        'links' => [
+        'power'    => 'edit_site_settings',
+        'links'    => [
             [
                 'name' => 'Site Settings',
                 'url'  => 'admin/settings',
