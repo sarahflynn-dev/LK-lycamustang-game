@@ -510,7 +510,7 @@ class MustangManager extends Service {
             $old['features'] = $this->generateFeatureList($image);
             $old['species'] = $image->species_id ? $image->species->displayName : null;
             $old['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
-            $old['rarity'] = $image->rarity_id ? $image->rarity->displayName : null;
+            $old['rarity'] = $image->rarity_id ? $image->rarity->displayNameNoIcon : null;
             $old['height'] = $image->mustang->height;
             $applied = $image->mustang->background()->with('stack.item')->first();
             $old['background'] = $applied?->stack?->item?->displayName;
@@ -535,7 +535,7 @@ class MustangManager extends Service {
             $new['features'] = $this->generateFeatureList($image);
             $new['species'] = $image->species_id ? $image->species->displayName : null;
             $new['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
-            $new['rarity'] = $image->rarity_id ? $image->rarity->displayName : null;
+            $new['rarity'] = $image->rarity_id ? $image->rarity->displayNameNoIcon : null;
 
             // Mustang also keeps track of these features
             $image->mustang->rarity_id = $image->rarity_id;

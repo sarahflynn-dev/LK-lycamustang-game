@@ -42,11 +42,24 @@ class RarityService extends Service {
                 $data['has_image'] = 0;
             }
 
+            $icon = null;
+            if (isset($data['icon']) && $data['icon']) {
+                $data['icon_hash'] = randomString(10);
+                $data['has_icon'] = 1;
+                $icon = $data['icon'];
+            } else {
+                $data['has_icon'] = 0;
+            }
+            unset($data['icon']);
+
             $rarity = Rarity::create($data);
             MustangLineageRestriction::setLevel('rarity', $rarity->id, $data['lineage_restriction'] ?? null);
 
             if ($image) {
                 $this->handleImage($image, $rarity->rarityImagePath, $rarity->rarityImageFileName);
+            }
+            if ($icon) {
+                $this->handleImage($icon, $rarity->rarityImagePath, $rarity->rarityIconFileName);
             }
 
             return $this->commitReturn($rarity);
@@ -85,11 +98,26 @@ class RarityService extends Service {
                 unset($data['image']);
             }
 
+            $icon = null;
+            if (isset($data['icon']) && $data['icon']) {
+                // A new icon replaces the old file rather than leaving it behind
+                if ($rarity->has_icon) {
+                    $this->deleteImage($rarity->rarityImagePath, $rarity->rarityIconFileName);
+                }
+                $data['has_icon'] = 1;
+                $data['icon_hash'] = randomString(10);
+                $icon = $data['icon'];
+            }
+            unset($data['icon']);
+
             $rarity->update($data);
             MustangLineageRestriction::setLevel('rarity', $rarity->id, $data['lineage_restriction'] ?? null);
 
             if ($image) {
                 $this->handleImage($image, $rarity->rarityImagePath, $rarity->rarityImageFileName);
+            }
+            if ($icon) {
+                $this->handleImage($icon, $rarity->rarityImagePath, $rarity->rarityIconFileName);
             }
 
             return $this->commitReturn($rarity);
@@ -118,6 +146,9 @@ class RarityService extends Service {
 
             if ($rarity->has_image) {
                 $this->deleteImage($rarity->rarityImagePath, $rarity->rarityImageFileName);
+            }
+            if ($rarity->has_icon) {
+                $this->deleteImage($rarity->rarityImagePath, $rarity->rarityIconFileName);
             }
             MustangLineageRestriction::setLevel('rarity', $rarity->id, 0);
             $rarity->delete();
@@ -179,6 +210,15 @@ class RarityService extends Service {
                 $this->deleteImage($rarity->rarityImagePath, $rarity->rarityImageFileName);
             }
             unset($data['remove_image']);
+        }
+
+        if (isset($data['remove_icon'])) {
+            // Uploading a new icon at the same time wins over removing it
+            if ($rarity && $rarity->has_icon && $data['remove_icon'] && empty($data['icon'])) {
+                $data['has_icon'] = 0;
+                $this->deleteImage($rarity->rarityImagePath, $rarity->rarityIconFileName);
+            }
+            unset($data['remove_icon']);
         }
 
         return $data;

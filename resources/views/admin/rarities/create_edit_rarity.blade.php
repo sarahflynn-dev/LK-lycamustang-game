@@ -48,6 +48,24 @@
     </div>
 
     <div class="form-group">
+        {!! Form::label('icon', 'Icon (Optional)') !!} {!! add_help('A small picture shown before the rarity\'s name across the site.') !!}
+        @if ($rarity->has_icon)
+            <div class="mb-1">Current: <img src="{{ $rarity->rarityIconUrl }}" class="rarity-icon" alt="Current icon" /></div>
+        @endif
+        <div class="custom-file">
+            {!! Form::label('icon', 'Choose file...', ['class' => 'custom-file-label']) !!}
+            {!! Form::file('icon', ['class' => 'custom-file-input', 'accept' => 'image/png']) !!}
+        </div>
+        <div class="text-muted">PNG. Shown at the height of the text, so a square of about 32px works well.</div>
+        @if ($rarity->has_icon)
+            <div class="form-check">
+                {!! Form::checkbox('remove_icon', 1, false, ['class' => 'form-check-input']) !!}
+                {!! Form::label('remove_icon', 'Remove current icon', ['class' => 'form-check-label']) !!}
+            </div>
+        @endif
+    </div>
+
+    <div class="form-group">
         {!! Form::label('Description (Optional)') !!}
         {!! Form::textarea('description', $rarity->description, ['class' => 'form-control wysiwyg']) !!}
     </div>

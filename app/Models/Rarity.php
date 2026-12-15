@@ -9,7 +9,7 @@ class Rarity extends Model {
      * @var array
      */
     protected $fillable = [
-        'name', 'sort', 'color', 'has_image', 'description', 'parsed_description', 'hash',
+        'name', 'sort', 'color', 'has_image', 'description', 'parsed_description', 'hash', 'has_icon', 'icon_hash',
     ];
 
     /**
@@ -28,6 +28,7 @@ class Rarity extends Model {
         'color'       => 'nullable|regex:/^#?[0-9a-fA-F]{6}$/i',
         'description' => 'nullable',
         'image'       => 'mimes:png',
+        'icon'        => 'nullable|image|mimes:png|max:1024',
     ];
 
     /**
@@ -40,6 +41,7 @@ class Rarity extends Model {
         'color'       => 'nullable|regex:/^#?[0-9a-fA-F]{6}$/i',
         'description' => 'nullable',
         'image'       => 'mimes:png',
+        'icon'        => 'nullable|image|mimes:png|max:1024',
     ];
 
     /**********************************************************************************************
@@ -54,6 +56,18 @@ class Rarity extends Model {
      * @return string
      */
     public function getDisplayNameAttribute() {
+        // Rarity Icons extension: the icon sits before the name
+        $icon = $this->has_icon ? '<img src="'.$this->rarityIconUrl.'" class="rarity-icon" alt="" /> ' : '';
+
+        return $icon.$this->displayNameNoIcon;
+    }
+
+    /**
+     * Displays the model's name, linked to its encyclopedia page, without its icon.
+     *
+     * @return string
+     */
+    public function getDisplayNameNoIconAttribute() {
         return '<a href="'.$this->url.'" class="display-rarity" '.($this->color ? 'style="color: #'.$this->color.';"' : '').'>'.$this->name.'</a>';
     }
 
@@ -95,6 +109,28 @@ class Rarity extends Model {
         }
 
         return asset($this->imageDirectory.'/'.$this->rarityImageFileName);
+    }
+
+    /**
+     * Gets the file name of the model's icon (Rarity Icons extension).
+     *
+     * @return string
+     */
+    public function getRarityIconFileNameAttribute() {
+        return $this->icon_hash.$this->id.'-icon.png';
+    }
+
+    /**
+     * Gets the URL of the model's icon (Rarity Icons extension).
+     *
+     * @return string|null
+     */
+    public function getRarityIconUrlAttribute() {
+        if (!$this->has_icon) {
+            return null;
+        }
+
+        return asset($this->imageDirectory.'/'.$this->rarityIconFileName);
     }
 
     /**

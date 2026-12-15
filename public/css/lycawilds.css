@@ -997,3 +997,6 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 /* Uncoloured layers are white, so admin previews sit on a darker backdrop */
 .creator-admin-preview,.creator-stage.creator-layer-modal{background-color:#8f857d;background-image:linear-gradient(45deg,#857a72 25%,transparent 25%,transparent 75%,#857a72 75%),linear-gradient(45deg,#857a72 25%,transparent 25%,transparent 75%,#857a72 75%)}
 .creator-layer-thumb{background:#8f857d}
+
+/* ================= RARITY ICONS ================= */
+.rarity-icon{height:1.2em;width:auto;max-width:2.4em;vertical-align:-.2em;object-fit:contain}
