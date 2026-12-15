@@ -90,6 +90,7 @@ Route::group(['prefix' => 'inventory', 'namespace' => 'Users'], function () {
 Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
     Route::get('/', 'MustangController@getIndex');
     Route::post('sort', 'MustangController@postSortMustangs');
+    Route::post('select', 'MustangController@postSelectMustang');
     Route::post('herd', 'MustangController@postHerdName');
     Route::get('facility', 'MustangController@getFacility');
     Route::post('facility', 'MustangController@postFacility');

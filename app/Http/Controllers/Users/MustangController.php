@@ -179,6 +179,23 @@ class MustangController extends Controller {
     }
 
     /**
+     * Sets the mustang the user features on their profile (Selected Character extension).
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postSelectMustang(Request $request, MustangManager $service) {
+        if ($service->selectMustang($request->only(['mustang_id']), Auth::user())) {
+            flash($request->get('mustang_id') ? 'Featured mustang chosen.' : 'Featured mustang removed.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Sorts the user's mustangs.
      *
      * @param App\Services\MustangManager $service

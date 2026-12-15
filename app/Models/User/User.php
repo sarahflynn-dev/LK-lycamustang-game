@@ -476,6 +476,18 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     /**
+     * Gets the mustang the user features on their profile (Selected Character extension).
+     * Only one they still own, that isn't a geno, and that everyone can see.
+     *
+     * @return Mustang|null
+     */
+    public function getSelectedMustangAttribute() {
+        $id = $this->settings?->selected_mustang_id;
+
+        return $id ? Mustang::with('image')->geno(0)->visible()->where('user_id', $this->id)->find($id) : null;
+    }
+
+    /**
      * Checks if the user looks after a wild herd, which is everyone without an open Facility.
      *
      * @return bool

@@ -86,7 +86,27 @@
     </div>
 @endif
 
+@php $featured = $user->selectedMustang; @endphp
 <div class="card-deck mb-4 profile-assets" style="clear:both;">
+    {{-- Selected Character extension --}}
+    @if ($featured || (Auth::check() && Auth::user()->id == $user->id))
+        <div class="card profile-featured profile-assets-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Featured Mustang</h5>
+                <div class="profile-assets-content">
+                    @if ($featured)
+                        <a href="{{ $featured->url }}"><img src="{{ $featured->image->thumbnailUrl }}" class="img-thumbnail mustang-thumb" {!! $featured->backdrop !!} alt="{{ $featured->fullName }}" /></a>
+                        <div class="mt-1"><a href="{{ $featured->url }}" class="h5 mb-0">{{ $featured->fullName }}</a></div>
+                    @else
+                        <p class="text-muted mb-0">You haven't chosen one yet.</p>
+                    @endif
+                </div>
+                @if (Auth::check() && Auth::user()->id == $user->id)
+                    <div class="text-right"><a href="{{ url('mustangs') }}">{{ $featured ? 'Change...' : 'Choose one...' }}</a></div>
+                @endif
+            </div>
+        </div>
+    @endif
     <div class="card profile-currencies profile-assets-card">
         <div class="card-body text-center">
             <h5 class="card-title">Bank</h5>

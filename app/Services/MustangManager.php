@@ -949,6 +949,36 @@ class MustangManager extends Service {
     }
 
     /**
+     * Sets the mustang a user features on their profile, or clears it (Selected Character extension).
+     *
+     * @param array $data
+     * @param User  $user
+     *
+     * @return bool
+     */
+    public function selectMustang($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            $id = $data['mustang_id'] ?? null;
+            if ($id) {
+                // Only one of the user's own mustangs that everyone can see, and not a geno
+                $mustang = Mustang::geno(0)->visible()->where('user_id', $user->id)->find($id);
+                if (!$mustang) {
+                    throw new \Exception('Choose one of your mustangs.');
+                }
+            }
+            $user->settings->update(['selected_mustang_id' => $id ?: null]);
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Sorts a user's mustangs.
      *
      * @param array $data
@@ -1785,6 +1815,10 @@ class MustangManager extends Service {
 
         // Update mustang counts if the sender has an account
         if (is_object($sender)) {
+            // It's no longer theirs to feature (Selected Character extension)
+            if ($sender->settings->selected_mustang_id == $mustang->id) {
+                $sender->settings->selected_mustang_id = null;
+            }
             $sender->settings->save();
         }
 

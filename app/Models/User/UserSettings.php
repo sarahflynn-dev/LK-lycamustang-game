@@ -15,7 +15,7 @@ class UserSettings extends Model {
         'is_fto', 'submission_count', 'banned_at', 'ban_reason', 'birthday_setting',
         'deactivate_reason', 'deactivated_at', 'has_facility', 'herd_name',
         'facility_name', 'facility_submission_id', 'facility_opened_at', 'cooldowns_reset_at',
-        'allow_likes',
+        'allow_likes', 'selected_mustang_id',
     ];
 
     /**
