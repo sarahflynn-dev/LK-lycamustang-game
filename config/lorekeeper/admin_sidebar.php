@@ -182,7 +182,7 @@ return [
                 'name' => 'Mustang Trades',
                 'url'  => 'admin/masterlist/trades/incoming',
             ],
-            
+
         ],
     ],
     'Data'       => [
@@ -244,7 +244,7 @@ return [
                 'name' => 'Items & Apparel',
                 'url'  => 'admin/data/items',
             ],
-             ['divider' => true],
+            ['divider' => true],
             [
                 'name' => 'Stores',
                 'url'  => 'admin/data/shops',
