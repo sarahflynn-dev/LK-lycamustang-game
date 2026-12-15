@@ -11,6 +11,11 @@
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <!-- Favicon -->
+    <link rel="icon" href="{{ asset('favicon.ico?v=' . filemtime(public_path('favicon.ico'))) }}" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="165x165" href="{{ asset('images/favicon.png?v=' . filemtime(public_path('images/favicon.png'))) }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png?v=' . filemtime(public_path('images/favicon.png'))) }}">
     @if (config('lorekeeper.extensions.use_recaptcha'))
         <!-- ReCaptcha v3 -->
         {!! RecaptchaV3::initJs() !!}
