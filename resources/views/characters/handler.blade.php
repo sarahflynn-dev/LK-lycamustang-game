@@ -11,8 +11,9 @@
 @section('content')
     {!! breadcrumbs(['Handlers' => 'handlers', $character->name => $character->url]) !!}
     <h1 class="mb-0">
+        @include('widgets._likes', ['likeable' => $character, 'likeUrl' => 'characters/' . $character->id . '/like'])
         @if ($character->canEdit(Auth::user()))
-            <a href="{{ url('characters/edit/' . $character->id) }}" class="btn btn-outline-info btn-sm float-right"><i class="fas fa-cog"></i> Edit Character</a>
+            <a href="{{ url('characters/edit/' . $character->id) }}" class="btn btn-outline-info btn-sm float-right ml-2"><i class="fas fa-cog"></i> Edit Character</a>
         @endif
         @if ($character->hiddenReason)
             <i class="fas fa-eye-slash" data-toggle="tooltip" title="{{ $character->hiddenReason }}"></i>

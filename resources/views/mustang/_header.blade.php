@@ -46,6 +46,9 @@
             @endif
         </div>
     @endif
+    @if (!$mustang->is_geno)
+        @include('widgets._likes', ['likeable' => $mustang, 'likeUrl' => $mustang->url.'/like'])
+    @endif
     @if ($mustang->is_visible && Auth::check() && $mustang->user_id != Auth::user()->id)
         <?php $bookmark = Auth::user()->hasBookmarked($mustang); ?>
         <a href="#" class="btn btn-outline-info float-right bookmark-button ml-2" data-id="{{ $bookmark ? $bookmark->id : 0 }}" data-mustang-id="{{ $mustang->id }}"><i class="fas fa-bookmark"></i>

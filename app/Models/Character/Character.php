@@ -5,11 +5,12 @@ namespace App\Models\Character;
 use App\Facades\Settings;
 use App\Models\Currency\Currency;
 use App\Models\Model;
+use App\Models\Traits\Likeable;
 use App\Models\Traits\WearsEquipment;
 use App\Models\User\User;
 
 class Character extends Model {
-    use WearsEquipment;
+    use Likeable, WearsEquipment;
 
     /**
      * The attributes that are mass assignable.

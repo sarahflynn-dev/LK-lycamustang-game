@@ -103,6 +103,26 @@
     </div>
 
     <div class="card p-3 mb-2">
+        <h3>{{ ucfirst(__('likes.likes')) }}</h3>
+        {!! Form::open(['url' => 'account/likes']) !!}
+        <div class="form-group row">
+            <label class="col-md-2 col-form-label">Setting</label>
+            <div class="col-md-10">
+                {!! Form::select(
+                    'allow_likes',
+                    ['1' => 'Others can ' . __('likes.like') . ' my mustangs and handlers.', '0' => 'Others can\'t ' . __('likes.like') . ' my mustangs and handlers.'],
+                    Auth::user()->settings->allow_likes ? '1' : '0',
+                    ['class' => 'form-control'],
+                ) !!}
+            </div>
+        </div>
+        <div class="text-right">
+            {!! Form::submit('Edit', ['class' => 'btn btn-primary']) !!}
+        </div>
+        {!! Form::close() !!}
+    </div>
+
+    <div class="card p-3 mb-2">
         <h3>Email Address</h3>
         <p>Changing your email address will require you to re-verify your email address.</p>
         {!! Form::open(['url' => 'account/email']) !!}

@@ -73,6 +73,10 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('group_currency', 1, 'ID of the group currency to award from gallery submissions (if enabled).');
 
+        $this->addSiteSetting('likes_daily', 1, '0: Users can like a mustang or handler once. 1: Users can like again each day.');
+
+        $this->addSiteSetting('likes_leaderboard', 1, '0: Hide the likes leaderboard. 1: Show it.');
+
         $this->addSiteSetting('birthday_item', 0, 'ID of the item given to users on the first of their birth month (0: off). A box item with a loot table adds variety.');
 
         $this->addSiteSetting('is_maintenance_mode', 0, '0: Site is normal, 1: Users without the Has Maintenance Access power will be redirected to the home page.');

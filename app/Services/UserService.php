@@ -347,6 +347,27 @@ class UserService extends Service {
     }
 
     /**
+     * Updates whether others can like the user's mustangs and handlers (Likes extension).
+     *
+     * @param mixed $data
+     * @param mixed $user
+     */
+    public function updateAllowLikes($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            $user->settings->allow_likes = (bool) $data;
+            $user->settings->save();
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Updates user's birthday setting.
      *
      * @param mixed $data

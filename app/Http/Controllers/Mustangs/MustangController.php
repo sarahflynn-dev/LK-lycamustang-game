@@ -19,6 +19,7 @@ use App\Models\User\UserItem;
 use App\Services\CurrencyManager;
 use App\Services\DesignUpdateManager;
 use App\Services\InventoryManager;
+use App\Services\LikeService;
 use App\Services\MustangManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -624,6 +625,25 @@ class MustangController extends Controller {
     private function postDelete(Request $request, InventoryManager $service) {
         if ($service->deleteStack($this->mustang, MustangItem::find($request->get('ids')), $request->get('quantities'), Auth::user())) {
             flash('Item deleted successfully.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Likes a mustang (Likes extension).
+     *
+     * @param string $slug
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postLike(LikeService $service, $slug) {
+        if ($service->like($this->mustang, Auth::user())) {
+            flash('Mustang '.__('likes.liked').'!')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();

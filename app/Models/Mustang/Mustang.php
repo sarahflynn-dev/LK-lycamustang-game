@@ -13,6 +13,7 @@ use App\Models\Rarity;
 use App\Models\Submission\Submission;
 use App\Models\Submission\SubmissionMustang;
 use App\Models\Trade;
+use App\Models\Traits\Likeable;
 use App\Models\Traits\WearsEquipment;
 use App\Models\User\User;
 use App\Models\User\UserMustangLog;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
 
 class Mustang extends Model {
-    use SoftDeletes, WearsEquipment;
+    use Likeable, SoftDeletes, WearsEquipment;
 
     /**
      * The attributes that are mass assignable.

@@ -35,6 +35,7 @@ Route::group(['prefix' => 'account', 'namespace' => 'Users'], function () {
     Route::get('remove-alias/{id}', 'AccountController@getRemoveAlias');
     Route::post('remove-alias/{id}', 'AccountController@postRemoveAlias');
     Route::post('dob', 'AccountController@postBirthday');
+    Route::post('likes', 'AccountController@postAllowLikes');
 
     Route::get('two-factor/confirm', 'AccountController@getConfirmTwoFactor');
     Route::post('two-factor/enable', 'AccountController@postEnableTwoFactor');
@@ -109,7 +110,9 @@ Route::group(['prefix' => 'characters'], function () {
     Route::get('edit/{id}', 'CharacterController@getCreateEdit')->whereNumber('id');
     Route::post('edit/{id}', 'CharacterController@postCreateEdit')->whereNumber('id');
     Route::post('delete/{id}', 'CharacterController@postDelete')->whereNumber('id');
+    Route::post('{id}/like', 'CharacterController@postLike')->whereNumber('id');
 });
+Route::get('likes-leaderboard', 'CharacterController@getLikesLeaderboard');
 
 Route::group(['prefix' => 'equipment'], function () {
     Route::post('remove/{id}', 'EquipmentController@postRemove')->whereNumber('id');
@@ -156,6 +159,8 @@ Route::group(['prefix' => 'mustang', 'namespace' => 'Mustangs'], function () {
 
     Route::post('{slug}/approval', 'MustangController@postMustangApproval');
     Route::get('{slug}/approval', 'MustangController@getMustangApproval');
+
+    Route::post('{slug}/like', 'MustangController@postLike');
 });
 Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs'], function () {
     Route::get('{id}/profile/edit', 'GenoController@getEditMustangProfile');

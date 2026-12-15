@@ -167,6 +167,26 @@ class AccountController extends Controller {
     }
 
     /**
+     * Changes whether others can like the user's mustangs and handlers (Likes extension).
+     *
+     * @param App\Services\UserService $service
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postAllowLikes(Request $request, UserService $service) {
+        $request->validate(['allow_likes' => 'required|in:0,1']);
+        if ($service->updateAllowLikes($request->input('allow_likes'), Auth::user())) {
+            flash('Setting updated successfully.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Changes user birthday setting.
      *
      * @param App\Services\UserService $service

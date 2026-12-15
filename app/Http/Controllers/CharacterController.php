@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Facades\Settings;
 use App\Models\Character\Character;
 use App\Models\Character\CharacterCategory;
+use App\Models\Mustang\Mustang;
 use App\Services\CharacterService;
+use App\Services\LikeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -198,5 +200,56 @@ class CharacterController extends Controller {
         }
 
         return redirect()->back()->withInput();
+    }
+
+    /**
+     * Likes a handler (Likes extension).
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postLike(LikeService $service, $id) {
+        $character = Character::visible(Auth::user())->findOrFail($id);
+        if ($service->like($character, Auth::user())) {
+            flash('Handler '.__('likes.liked').'!')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Shows the likes leaderboard for mustangs or handlers (Likes extension).
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getLikesLeaderboard(Request $request) {
+        if (!Settings::get('likes_leaderboard')) {
+            abort(404);
+        }
+        $data = $request->validate([
+            'type'  => 'nullable|in:mustangs,handlers',
+            'name'  => 'nullable|string|max:100',
+            'owner' => 'nullable|string|max:100',
+            'sort'  => 'nullable|in:desc,asc',
+        ]);
+        $type = $data['type'] ?? 'mustangs';
+        $query = $type == 'handlers'
+            ? Character::visible(Auth::user())->with('user')
+            : Mustang::geno(0)->visible(Auth::user())->with('user', 'image');
+        $query->whereRelation('user.settings', 'allow_likes', 1)->withLikeTotal()
+            ->when($data['name'] ?? null, fn ($q, $name) => $q->where(fn ($q) => $q->where('name', 'LIKE', '%'.$name.'%')
+                ->when($type == 'mustangs', fn ($q) => $q->orWhere('slug', 'LIKE', '%'.$name.'%'))))
+            ->when($data['owner'] ?? null, fn ($q, $name) => $q->whereRelation('user', 'name', 'LIKE', '%'.$name.'%'))
+            ->orderBy('like_total', ($data['sort'] ?? 'desc') == 'asc' ? 'asc' : 'desc')->orderBy('id');
+
+        return view('browse.likes_leaderboard', [
+            'type'    => $type,
+            'entries' => $query->paginate(24)->appends($request->query()),
+        ]);
     }
 }
