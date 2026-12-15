@@ -10,10 +10,13 @@
     <h1>{{ $sighting->name }} <span class="badge sighting-{{ $sighting->rarity }}">{{ $sighting->rarityName }}</span></h1>
 
     <div class="row">
-        <div class="col-md-5 mb-3">
-            <img src="{{ $sighting->imageUrl }}" class="sighting-image" alt="{{ $sighting->name }}" />
-        </div>
-        <div class="col-md-7">
+        {{-- Only a sighting's own uploaded image shows; the Geno placeholder is left out --}}
+        @if ($sighting->image_hash)
+            <div class="col-md-5 mb-3">
+                <img src="{{ $sighting->imageUrl }}" class="sighting-image" alt="{{ $sighting->name }}" />
+            </div>
+        @endif
+        <div class="{{ $sighting->image_hash ? 'col-md-7' : 'col-xl-8 col-lg-10' }}">
             @if ($sighting->description)
                 <p>{!! nl2br(e($sighting->description)) !!}</p>
             @endif
