@@ -9,7 +9,11 @@
 
     <h1>User Index</h1>
 
-    {!! Form::open(['url' => 'admin/users/cooldowns/reset', 'class' => 'float-right ml-2', 'onsubmit' => "return confirm('Reset cooldowns for every user? This gives back breeding slots, ends the wait after failed chases, and clears mustang transfer cooldowns.')"]) !!}
+    {!! Form::open([
+        'url' => 'admin/users/cooldowns/reset',
+        'class' => 'float-right ml-2',
+        'onsubmit' => "return confirm('Reset cooldowns for every user? This gives back breeding slots, ends the wait after failed chases, and clears mustang transfer cooldowns.')",
+    ]) !!}
     {!! Form::button('<i class="fas fa-redo"></i> Reset All Cooldowns', ['type' => 'submit', 'class' => 'btn btn-outline-danger btn-sm']) !!}
     {!! Form::close() !!}
     <p>Click on a user's name to view/edit their information.</p>

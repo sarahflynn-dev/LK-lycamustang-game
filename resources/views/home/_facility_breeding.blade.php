@@ -1,21 +1,25 @@
 {{-- Breeding: only on My Facility, which needs an open Facility --}}
 @php
-    $tagNames = collect(\App\Services\BreedingManager::TAGS)->map(fn ($group, $tag) => config('lorekeeper.item_tags.' . $tag . '.name'));
-    $horseData = $breeding['stallions']->concat($breeding['mares'])->mapWithKeys(fn ($horse) => [$horse->id => [
-        'genes' => $horse->genes,
-        'genotype' => $horse->genotype,
-        'anomalies' => array_values(array_filter(array_map('trim', explode(',', (string) $horse->anomaly)))),
-        'name' => $horse->fullName,
-        'url' => $horse->url,
-        'thumb' => $horse->image?->thumbnailUrl,
-        'phenotype' => $horse->phenotype,
-    ]]);
+    $tagNames = collect(\App\Services\BreedingManager::TAGS)->map(fn($group, $tag) => config('lorekeeper.item_tags.' . $tag . '.name'));
+    $horseData = $breeding['stallions']->concat($breeding['mares'])->mapWithKeys(
+        fn($horse) => [
+            $horse->id => [
+                'genes' => $horse->genes,
+                'genotype' => $horse->genotype,
+                'anomalies' => array_values(array_filter(array_map('trim', explode(',', (string) $horse->anomaly)))),
+                'name' => $horse->fullName,
+                'url' => $horse->url,
+                'thumb' => $horse->image?->thumbnailUrl,
+                'phenotype' => $horse->phenotype,
+            ],
+        ],
+    );
     $genetics = [
         'loci' => config('lorekeeper.genetics.loci'),
         'coats' => config('lorekeeper.genetics.coats'),
         'dilutes' => config('lorekeeper.genetics.dilutes'),
     ];
-    $itemData = $breeding['items']->mapWithKeys(fn ($stack) => [$stack->id => ['tag' => $stack->breeding_tag, 'group' => \App\Services\BreedingManager::TAGS[$stack->breeding_tag]]]);
+    $itemData = $breeding['items']->mapWithKeys(fn($stack) => [$stack->id => ['tag' => $stack->breeding_tag, 'group' => \App\Services\BreedingManager::TAGS[$stack->breeding_tag]]]);
 @endphp
 <div class="card mb-3" id="breeding">
     <div class="card-body">
@@ -105,9 +109,9 @@
                 @foreach ($breeding['breedings'] as $bred)
                     <li>
                         {!! $bred->sire?->displayName ?? 'A deleted stallion' !!} &times; {!! $bred->dam?->displayName ?? 'a deleted mare' !!}:
-                        {!! $bred->genos->map(fn ($geno) => '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: 'no Genos left' !!}
+                        {!! $bred->genos->map(fn($geno) => '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: 'no Genos left' !!}
                         @if ($bred->items)
-                            <span class="small text-muted">(used {{ collect($bred->items)->map(fn ($use) => $use['item'] . ($use['gene'] ? ': ' . str_replace(':', ' ', $use['gene']) : ''))->implode(', ') }})</span>
+                            <span class="small text-muted">(used {{ collect($bred->items)->map(fn($use) => $use['item'] . ($use['gene'] ? ': ' . str_replace(':', ' ', $use['gene']) : ''))->implode(', ') }})</span>
                         @endif
                         {!! format_date($bred->created_at) !!}
                     </li>
@@ -144,19 +148,29 @@
                         add([fromSire, fromDam], .25);
                     }
                 }));
-                return Object.entries(out).map(([key, p]) => ({pair: key.split('|'), p}));
+                return Object.entries(out).map(([key, p]) => ({
+                    pair: key.split('|'),
+                    p
+                }));
             }
 
             // The coat's name, as App\Helpers\Genetics names it
             function coatName(genes) {
                 const count = (locus, allele) => (genes[locus] || []).filter(a => a === allele).length;
                 const dilutes = [];
-                const cream = count('cream', 'Cr'), pearl = count('cream', 'prl');
+                const cream = count('cream', 'Cr'),
+                    pearl = count('cream', 'prl');
                 if (cream === 2) dilutes.push('CrCr');
                 else if (cream && pearl) dilutes.push('Crprl');
                 else if (cream) dilutes.push('Cr');
                 else if (pearl === 2) dilutes.push('prl');
-                [['champagne', 'Ch'], ['ochre', 'Och'], ['cherry', 'Sc'], ['smoke', 'S'], ['mushroom', 'Mu']].forEach(([locus, allele]) => {
+                [
+                    ['champagne', 'Ch'],
+                    ['ochre', 'Och'],
+                    ['cherry', 'Sc'],
+                    ['smoke', 'S'],
+                    ['mushroom', 'Mu']
+                ].forEach(([locus, allele]) => {
                     if (count(locus, allele)) dilutes.push(allele);
                 });
                 const base = count('extension', 'e') === 2 ? 0 : (count('agouti', 'A') ? 1 : 2);
@@ -195,10 +209,19 @@
                 Object.keys(genetics.loci).forEach(locus => odds[locus] = locusOdds(locus, sire.genes[locus], dam.genes[locus], guaranteed[locus]));
 
                 // Coat: every combination of the coat loci
-                let combos = [{genes: {}, p: 1}];
+                let combos = [{
+                    genes: {},
+                    p: 1
+                }];
                 coatLoci.forEach(locus => {
                     const next = [];
-                    combos.forEach(c => odds[locus].forEach(o => next.push({genes: {...c.genes, [locus]: o.pair}, p: c.p * o.p})));
+                    combos.forEach(c => odds[locus].forEach(o => next.push({
+                        genes: {
+                            ...c.genes,
+                            [locus]: o.pair
+                        },
+                        p: c.p * o.p
+                    })));
                     combos = next;
                 });
                 const coats = {};
@@ -258,12 +281,18 @@
                     const choices = [];
                     if (item.group === 'abnormalities') {
                         parents.forEach(horse => horse.anomalies.forEach(name => {
-                            if (!choices.some(c => c.value === name)) choices.push({value: name, label: name});
+                            if (!choices.some(c => c.value === name)) choices.push({
+                                value: name,
+                                label: name
+                            });
                         }));
                     } else {
                         Object.entries(groups[item.group]).forEach(([locus, alleles]) => alleles.forEach(allele => {
                             if (parents.some(horse => horse.genes && horse.genes[locus].includes(allele))) {
-                                choices.push({value: locus + ':' + allele, label: allele + ' (' + locus + ')'});
+                                choices.push({
+                                    value: locus + ':' + allele,
+                                    label: allele + ' (' + locus + ')'
+                                });
                             }
                         }));
                     }
@@ -277,7 +306,10 @@
                 const usedItems = [];
                 $('.breeding-item-row').each(function() {
                     const item = items[$(this).find('.breeding-item').val()];
-                    if (item) usedItems.push({tag: item.tag, gene: $(this).find('.breeding-gene').val()});
+                    if (item) usedItems.push({
+                        tag: item.tag,
+                        gene: $(this).find('.breeding-gene').val()
+                    });
                 });
                 preview(horses[$('#sire_id').val()], horses[$('#dam_id').val()], usedItems);
 
