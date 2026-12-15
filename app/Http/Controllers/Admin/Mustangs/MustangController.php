@@ -52,7 +52,7 @@ class MustangController extends Controller {
         return view('admin.masterlist.create_mustang', [
             'categories'   => MustangCategory::orderBy('sort')->get(),
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-            'rarities'     => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'rarities'     => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => ['0' => 'Pick a Species First'],
             'features'     => Feature::getDropdownItems(1),
@@ -69,7 +69,7 @@ class MustangController extends Controller {
     public function getCreateGeno() {
         return view('admin.masterlist.create_mustang', [
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-            'rarities'     => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'rarities'     => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => ['0' => 'Pick a Species First'],
             'features'     => Feature::getDropdownItems(1),
@@ -836,7 +836,7 @@ class MustangController extends Controller {
             'categories'   => MustangCategory::orderBy('sort')->pluck('name', 'id')->toArray(),
             'number'       => format_masterlist_number($mustang->number, config('lorekeeper.settings.mustang_number_digits')),
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-            'rarities'     => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'rarities'     => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => ['0' => 'Select Subtype'] + Subtype::where('species_id', $image?->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'     => Feature::getDropdownItems(1),
@@ -865,7 +865,8 @@ class MustangController extends Controller {
             'recipient_id', 'recipient_url', 'cooldown', 'reason',
         ]);
         if ($mustang->is_geno) {
-            $data['slug'] = null;
+            // A Geno keeps its number and code (bred Genos have one, e.g. L-004)
+            unset($data['mustang_category_id'], $data['number'], $data['slug']);
         }
 
         if ($service->editMustang($data, $mustang, Auth::user())) {

@@ -47,10 +47,11 @@ class MustangManager extends Service {
         // Give the lowest number not in use, overall or within the category, so numbers
         // freed up by deleted mustangs are used again before new ones
         $query = null;
+        // Numbered Genos (bred ones) count too, so their numbers aren't given out again
         if (config('lorekeeper.settings.mustang_pull_number') == 'all') {
-            $query = Mustang::geno(0);
+            $query = Mustang::whereNotNull('number');
         } elseif (config('lorekeeper.settings.mustang_pull_number') == 'category' && $categoryId) {
-            $query = Mustang::geno(0)->where('mustang_category_id', $categoryId);
+            $query = Mustang::whereNotNull('number')->where('mustang_category_id', $categoryId);
         }
         if ($query) {
             $used = $query->pluck('number')->map(fn ($n) => (int) ltrim($n, '0'))->flip();
@@ -90,10 +91,9 @@ class MustangManager extends Service {
                 if (!(isset($data['species_id']) && $data['species_id'])) {
                     throw new \Exception('Mustangs require a species.');
                 }
-                if (!(isset($data['rarity_id']) && $data['rarity_id'])) {
-                    throw new \Exception('Mustangs require a rarity.');
-                }
             }
+            // Rarity is optional; "No Rarity" (0) is saved as none
+            $data['rarity_id'] = !empty($data['rarity_id']) ? $data['rarity_id'] : null;
             if (isset($data['subtype_id']) && $data['subtype_id']) {
                 $subtype = Subtype::find($data['subtype_id']);
                 if (!(isset($data['species_id']) && $data['species_id'])) {
@@ -412,10 +412,9 @@ class MustangManager extends Service {
                 if (!(isset($data['species_id']) && $data['species_id'])) {
                     throw new \Exception('Mustangs require a species.');
                 }
-                if (!(isset($data['rarity_id']) && $data['rarity_id'])) {
-                    throw new \Exception('Mustangs require a rarity.');
-                }
             }
+            // Rarity is optional; "No Rarity" (0) is saved as none
+            $data['rarity_id'] = !empty($data['rarity_id']) ? $data['rarity_id'] : null;
             if (isset($data['subtype_id']) && $data['subtype_id']) {
                 $subtype = Subtype::find($data['subtype_id']);
                 if (!(isset($data['species_id']) && $data['species_id'])) {
@@ -499,9 +498,8 @@ class MustangManager extends Service {
                 throw new \Exception('Mustangs require a species.');
             }
 
-            if (!(isset($data['rarity_id']) && $data['rarity_id'])) {
-                throw new \Exception('Mustangs require a rarity.');
-            }
+            // Rarity is optional; "No Rarity" (0) is saved as none
+            $data['rarity_id'] = !empty($data['rarity_id']) ? $data['rarity_id'] : null;
 
             if (!$this->logAdminAction($user, 'Updated Image', 'Updated mustang image features on <a href="'.$image->mustang->url.'">#'.$image->id.'</a>')) {
                 throw new \Exception('Failed to log admin action.');
@@ -1889,9 +1887,10 @@ class MustangManager extends Service {
     private function handleMustang($data, $isGeno = false) {
         try {
             if ($isGeno) {
-                $data['mustang_category_id'] = null;
-                $data['number'] = null;
-                $data['slug'] = null;
+                // Bred Genos are numbered (e.g. L-004); other Genos aren't
+                $data['mustang_category_id'] = $data['mustang_category_id'] ?? null;
+                $data['number'] = $data['number'] ?? null;
+                $data['slug'] = $data['slug'] ?? null;
                 $data['species_id'] = isset($data['species_id']) && $data['species_id'] ? $data['species_id'] : null;
                 $data['subtype_id'] = isset($data['subtype_id']) && $data['subtype_id'] ? $data['subtype_id'] : null;
                 $data['rarity_id'] = isset($data['rarity_id']) && $data['rarity_id'] ? $data['rarity_id'] : null;

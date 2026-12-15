@@ -21,6 +21,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
 
 class Mustang extends Model {
+    /**
+     * How many claims can edit a Geno. After that, it needs a design.
+     */
+    public const GENO_EDITS = 3;
+
     use SoftDeletes, WearsEquipment;
 
     /**
@@ -76,7 +81,7 @@ class Mustang extends Model {
      */
     public static $createRules = [
         'mustang_category_id'   => 'required',
-        'rarity_id'             => 'required',
+        'rarity_id'             => 'nullable',
         'user_id'               => 'nullable',
         'number'                => 'required',
         'slug'                  => 'required|alpha_dash',
@@ -377,7 +382,8 @@ class Mustang extends Model {
      */
     public function getSlugAttribute() {
         if ($this->is_geno) {
-            return $this->name;
+            // Bred Genos have a code (such as L-004); others go by their name
+            return $this->attributes['slug'] ?? $this->name;
         } else {
             return $this->attributes['slug'];
         }
@@ -402,14 +408,32 @@ class Mustang extends Model {
     }
 
     /**
-     * Gets the mustang's name, including their code and user-assigned name.
-     * If this is a Geno, simply returns the slot's name.
+     * How many claims a Geno has used: pending and approved claims it's attached to. Drafts and rejected claims don't count.
+     *
+     * @return int
+     */
+    public function getGenoEditsUsedAttribute() {
+        return \App\Models\Submission\Submission::where('geno_id', $this->id)->whereIn('status', ['Pending', 'Approved'])->count();
+    }
+
+    /**
+     * How many claim edits a Geno has left, out of GENO_EDITS.
+     *
+     * @return int
+     */
+    public function getGenoEditsLeftAttribute() {
+        return max(0, self::GENO_EDITS - $this->genoEditsUsed);
+    }
+
+    /**
+     * Get the mustang's full name: its code, then its name. Bred Genos go by their code.
      *
      * @return string
      */
     public function getFullNameAttribute() {
         if ($this->is_geno) {
-            return $this->name;
+            // Bred Genos go by their code, such as L-004
+            return $this->slug;
         } else {
             return $this->slug.($this->name ? ': '.$this->name : '');
         }

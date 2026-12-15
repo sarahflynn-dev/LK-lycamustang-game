@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Character\Character;
 use App\Models\Gallery\GallerySubmission;
+use App\Models\Mustang\MustangTransfer;
 use App\Models\Sighting\Sighting;
 use App\Models\SitePage;
+use App\Models\Trade;
+use App\Models\User\UserItem;
 use App\Services\LinkService;
 use App\Services\UserService;
 use Illuminate\Http\Request;
@@ -39,7 +43,33 @@ class HomeController extends Controller {
             'about'               => SitePage::where('key', 'about')->first(),
             'gallerySubmissions'  => $gallerySubmissions,
             'sightings'           => Auth::check() ? Sighting::feed()->take(4)->get() : collect(),
+            'dashboard'           => Auth::check() ? $this->dashboard(Auth::user()) : null,
         ]);
+    }
+
+    /**
+     * Everything the logged-in dashboard shows: counts, what needs an answer, top items and the wallet.
+     *
+     * @param \App\Models\User\User $user
+     *
+     * @return array
+     */
+    private function dashboard($user) {
+        $currency = $user->getCurrencies()->first();
+
+        return [
+            'mustangs'   => $user->mustangs()->count(),
+            'genos'      => $user->genos()->count(),
+            'characters' => Character::where('user_id', $user->id)->count(),
+            // Transfers sent to the user that they haven't answered, and trades waiting on them
+            'transfers'  => MustangTransfer::where('recipient_id', $user->id)->where('status', 'Pending')->count(),
+            'trades'     => Trade::where('recipient_id', $user->id)->where('status', 'Open')->count(),
+            // The items they hold most of
+            'items'      => UserItem::with('item')->where('user_id', $user->id)->where('count', '>', 0)->whereNull('deleted_at')
+                ->whereHas('item')->orderBy('count', 'DESC')->take(5)->get(),
+            'currency'   => $currency,
+            'logs'       => $currency ? $user->getCurrencyLogs(3) : collect(),
+        ];
     }
 
     /**

@@ -5,10 +5,22 @@ namespace App\Services;
 use App\Helpers\Genetics;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangBreeding;
+use App\Models\Mustang\MustangCategory;
+use App\Models\Species\Species;
 use App\Models\User\UserItem;
 use Illuminate\Support\Facades\DB;
 
 class BreedingManager extends Service {
+    /**
+     * The chance a foal is Wild, by how many of its parents are Wild. Temperament isn't a gene.
+     */
+    public const WILD_CHANCE = [2 => 75, 1 => 50, 0 => 25];
+
+    /**
+     * The code of the category bred Genos are numbered in: Lineaged.
+     */
+    public const CATEGORY_CODE = 'L';
+
     /**
      * How many breedings a horse has left this month.
      *
@@ -123,8 +135,15 @@ class BreedingManager extends Service {
                 }
             }
 
-            // Foals
+            // Foals: Lyca Mustangs, numbered in the Lineaged (L) sequence, with a build from one of the parents
             $count = in_array('triplet', $tags) ? 3 : (in_array('twin', $tags) ? 2 : 1);
+            $category = MustangCategory::where('code', self::CATEGORY_CODE)->first();
+            if (!$category) {
+                throw new \Exception('The Lineaged ('.self::CATEGORY_CODE.') category is missing, so Genos can\'t be numbered. Please let staff know.');
+            }
+            $speciesId = Species::where('name', config('lorekeeper.genetics.breed'))->value('id');
+            $builds = array_values(array_filter([$sire->image?->subtype_id, $dam->image?->subtype_id]));
+            $wildParents = ($sire->temperament == 'Domestic' ? 0 : 1) + ($dam->temperament == 'Domestic' ? 0 : 1);
             $genos = collect();
             for ($i = 0; $i < $count; $i++) {
                 $genes = $this->roll($sireGenes, $damGenes, $used);
@@ -140,13 +159,20 @@ class BreedingManager extends Service {
                 }
 
                 $manager = new MustangManager;
+                // The next number in the Lineaged sequence, counting deleted mustangs so no number is used twice
+                $number = (int) Mustang::withTrashed()->where('mustang_category_id', $category->id)->max('number') + 1;
                 $geno = $manager->createMustang([
+                    'mustang_category_id' => $category->id,
+                    'number'           => $number,
+                    'slug'             => str_replace(['{category}', '{number}', '{year}'], [$category->code, str_pad($number, 3, '0', STR_PAD_LEFT), date('Y')], config('lorekeeper.settings.mustang_codes')),
+                    'species_id'       => $speciesId,
+                    'subtype_id'       => $builds ? $builds[random_int(0, count($builds) - 1)] : null,
                     'user_id'          => $user->id,
                     'name'             => 'Geno',
                     'description'      => null,
                     'breed'            => config('lorekeeper.genetics.breed'),
                     'sex'              => random_int(0, 1) ? 'Stallion' : 'Mare',
-                    'temperament'      => 'Domestic',
+                    'temperament'      => random_int(1, 100) <= self::WILD_CHANCE[$wildParents] ? 'Wild' : 'Domestic',
                     'genotype'         => Genetics::write($genes),
                     'phenotype'        => null,
                     'anomaly'          => $anomalies ? mb_substr(implode(', ', $anomalies), 0, 50) : null,

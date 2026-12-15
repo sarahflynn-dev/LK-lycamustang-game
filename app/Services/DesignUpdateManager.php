@@ -317,18 +317,15 @@ class DesignUpdateManager extends Service {
             if (!($request->mustang->is_geno && $request->mustang->image->species_id) && !isset($data['species_id'])) {
                 throw new \Exception('Please select a species.');
             }
-            if (!($request->mustang->is_geno && $request->mustang->image->rarity_id) && !isset($data['rarity_id'])) {
-                throw new \Exception('Please select a rarity.');
-            }
-
-            $rarity = ($request->mustang->is_geno && $request->mustang->image->rarity_id) ? $request->mustang->image->rarity : Rarity::find($data['rarity_id']);
+            // Rarity is optional: a Geno locked to a rarity keeps it, otherwise none is fine
+            $rarity = ($request->mustang->is_geno && $request->mustang->image->rarity_id) ? $request->mustang->image->rarity : (!empty($data['rarity_id']) ? Rarity::find($data['rarity_id']) : null);
             $species = ($request->mustang->is_geno && $request->mustang->image->species_id) ? $request->mustang->image->species : Species::find($data['species_id']);
             if (isset($data['subtype_id']) && $data['subtype_id']) {
                 $subtype = ($request->mustang->is_geno && $request->mustang->image->subtype_id) ? $request->mustang->image->subtype : Subtype::find($data['subtype_id']);
             } else {
                 $subtype = null;
             }
-            if (!$rarity) {
+            if (!empty($data['rarity_id']) && !$rarity) {
                 throw new \Exception('Invalid rarity selected.');
             }
             if (!$species) {
@@ -365,7 +362,7 @@ class DesignUpdateManager extends Service {
 
             // Update other stats
             $request->species_id = $species->id;
-            $request->rarity_id = $rarity->id;
+            $request->rarity_id = $rarity?->id;
             $request->subtype_id = $subtype ? $subtype->id : null;
             $request->has_features = 1;
             $request->save();

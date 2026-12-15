@@ -20,7 +20,10 @@
 @endif
 <div class="mustang-masterlist-categories">
     @if (!$mustang->is_geno)
-        {!! $mustang->category->displayName !!} ・ {!! $mustang->image->species->displayName !!} ・ {!! $mustang->image->rarity->displayName !!}
+        {!! $mustang->category->displayName !!} ・ {!! $mustang->image->species->displayName !!}
+        @if ($mustang->image->rarity_id)
+            ・ {!! $mustang->image->rarity->displayName !!}
+        @endif
     @else
         Geno @if ($mustang->image->species_id)
             ・ {!! $mustang->image->species->displayName !!}

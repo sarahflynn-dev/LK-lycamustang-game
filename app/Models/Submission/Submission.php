@@ -16,7 +16,7 @@ class Submission extends Model {
     protected $fillable = [
         'mission_id', 'user_id', 'staff_id', 'url',
         'comments', 'staff_comments', 'parsed_staff_comments',
-        'status', 'data', 'is_wild_herd',
+        'status', 'data', 'is_wild_herd', 'geno_id',
     ];
 
     /**
@@ -75,6 +75,13 @@ class Submission extends Model {
      */
     public function staff() {
         return $this->belongsTo(User::class, 'staff_id');
+    }
+
+    /**
+     * Get the mustangs attached to the submission.
+     */
+    public function geno() {
+        return $this->belongsTo(\App\Models\Mustang\Mustang::class, 'geno_id')->withTrashed();
     }
 
     /**

@@ -30,6 +30,20 @@
             </div>
             <div class="col-md-10"><a href="{{ $submission->url }}">{{ $submission->url }}</a></div>
         </div>
+        @if ($submission->geno_id)
+            <div class="row mb-2 no-gutters">
+                <div class="col-md-2">
+                    <h5 class="mb-0">Geno</h5>
+                </div>
+                <div class="col-md-10">
+                    @if ($submission->geno)
+                        {!! $submission->geno->displayName !!} (Edits: {{ $submission->geno->genoEditsLeft }}/{{ \App\Models\Mustang\Mustang::GENO_EDITS }} left)
+                    @else
+                        <span class="text-muted">Deleted Geno</span>
+                    @endif
+                </div>
+            </div>
+        @endif
         <div class="row mb-2 no-gutters">
             <div class="col-md-2">
                 <h5 class="mb-0">Submitted</h5>

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteBackground;
+use App\Models\SiteBanner;
 use App\Services\BackgroundService;
+use App\Services\BannerService;
 use App\Services\FileManager;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -227,6 +229,7 @@ class FileController extends Controller {
         return view('admin.files.images', [
             'images'     => config('lorekeeper.image_files'),
             'background' => SiteBackground::current(),
+            'banners'    => collect(SiteBanner::KEYS)->map(fn ($info, $key) => SiteBanner::forKey($key)),
         ]);
     }
 
@@ -261,6 +264,31 @@ class FileController extends Controller {
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * Updates one of the site banners (home, admin or default).
+     *
+     * @param string $key
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postBanner(Request $request, BannerService $service, $key) {
+        $data = $request->validate([
+            'image'        => 'nullable|file|mimes:png,jpg,jpeg,gif,webp',
+            'remove_image' => 'nullable|boolean',
+            'position'     => ['required', 'string', Rule::in(array_keys(SiteBanner::POSITIONS))],
+        ]);
+
+        if ($service->updateBanner($key, $data, $request->user())) {
+            flash('Banner updated successfully.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->to('admin/images#bannersCard');
     }
 
     /**

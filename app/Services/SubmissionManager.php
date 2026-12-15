@@ -31,6 +31,30 @@ class SubmissionManager extends Service {
     */
 
     /**
+     * Checks the Geno a claim edits: one of the user's own, with edits left.
+     *
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return int|null the Geno's ID, or null if none was picked
+     */
+    private function claimGeno($data, $user) {
+        if (empty($data['geno_id'])) {
+            return null;
+        }
+        // Held while the claim is saved, so two claims at once can't both use the last edit
+        $geno = Mustang::where('id', (int) $data['geno_id'])->where('is_geno', 1)->where('user_id', $user->id)->lockForUpdate()->first();
+        if (!$geno) {
+            throw new \Exception('Please pick one of your own Genos.');
+        }
+        if ($geno->genoEditsLeft <= 0) {
+            throw new \Exception('You have used up all of your edits for '.$geno->fullName.'. Please submit a design instead.');
+        }
+
+        return $geno->id;
+    }
+
+    /**
      * Creates a new submission.
      *
      * @param array $data
@@ -81,6 +105,7 @@ class SubmissionManager extends Service {
                 'status'    => $isDraft ? 'Draft' : 'Pending',
                 'comments'  => $data['comments'],
                 'data'      => null,
+                'geno_id'   => $isClaim ? $this->claimGeno($data, $user) : null,
             ] + ($isClaim ? [] : [
                 'mission_id'   => $mission->id,
                 'is_wild_herd' => $user->isWildHerd,
@@ -149,6 +174,11 @@ class SubmissionManager extends Service {
                 }
             } else {
                 $mission = null;
+            }
+
+            // The Geno this claim edits, if any. This claim is a draft, so it doesn't count against the Geno yet.
+            if ($isClaim) {
+                $submission->update(['geno_id' => $this->claimGeno($data, $user)]);
             }
 
             // First, return all items and currency applied.

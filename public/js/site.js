@@ -28,3 +28,18 @@ $(function() {
     }
     tick();
 });
+
+// The Home banner's date line: New York time at the LCRF Research Center, refreshed every minute
+$(function() {
+    var $line = $('.lcrf-clock');
+    if (!$line.length || !window.Intl) return;
+    var format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    function tick() {
+        var now = new Date();
+        var p = {};
+        format.formatToParts(now).forEach(function(part) { p[part.type] = part.value; });
+        $line.text('It is ' + p.weekday + ', ' + p.month + ' ' + p.day + ', ' + p.year + ' at the LCRF Research Center. The time is ' + p.hour + ':' + p.minute + ' ' + p.dayPeriod + ' ' + p.timeZoneName + '.');
+        setTimeout(tick, 60000 - (now.getTime() % 60000));
+    }
+    tick();
+});

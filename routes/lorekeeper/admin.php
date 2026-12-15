@@ -83,6 +83,7 @@ Route::group(['prefix' => 'images', 'middleware' => 'power:edit_site_settings'],
     Route::get('/', 'FileController@getSiteImages');
 
     Route::post('background', 'FileController@postBackground');
+    Route::post('banner/{key}', 'FileController@postBanner')->whereIn('key', ['home', 'admin', 'default']);
     Route::post('upload/css', 'FileController@postUploadCss');
     Route::post('upload', 'FileController@postUploadImage');
     Route::post('reset', 'FileController@postResetFile');

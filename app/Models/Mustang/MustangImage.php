@@ -46,7 +46,7 @@ class MustangImage extends Model {
      */
     public static $createRules = [
         'species_id' => 'required',
-        'rarity_id'  => 'required',
+        'rarity_id'  => 'nullable',
         'image'      => 'required|mimes:jpeg,jpg,gif,png,webp|max:20480|dimensions:width=3840,height=2500',
     ];
 
@@ -59,7 +59,7 @@ class MustangImage extends Model {
         'mustang_id'   => 'required',
         'user_id'      => 'required',
         'species_id'   => 'required',
-        'rarity_id'    => 'required',
+        'rarity_id'    => 'nullable',
         'description'  => 'nullable',
         'image'        => 'mimes:jpeg,jpg,gif,png,webp|max:20480',
     ];

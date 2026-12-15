@@ -1,3 +1,7 @@
+@if ($isClaim)
+    {{-- Shown when the Geno picked below has no edits left --}}
+    <div class="alert alert-warning d-none" id="genoEditsAlert"></div>
+@endif
 @if ($submission->status == 'Draft')
     {!! Form::open(['url' => $isClaim ? 'claims/edit' : 'submissions/edit', 'id' => 'submissionForm']) !!}
 @else
@@ -144,6 +148,33 @@
     </div>
 </div>
 
+@if ($isClaim)
+    @php
+        $userGenos = Auth::user()->genos()->get();
+        $pickedGeno = old('geno_id', $submission->geno_id);
+    @endphp
+    <div class="card mb-3">
+        <div class="card-header h2">
+            Genos
+        </div>
+        <div class="card-body">
+            <p>If this claim edits one of your Genos, pick it here. Each Geno can be edited by {{ \App\Models\Mustang\Mustang::GENO_EDITS }} claims; after that, it needs a design.</p>
+            @if ($userGenos->isEmpty())
+                <p class="mb-0 text-muted">You don't have any Genos.</p>
+            @else
+                <select name="geno_id" id="genoSelect" class="form-control">
+                    <option value="">No Geno</option>
+                    @foreach ($userGenos as $geno)
+                        <option value="{{ $geno->id }}" data-left="{{ $geno->genoEditsLeft }}" data-name="{{ $geno->fullName }}" {{ $pickedGeno == $geno->id ? 'selected' : '' }}>
+                            {{ $geno->fullName }} (Edits: {{ $geno->genoEditsLeft }}/{{ \App\Models\Mustang\Mustang::GENO_EDITS }})
+                        </option>
+                    @endforeach
+                </select>
+            @endif
+        </div>
+    </div>
+@endif
+
 <div class="card mb-3">
     <div class="card-header h2">
         Add-Ons
@@ -187,4 +218,30 @@
     @include('widgets._loot_select_row', ['items' => $items, 'currencies' => $currencies, 'showLootTables' => false, 'showRaffles' => true])
 @else
     @include('widgets._loot_select_row', ['items' => $items, 'currencies' => $currencies, 'showLootTables' => false, 'showRaffles' => false])
+@endif
+
+@if ($isClaim)
+    @section('scripts')
+        @parent
+        <script>
+            $(function() {
+                // A Geno with no edits left locks the claim: every other field is disabled until another Geno (or none) is picked
+                const $select = $('#genoSelect');
+                if (!$select.length) return;
+                const $alert = $('#genoEditsAlert');
+                function check() {
+                    const $picked = $select.find(':selected');
+                    const locked = $select.val() !== '' && Number($picked.data('left')) <= 0;
+                    $('#submissionForm').find('input, select, textarea, button').not($select).not('[name=_token]').prop('disabled', locked);
+                    $('#submissionForm').find('.btn').not($select).toggleClass('disabled', locked);
+                    $alert.toggleClass('d-none', !locked);
+                    if (locked) {
+                        $alert.html('You have used up all of your edits for ' + $('<span>').text($picked.data('name')).html() + '. Submit a design <a href="{{ url('designs') }}">here</a>.');
+                    }
+                }
+                $select.on('change', check);
+                check();
+            });
+        </script>
+    @endsection
 @endif

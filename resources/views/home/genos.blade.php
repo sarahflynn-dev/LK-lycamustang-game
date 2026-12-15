@@ -12,15 +12,13 @@
     </h1>
 
     <p>This is a list of Genos you own - click on a Geno to view details about it. Genos can be submitted for design approval from their respective pages.</p>
+    @if ($slots->isEmpty())
+        <p>You don't have any Genos.</p>
+    @endif
     <div class="row">
         @foreach ($slots as $slot)
-            <div class="col-md-3 col-6 text-center mb-2">
-                <div>
-                    <a href="{{ $slot->url }}"><img src="{{ $slot->image->thumbnailUrl }}" class="img-thumbnail mustang-thumb" alt="Thumbnail for {{ $slot->fullName }}" /></a>
-                </div>
-                <div class="mt-1 h5">
-                    {!! $slot->displayName !!}
-                </div>
+            <div class="col-lg-4 col-md-6 mb-3 d-flex">
+                @include('mustang.geno._info_card', ['geno' => $slot, 'iconLabels' => true])
             </div>
         @endforeach
     </div>

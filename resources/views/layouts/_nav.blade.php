@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark site-shell" id="headerNav">
     <div class="container-fluid">
         <a class="navbar-brand" href="{{ url('/') }}" aria-label="{{ config('lorekeeper.settings.site_name', 'Lorekeeper') }}">
-            <i class="fas fa-leaf"></i>
+            <i class="fas fa-leaf"></i><span class="navbar-wordmark" aria-hidden="true">Lyca Wilds</span>
         </a>
         {{-- Game time, in New York time (EST, or EDT in summer). site.js keeps it current. --}}
         @php $navNow = Carbon\Carbon::now('America/New_York'); @endphp
@@ -25,7 +25,7 @@
                             <a class="dropdown-item" href="{{ url('sightings') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Sightings
                             </a>
-                            <a class="dropdown-item" href="{{ url('submissions') }}">
+                            <a class="dropdown-item" href="{{ url('missions/missions') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-milestone"></i>Missions
                             </a>
                             <a class="dropdown-item" href="{{ url('shops') }}">
@@ -81,18 +81,20 @@
                         <a class="dropdown-item" href="{{ url('world') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Sightings & Missions
                         </a>
+                        <div class="dropdown-divider"></div>
+
                         <a class="dropdown-item" href="{{ url('world') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-global-search"></i>Encyclopedia
                         </a>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="{{ url('/world/traits') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Traits
+                            <i class="hgi hgi-stroke hgi-rounded hgi-paragraph-bullets-point-01"></i>Traits
                         </a>
                         <a class="dropdown-item" href="{{ url('world') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Items
+                            <i class="hgi hgi-stroke hgi-rounded hgi-grid2x2-plus"></i>Items
                         </a>
                         <a class="dropdown-item" href="{{ url('world') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Equipment
+                            <i class="hgi hgi-stroke hgi-rounded hgi-horse-saddle"></i>Equipment
                         </a>
                     </div>
                 </li>

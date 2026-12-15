@@ -10,7 +10,7 @@
                         {{ $mustang->displayType }}: <a href="{{ $mustang->mustang->url }}">{!! $mustang->mustang->slug !!}</a> ・ <span
                             class="{{ $mustang->is_open && $mustang->sales->is_open ? 'text-success' : '' }}">[{{ $mustang->is_open && $mustang->sales->is_open ? 'Open' : 'Closed' }}]</span><br />
                         <small>
-                            {!! $mustang->image->species->displayName !!} ・ {!! $mustang->image->rarity->displayName !!}<br />
+                            {!! $mustang->image->species->displayName !!}@if ($mustang->image->rarity_id) ・ {!! $mustang->image->rarity->displayName !!}@endif<br />
                         </small>
                     </h5>
 

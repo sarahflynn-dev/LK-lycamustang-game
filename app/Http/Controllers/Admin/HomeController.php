@@ -42,7 +42,59 @@ class HomeController extends Controller {
             'galleryCurrencyAwards'   => $galleryCurrencyAwards,
             'gallerySubmissionCount'  => GallerySubmission::collaboratorApproved()->where('status', 'Pending')->count(),
             'galleryAwardCount'       => GallerySubmission::requiresAward()->where('is_valued', 0)->count(),
+            'queues'                  => $this->queues(Auth::user(), $openTransfersQueue, $galleryRequireApproval, $galleryCurrencyAwards),
+            'recentLogs'              => AdminLog::with('user')->orderBy('id', 'DESC')->take(5)->get(),
         ]);
+    }
+
+    /**
+     * The review queues this staff member can see, each with its count and when its oldest item came in.
+     * Waiting queues come first, oldest first.
+     *
+     * @param User $user
+     * @param bool $openTransfersQueue
+     * @param bool $galleryRequireApproval
+     * @param bool $galleryCurrencyAwards
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    private function queues($user, $openTransfersQueue, $galleryRequireApproval, $galleryCurrencyAwards) {
+        $queues = collect();
+        $add = function ($title, $text, $url, $query, $dateColumn = 'created_at') use ($queues) {
+            $queues->push([
+                'title'  => $title,
+                'text'   => $text,
+                'url'    => $url,
+                'count'  => (clone $query)->count(),
+                'oldest' => (clone $query)->min($dateColumn),
+            ]);
+        };
+
+        if ($user->hasPower('manage_mustangs')) {
+            $add('Mustang registrations', 'Design updates and new mustangs', 'admin/design-approvals/pending', MustangDesignUpdate::mustangs()->where('status', 'Pending'), 'submitted_at');
+            $add('Geno approvals', 'Genos submitted as designs', 'admin/geno-approvals/pending', MustangDesignUpdate::genos()->where('status', 'Pending'), 'submitted_at');
+            if ($openTransfersQueue) {
+                $add('Mustang transfers', 'Ownership changes to approve', 'admin/masterlist/transfers/incoming', MustangTransfer::active()->where('is_approved', 0));
+                $add('Trades', 'Mustang and item trades', 'admin/masterlist/trades/incoming', Trade::where('status', 'Pending'));
+            }
+        }
+        if ($user->hasPower('manage_submissions')) {
+            $add('Mission entries', 'Entries for missions', 'admin/submissions/pending', Submission::where('status', 'Pending')->whereNotNull('mission_id'));
+            $add('Claims', 'Rewards claimed by members', 'admin/claims/pending', Submission::where('status', 'Pending')->whereNull('mission_id'));
+            if ($galleryRequireApproval) {
+                $add('Gallery submissions', 'Art and writing from members', 'admin/gallery/submissions/pending', GallerySubmission::collaboratorApproved()->where('status', 'Pending'));
+            }
+            if ($galleryCurrencyAwards) {
+                $add('Gallery rewards', 'Accepted gallery submissions to reward', 'admin/gallery/currency/pending', GallerySubmission::requiresAward()->where('is_valued', 0));
+            }
+        }
+        if ($user->hasPower('manage_reports')) {
+            $add('Reports', 'Reports waiting for staff', 'admin/reports/pending', Report::where(function ($query) use ($user) {
+                $query->where('status', 'Pending')->orWhere(fn ($query) => $query->where('status', 'Assigned')->where('staff_id', $user->id));
+            }));
+        }
+
+        return $queues->sortBy(fn ($queue) => $queue['count'] ? ($queue['oldest'] ?? '9999') : 'z'.$queue['title'])->values();
     }
 
     /**

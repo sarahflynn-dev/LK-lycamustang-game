@@ -152,6 +152,13 @@
     @foreach ($mustangs->chunk(4) as $chunk)
         <div class="row">
             @foreach ($chunk as $mustang)
+                @if ($mustang->is_geno)
+                    {{-- Genos have no image: their info card instead --}}
+                    <div class="col-lg-4 col-md-6 mb-3 d-flex">
+                        @include('mustang.geno._info_card', ['geno' => $mustang, 'iconLabels' => true])
+                    </div>
+                    @continue
+                @endif
                 <div class="col-md-3 col-6 text-center">
                     <div>
                         <a href="{{ $mustang->url }}"><img src="{{ $mustang->image->thumbnailUrl }}" class="img-thumbnail mustang-thumb" {!! $mustang->backdrop !!} alt="Thumbnail for {{ $mustang->fullName }}" /></a>

@@ -425,7 +425,7 @@ class SubmissionController extends Controller {
      */
     public function postNewClaim(Request $request, SubmissionManager $service, $draft = false) {
         $request->validate(Submission::$createRules);
-        if ($submission = $service->createSubmission($request->only(['url', 'comments', 'stack_id', 'stack_quantity', 'slug', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'currency_id', 'currency_quantity']), Auth::user(), true, $draft)) {
+        if ($submission = $service->createSubmission($request->only(['url', 'comments', 'stack_id', 'stack_quantity', 'slug', 'geno_id', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'currency_id', 'currency_quantity']), Auth::user(), true, $draft)) {
             if ($submission->status == 'Draft') {
                 flash('Draft created successfully.')->success();
 
@@ -462,11 +462,11 @@ class SubmissionController extends Controller {
         }
 
         $request->validate(Submission::$createRules);
-        if ($submit && $service->editSubmission($submission, $request->only(['url', 'comments', 'stack_id', 'stack_quantity', 'slug', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'currency_id', 'currency_quantity']), Auth::user(), true, $submit)) {
+        if ($submit && $service->editSubmission($submission, $request->only(['url', 'comments', 'stack_id', 'stack_quantity', 'slug', 'geno_id', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'currency_id', 'currency_quantity']), Auth::user(), true, $submit)) {
             flash('Draft submitted successfully.')->success();
 
             return redirect()->to('claims/draft/'.$submission->id);
-        } elseif ($service->editSubmission($submission, $request->only(['url', 'comments', 'slug', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user(), true)) {
+        } elseif ($service->editSubmission($submission, $request->only(['url', 'comments', 'slug', 'geno_id', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user(), true)) {
             flash('Draft saved successfully.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {

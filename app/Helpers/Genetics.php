@@ -263,7 +263,8 @@ class Genetics {
             $carried[] = 'Tortoiseshell';
         }
 
-        return implode(', ', $shown).($carried ? ' (carries '.implode(', ', $carried).')' : '');
+        // Words are separated by spaces only, e.g. "Chestnut Tobiano Holstein"
+        return implode(' ', $shown).($carried ? ' (carries '.implode(' ', $carried).')' : '');
     }
 
     /**

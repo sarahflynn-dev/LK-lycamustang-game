@@ -1,26 +1,35 @@
 @php
     $siteStatus = App\Models\SiteStatus::current();
 @endphp
-<div class="card mb-3">
+<div class="card site-status-card mb-3">
     <div class="card-body">
-        <h5 class="card-title">Site Status
-            <span class="badge {{ $siteStatus->is_active ? 'badge-success' : 'badge-secondary' }}">{{ $siteStatus->is_active ? 'Showing' : 'Off' }}</span>
-        </h5>
+        <div class="d-flex align-items-center justify-content-between">
+            <h2 class="mb-0">Site status</h2>
+            <span class="badge badge-pill {{ $siteStatus->is_active ? 'badge-success' : 'badge-secondary' }} site-status-pill">
+                <i class="fas {{ $siteStatus->is_active ? 'fa-eye' : 'fa-eye-slash' }}" aria-hidden="true"></i> {{ $siteStatus->is_active ? 'Showing' : 'Off' }}
+            </span>
+        </div>
+        <p class="text-muted">A message under the menu on every page, for everyone.</p>
         {!! Form::open(['url' => 'admin/settings/site-status', 'id' => 'siteStatusForm']) !!}
         <div class="form-group">
             {!! Form::label('siteStatusMessage', 'Message') !!} {!! add_help('Up to 500 characters, not counting formatting. Press Shift+Enter for a line break.') !!}
             {!! Form::textarea('status_message', old('status_message', $siteStatus->message), ['class' => 'form-control', 'id' => 'siteStatusMessage', 'rows' => 3]) !!}
         </div>
-        <div class="row">
-            <div class="col-md-4 form-group">
-                {!! Form::label('siteStatusStyle', 'Style') !!}
-                {!! Form::select('style', App\Models\SiteStatus::STYLES, $siteStatus->style, ['class' => 'form-control', 'id' => 'siteStatusStyle']) !!}
-            </div>
-            <div class="col-md-8 form-group">
-                {!! Form::label('siteStatusLink', 'Link (Optional)') !!} {!! add_help('Where the message goes when it\'s clicked. Use a full address, or a page on this site such as /news. Not used if the message has its own links.') !!}
-                {!! Form::text('link', $siteStatus->link, ['class' => 'form-control', 'id' => 'siteStatusLink', 'maxlength' => 500, 'placeholder' => '/news']) !!}
+        {{-- Style: a coloured button for each; the hidden field is what's saved --}}
+        <div class="form-group">
+            <span class="d-block mb-2 font-weight-bold" id="siteStatusStyleLabel">Style</span>
+            {!! Form::hidden('style', $siteStatus->style, ['id' => 'siteStatusStyle']) !!}
+            <div class="site-status-styles" role="radiogroup" aria-labelledby="siteStatusStyleLabel">
+                @foreach (App\Models\SiteStatus::STYLES as $value => $label)
+                    <button type="button" class="site-status-style alert-{{ $value }} {{ $siteStatus->style == $value ? 'active' : '' }}" data-style="{{ $value }}" role="radio" aria-checked="{{ $siteStatus->style == $value ? 'true' : 'false' }}">{{ $label }}</button>
+                @endforeach
             </div>
         </div>
+        <div class="form-group">
+            {!! Form::label('siteStatusLink', 'Link') !!} <span class="text-muted">(optional)</span> {!! add_help('Where the message goes when it\'s clicked. Use a full address, or a page on this site such as /news. Not used if the message has its own links.') !!}
+            {!! Form::text('link', $siteStatus->link, ['class' => 'form-control', 'id' => 'siteStatusLink', 'maxlength' => 500, 'placeholder' => '/news']) !!}
+        </div>
+        <span class="d-block mb-2 font-weight-bold">Preview</span>
         <div class="site-status mb-3" id="siteStatusPreview">
             <div class="alert mb-0"></div>
         </div>
@@ -97,6 +106,13 @@
             }
         });
         $('#siteStatusForm').on('input change', preview);
+        // The style buttons set the hidden field
+        $('.site-status-style').on('click', function() {
+            $('.site-status-style').removeClass('active').attr('aria-checked', 'false');
+            $(this).addClass('active').attr('aria-checked', 'true');
+            $('#siteStatusStyle').val($(this).data('style'));
+            preview();
+        });
         $('#siteStatusPreview').on('click', 'a', function(e) {
             e.preventDefault();
         });

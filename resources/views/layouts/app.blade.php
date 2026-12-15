@@ -106,7 +106,13 @@
         @include('layouts._nav')
         @include('layouts._site_status')
 
-        <main class="container-fluid site-shell">
+        {{-- A page's banner header (Home): full width above the page when there's no sidebar --}}
+        @if (!View::hasSection('sidebar'))
+            @yield('banner')
+        @endif
+
+        {{-- With a sidebar, the page runs the full width: the sidebar flush down the left, the page beside it --}}
+        <main class="container-fluid {{ View::hasSection('sidebar') ? 'site-flush' : 'site-shell' }}">
             @if (View::hasSection('sidebar'))
                 <div class="site-mobile-header"><a href="#" class="btn btn-sm btn-primary" id="mobileMenuButton">Menu <i class="fas fa-caret-down ml-1"></i></a></div>
             @endif
@@ -118,7 +124,11 @@
                     </div>
                 @endif
                 <div class="main-content {{ View::hasSection('sidebar') ? 'col-lg-9' : 'col-12' }}">
-                    <div>
+                    {{-- A banner header (Admin Dashboard) spans the page column, beside the sidebar --}}
+                    @if (View::hasSection('sidebar'))
+                        @yield('banner')
+                    @endif
+                    <div class="main-content-body">
                         @if (Settings::get('is_maintenance_mode'))
                             <div class="alert alert-secondary">
                                 The site is currently in maintenance mode!

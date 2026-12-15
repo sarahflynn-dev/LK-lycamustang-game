@@ -25,8 +25,9 @@
         </div>
         <div class="world-entry-text">
             <p>{{ $mission->summary }}</p>
-            <h3 class="mb-3"><a data-toggle="collapse" href="#mission-{{ $mission->id }}" @if (isset($isPage)) aria-expanded="true" @endif)>Details <i class="fas fa-angle-down"></i></a></h3>
-            <div class="collapse @if (isset($isPage)) show @endif mb-5" id="mission-{{ $mission->id }}">
+            <h3 class="mb-3"><a data-toggle="collapse" href="#mission-{{ $mission->id }}" aria-expanded="true">Details <i class="fas fa-angle-down"></i></a></h3>
+            {{-- Details start expanded --}}
+            <div class="collapse show mb-5" id="mission-{{ $mission->id }}">
                 @if ($mission->parsed_description)
                     {!! $mission->parsed_description !!}
                 @else

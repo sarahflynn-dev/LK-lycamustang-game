@@ -12,6 +12,7 @@
     <p>Upload images to replace the current site images. The specifications for each image are noted in the descriptions for each image. (Maximum size of an image is {{ min(ini_get('upload_max_filesize'), ini_get('post_max_size')) }}B.)</p>
 
     @include('admin.files._background')
+    @include('admin.files._banners')
 
     @foreach ($images as $key => $image)
         <div class="card mb-3">

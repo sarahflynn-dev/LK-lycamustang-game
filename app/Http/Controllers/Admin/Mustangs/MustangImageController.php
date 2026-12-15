@@ -39,7 +39,7 @@ class MustangImageController extends Controller {
 
         return view('mustang.admin.upload_image', [
             'mustang'    => $this->mustang,
-            'rarities'   => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'rarities'   => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'  => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'   => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $this->mustang->image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'users'      => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
@@ -103,7 +103,7 @@ class MustangImageController extends Controller {
 
         return view('mustang.admin._edit_features_modal', [
             'image'       => $image,
-            'rarities'    => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'rarities'    => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'   => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'    => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'    => Feature::getDropdownItems(1),
