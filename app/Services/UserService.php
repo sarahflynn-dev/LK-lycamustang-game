@@ -256,18 +256,27 @@ class UserService extends Service {
     }
 
     /**
-     * Opens or closes the user's Facility. The herd's name is kept, so it comes back if the Facility closes.
+     * Opens or closes the user's Facility. Opening needs a name and a piece of the user's art from the Facilities gallery.
+     * The herd's name is kept, so it comes back if the Facility closes.
      *
-     * @param bool $isOpen
-     * @param User $user
+     * @param bool  $isOpen
+     * @param User  $user
+     * @param array $data   facility_name and facility_submission_id, when opening
      *
      * @return bool
      */
-    public function updateFacility($isOpen, $user) {
+    public function updateFacility($isOpen, $user, $data = []) {
         DB::beginTransaction();
 
         try {
-            $user->settings->update(['has_facility' => $isOpen]);
+            if ($isOpen) {
+                if ($user->settings->has_facility) {
+                    throw new \Exception('Your Facility is already open.');
+                }
+                $user->settings->update(['has_facility' => 1, 'facility_opened_at' => Carbon::now()] + $this->facilityDetails($data, $user));
+            } else {
+                $user->settings->update(['has_facility' => 0, 'facility_name' => null, 'facility_submission_id' => null, 'facility_opened_at' => null]);
+            }
 
             return $this->commitReturn(true);
         } catch (\Exception $e) {
@@ -275,6 +284,57 @@ class UserService extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Renames an open Facility, or links different art to it.
+     *
+     * @param array $data facility_name and facility_submission_id
+     * @param User  $user
+     *
+     * @return bool
+     */
+    public function updateFacilityDetails($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            if (!$user->settings->has_facility) {
+                throw new \Exception('You don\'t have a Facility open.');
+            }
+            $user->settings->update($this->facilityDetails($data, $user));
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Checks a Facility's name and art.
+     *
+     * @param array $data
+     * @param User  $user
+     *
+     * @return array the fields to save
+     */
+    private function facilityDetails($data, $user) {
+        $name = trim(strip_tags($data['facility_name'] ?? ''));
+        if ($name === '') {
+            throw new \Exception('Please name your Facility.');
+        }
+        if (mb_strlen($name) > 50) {
+            throw new \Exception('Your Facility\'s name can be up to 50 characters long.');
+        }
+        if (!(int) Settings::get('facility_gallery_id')) {
+            throw new \Exception('Facilities can\'t be opened yet. Staff haven\'t chosen the Facilities gallery.');
+        }
+        if (!GallerySubmission::facilityChoices($user)->where('id', (int) ($data['facility_submission_id'] ?? 0))->exists()) {
+            throw new \Exception('Please choose one of your accepted pieces in the Facilities gallery.');
+        }
+
+        return ['facility_name' => $name, 'facility_submission_id' => (int) $data['facility_submission_id']];
     }
 
     /**

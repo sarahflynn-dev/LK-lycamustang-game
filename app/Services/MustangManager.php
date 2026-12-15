@@ -337,8 +337,8 @@ class MustangManager extends Service {
     }
 
     /**
-     * Makes the thumbnail for an image: the whole picture, scaled down to fit a square, never cropped.
-     * Lists show it inside a square frame, so tall and wide art both fit.
+     * Makes the thumbnail for an image: the whole picture, scaled down to fit the thumbnail size, never cropped.
+     * Lists show it inside a 3:2 frame, so tall and wide art both fit.
      *
      * @param MustangDesignUpdate|MustangImage $mustangImage
      */
@@ -349,9 +349,10 @@ class MustangManager extends Service {
             Config::set('image.driver', 'imagick');
         }
         // Twice the size it's shown at, so it stays sharp on high-resolution screens
-        $size = config('lorekeeper.settings.masterlist_thumbnails.width') * 2;
+        $maxWidth = config('lorekeeper.settings.masterlist_thumbnails.width') * 2;
+        $maxHeight = config('lorekeeper.settings.masterlist_thumbnails.height') * 2;
 
-        Image::make($path)->resize($size, $size, function ($constraint) {
+        Image::make($path)->resize($maxWidth, $maxHeight, function ($constraint) {
             $constraint->aspectRatio();
             $constraint->upsize();
         })->save($mustangImage->thumbnailPath.'/'.$mustangImage->thumbnailFileName, 90);

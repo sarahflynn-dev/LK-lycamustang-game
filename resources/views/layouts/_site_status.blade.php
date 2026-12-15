@@ -4,10 +4,11 @@
 @if ($siteStatus->is_active && $siteStatus->message)
     <div class="site-shell site-status" role="status">
         <div class="alert alert-{{ $siteStatus->style }}">
-            @if ($siteStatus->link)
-                <a href="{{ url($siteStatus->link) }}">{{ $siteStatus->message }}</a>
+            {{-- The message is HTML, cleaned when it was saved. A message with its own links isn't wrapped in the banner link, as links can't hold links --}}
+            @if ($siteStatus->link && !str_contains($siteStatus->message, '<a '))
+                <a href="{{ url($siteStatus->link) }}" class="site-status-message">{!! $siteStatus->message !!}</a>
             @else
-                <span>{{ $siteStatus->message }}</span>
+                <div class="site-status-message">{!! $siteStatus->message !!}</div>
             @endif
         </div>
     </div>

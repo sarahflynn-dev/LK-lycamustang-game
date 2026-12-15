@@ -88,6 +88,10 @@ Route::group(['prefix' => 'images', 'middleware' => 'power:edit_site_settings'],
 
 // DATA
 Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:edit_data'], function () {
+    // FACILITIES
+    Route::get('facilities', 'FacilityController@getIndex');
+    Route::post('facilities/gallery', 'FacilityController@postGallery');
+
     // GALLERIES
     Route::get('galleries', 'GalleryController@getIndex');
     Route::get('galleries/create', 'GalleryController@getCreateGallery');

@@ -42,7 +42,7 @@
 
     <!-- Scripts -->
     <script src="{{ asset('js/app.js') }}"></script>
-    <script src="{{ asset('js/site.js') }}"></script>
+    <script src="{{ asset('js/site.js?v=' . filemtime(public_path('js/site.js'))) }}"></script>
     <script src="{{ asset('js/jquery-ui.min.js') }}"></script>
     <script src="{{ asset('js/bootstrap4-toggle.min.js') }}"></script>
     <script src="{{ asset('js/tinymce.min.js') }}"></script>

@@ -87,11 +87,16 @@ Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
     Route::post('sort', 'MustangController@postSortMustangs');
     Route::post('herd', 'MustangController@postHerdName');
     Route::post('facility', 'MustangController@postFacility');
+    Route::post('facility/edit', 'MustangController@postFacilityDetails');
 
     Route::get('transfers/{type}', 'MustangController@getTransfers');
     Route::post('transfer/act/{id}', 'MustangController@postHandleTransfer');
 
     Route::get('genos', 'MustangController@getGenos');
+});
+
+Route::group(['prefix' => 'imports', 'namespace' => 'Users'], function () {
+    Route::get('new', 'MustangController@getNewImport');
 });
 
 Route::group(['prefix' => 'characters'], function () {

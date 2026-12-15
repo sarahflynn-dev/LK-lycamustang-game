@@ -248,6 +248,31 @@ class GallerySubmission extends Model {
     }
 
     /**
+     * Scope a query to pieces that can be a Facility's art: accepted, visible and in the gallery chosen on Data > Facilities.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeFacilityArt($query) {
+        return $query->where('status', 'Accepted')->where('is_visible', 1)->where('gallery_id', (int) Settings::get('facility_gallery_id'));
+    }
+
+    /**
+     * Scope a query to the pieces a user can link to their Facility: Facility art they submitted, or are credited on as a collaborator.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param User                                  $user
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeFacilityChoices($query, $user) {
+        return $query->facilityArt()->where(function ($query) use ($user) {
+            $query->userSubmissions($user);
+        });
+    }
+
+    /**
      * Scope a query to sort submissions oldest first.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query

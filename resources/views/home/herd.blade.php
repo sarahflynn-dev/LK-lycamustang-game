@@ -32,11 +32,21 @@
     @endif
 
     <h2>Open a Facility</h2>
-    <p>Your herd's name will be hidden while your Facility is open. You can close it again later.</p>
-    {!! Form::open(['url' => 'mustangs/facility']) !!}
-    {!! Form::hidden('open', 1) !!}
-    {!! Form::submit('Open a Facility', ['class' => 'btn btn-primary']) !!}
-    {!! Form::close() !!}
+    <p>To open a Facility, name it and link a piece of your art from the Facilities gallery. Your herd's name will be hidden while your Facility is open. You can close it again later.</p>
+    @if (!$facilityGallery)
+        <div class="alert alert-secondary">Facilities can't be opened yet. Staff haven't chosen the Facilities gallery.</div>
+    @elseif ($facilityChoices->isEmpty())
+        <div class="alert alert-secondary">
+            You don't have any art in the <a href="{{ $facilityGallery->url }}">{{ $facilityGallery->name }}</a> gallery yet. Once a piece you submitted or collaborated on is accepted there, you can open a Facility.
+        </div>
+        <button type="button" class="btn btn-primary" disabled>Open a Facility</button>
+    @else
+        {!! Form::open(['url' => 'mustangs/facility']) !!}
+        {!! Form::hidden('open', 1) !!}
+        @include('home._facility_form')
+        {!! Form::submit('Open a Facility', ['class' => 'btn btn-primary']) !!}
+        {!! Form::close() !!}
+    @endif
 @endsection
 
 @section('scripts')

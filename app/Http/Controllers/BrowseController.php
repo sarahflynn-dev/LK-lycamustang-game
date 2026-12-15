@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Facades\Settings;
 use App\Models\Feature\Feature;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangCategory;
 use App\Models\Mustang\MustangImage;
@@ -25,6 +26,39 @@ class BrowseController extends Controller {
     | Displays lists of users and mustangs.
     |
     */
+
+    /**
+     * Shows the Facilities Masterlist: open Facilities whose art still counts.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getFacilities(Request $request) {
+        $query = User::visible()->join('user_settings', 'user_settings.user_id', '=', 'users.id')->select('users.*')
+            ->where('user_settings.has_facility', 1)
+            ->whereIn('user_settings.facility_submission_id', GallerySubmission::facilityArt()->select('id'))
+            ->with('settings.facilitySubmission');
+
+        if ($name = trim((string) $request->get('name'))) {
+            $query->where(function ($query) use ($name) {
+                $query->where('user_settings.facility_name', 'LIKE', '%'.$name.'%')->orWhere('users.name', 'LIKE', '%'.$name.'%');
+            });
+        }
+
+        switch ($request->get('sort')) {
+            case 'oldest':
+                $query->orderBy('user_settings.facility_opened_at')->orderBy('users.id');
+                break;
+            case 'alpha':
+                $query->orderBy('user_settings.facility_name')->orderBy('users.id');
+                break;
+            default:
+                $query->orderBy('user_settings.facility_opened_at', 'DESC')->orderBy('users.id', 'DESC');
+        }
+
+        return view('browse.facilities', [
+            'facilities' => $query->paginate(30)->appends($request->query()),
+        ]);
+    }
 
     /**
      * Shows the user list.

@@ -208,7 +208,7 @@ return [
     |
     */
     'masterlist_thumbnails'                             => [
-        'width'  => 200,
+        'width'  => 300,   // a 3:2 frame
         'height' => 200,
     ],
 

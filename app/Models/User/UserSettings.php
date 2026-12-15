@@ -2,6 +2,7 @@
 
 namespace App\Models\User;
 
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Model;
 
 class UserSettings extends Model {
@@ -13,6 +14,7 @@ class UserSettings extends Model {
     protected $fillable = [
         'is_fto', 'submission_count', 'banned_at', 'ban_reason', 'birthday_setting',
         'deactivate_reason', 'deactivated_at', 'has_facility', 'herd_name',
+        'facility_name', 'facility_submission_id', 'facility_opened_at',
     ];
 
     /**
@@ -29,7 +31,8 @@ class UserSettings extends Model {
      */
     protected $casts = [
         'banned_at'      => 'datetime',
-        'deactivated_at' => 'datetime',
+        'deactivated_at'     => 'datetime',
+        'facility_opened_at' => 'datetime',
     ];
 
     /**
@@ -50,5 +53,12 @@ class UserSettings extends Model {
      */
     public function user() {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the gallery piece linked to the user's Facility.
+     */
+    public function facilitySubmission() {
+        return $this->belongsTo(GallerySubmission::class, 'facility_submission_id');
     }
 }

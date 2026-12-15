@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Users;
 
 use App\Facades\Settings;
 use App\Http\Controllers\Controller;
+use App\Models\Gallery\Gallery;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangTransfer;
 use App\Models\User\User;
@@ -30,8 +32,12 @@ class MustangController extends Controller {
     public function getIndex() {
         $mustangs = Auth::user()->mustangs()->with('image', 'background.stack.item')->visible()->whereNull('trade_id')->get();
 
+        $gallery = Gallery::find((int) Settings::get('facility_gallery_id'));
+
         return view(Auth::user()->isWildHerd ? 'home.herd' : 'home.mustangs', [
-            'mustangs' => $mustangs,
+            'mustangs'        => $mustangs,
+            'facilityGallery' => $gallery,
+            'facilityChoices' => $gallery ? GallerySubmission::facilityChoices(Auth::user())->orderBy('created_at', 'DESC')->get() : collect(),
         ]);
     }
 
@@ -45,6 +51,20 @@ class MustangController extends Controller {
 
         return view('home.genos', [
             'slots' => $slots,
+        ]);
+    }
+
+    /**
+     * Shows the Submit Import page, where users start a design approval for one of their Genos.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getNewImport() {
+        return view('home.imports_new', [
+            'genos'     => Auth::user()->genos()->with(['image', 'designUpdate' => function ($query) {
+                $query->active()->latest('id');
+            }])->get(),
+            'queueOpen' => Settings::get('is_genos_open'),
         ]);
     }
 
@@ -73,14 +93,37 @@ class MustangController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postFacility(Request $request, UserService $service) {
-        $data = $request->validate(['open' => 'required|boolean']);
+        $data = $request->validate(['open' => 'required|boolean', 'facility_name' => 'nullable|string|max:50', 'facility_submission_id' => 'nullable|integer']);
 
-        if ($service->updateFacility((bool) $data['open'], Auth::user())) {
+        if ($service->updateFacility((bool) $data['open'], Auth::user(), $data)) {
             flash($data['open'] ? 'Your Facility is open.' : 'Your Facility is closed, and your herd is back.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();
             }
+
+            return redirect()->to('mustangs')->withInput();
+        }
+
+        return redirect()->to('mustangs');
+    }
+
+    /**
+     * Renames the user's open Facility, or links different art to it.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postFacilityDetails(Request $request, UserService $service) {
+        $data = $request->validate(['facility_name' => 'nullable|string|max:50', 'facility_submission_id' => 'nullable|integer']);
+
+        if ($service->updateFacilityDetails($data, Auth::user())) {
+            flash('Your Facility has been updated.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+
+            return redirect()->to('mustangs')->withInput();
         }
 
         return redirect()->to('mustangs');

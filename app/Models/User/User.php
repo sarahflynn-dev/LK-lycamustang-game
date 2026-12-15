@@ -470,6 +470,20 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     /**
+     * Gets the art linked to the user's open Facility, while it still counts: accepted, visible and in the Facilities gallery.
+     * Null means the Facility needs new art, and it's hidden from the Facilities Masterlist until it gets some.
+     *
+     * @return GallerySubmission|null
+     */
+    public function getFacilityArtAttribute() {
+        if (!$this->settings?->has_facility || !$this->settings->facility_submission_id) {
+            return null;
+        }
+
+        return GallerySubmission::facilityArt()->where('id', $this->settings->facility_submission_id)->first();
+    }
+
+    /**
      * Gets the name of the user's herd. Hidden while they have a Facility open.
      *
      * @return string|null

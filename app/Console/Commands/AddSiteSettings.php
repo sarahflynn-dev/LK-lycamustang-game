@@ -53,6 +53,8 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('is_genos_open', 1, '0: Genos cannot be submitted for design approval, 1: Genos can be submitted for approval.');
 
+        $this->addSiteSetting('facility_gallery_id', 0, 'The gallery whose pieces users link to open a Facility. 0: none chosen, so Facilities can\'t be opened. Set it on Data > Facilities.');
+
         $this->addSiteSetting('is_design_updates_open', 1, '0: Mustangs cannot be submitted for design update approval, 1: Mustangs can be submitted for design update approval.');
 
         $this->addSiteSetting('blacklist_privacy', 0, 'Who can view the blacklist? 0: Admin only, 1: Staff only, 2: Members only, 3: Public.');

@@ -1,14 +1,14 @@
 @extends('home.layout')
 
 @section('home-title')
-    Bank
+    Wallet
 @endsection
 
 @section('home-content')
-    {!! breadcrumbs(['Bank' => 'bank']) !!}
+    {!! breadcrumbs(['Wallet' => 'bank']) !!}
 
     <h1>
-        Bank
+        Wallet
     </h1>
 
     <h3>Currencies</h3>

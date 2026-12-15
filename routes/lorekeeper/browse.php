@@ -41,6 +41,7 @@ Route::group(['prefix' => 'sales'], function () {
     Users
 **************************************************************************************************/
 Route::get('/users', 'BrowseController@getUsers');
+Route::get('/facilities', 'BrowseController@getFacilities');
 Route::get('/blacklist', 'BrowseController@getBlacklist');
 Route::get('/deactivated-list', 'BrowseController@getDeactivated');
 

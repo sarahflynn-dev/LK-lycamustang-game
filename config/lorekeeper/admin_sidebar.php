@@ -14,9 +14,16 @@ return [
     | Links are listed by name. Give a link a 'sort' to place it as if it had
     | another name, and a 'power' if its page needs a different one.
     |
+    | Sections are shown under their 'group' heading (Community, Publishing,
+    | World, Site), in 'position' order, with a Font Awesome 'icon'.
+    | A section without a group goes under "Other", at the end.
+    |
     */
 
     'Admin'      => [
+        'group'    => 'Site',
+        'icon'     => 'fas fa-cog',
+        'position' => 12,
         'power' => 'admin',
         'links' => [
             [
@@ -34,6 +41,9 @@ return [
         ],
     ],
     'Reports'    => [
+        'group'    => 'Community',
+        'icon'     => 'far fa-flag',
+        'position' => 2,
         'power' => 'manage_reports',
         'links' => [
             [
@@ -43,6 +53,9 @@ return [
         ],
     ],
     'News' => [
+        'group'    => 'Publishing',
+        'icon'     => 'far fa-newspaper',
+        'position' => 5,
         'power' => 'manage_news',
         'links' => [
             [
@@ -52,6 +65,9 @@ return [
         ],
     ],
     'Sales' => [
+        'group'    => 'Publishing',
+        'icon'     => 'fas fa-tag',
+        'position' => 6,
         'power' => 'manage_sales',
         'links' => [
             [
@@ -61,6 +77,9 @@ return [
         ],
     ],
     'Pages'       => [
+        'group'    => 'Publishing',
+        'icon'     => 'far fa-file-alt',
+        'position' => 7,
         'power' => 'edit_pages',
         'links' => [
             [
@@ -74,6 +93,9 @@ return [
         ],
     ],
     'Users'      => [
+        'group'    => 'Community',
+        'icon'     => 'fas fa-user-friends',
+        'position' => 3,
         'power' => 'edit_user_info',
         'links' => [
             [
@@ -87,6 +109,9 @@ return [
         ],
     ],
     'Queues'     => [
+        'group'    => 'Community',
+        'icon'     => 'fas fa-inbox',
+        'position' => 1,
         'power' => 'manage_submissions',
         'links' => [
             [
@@ -108,6 +133,9 @@ return [
         ],
     ],
     'Grants'     => [
+        'group'    => 'Community',
+        'icon'     => 'fas fa-gift',
+        'position' => 4,
         'power' => 'edit_inventories',
         'links' => [
             [
@@ -121,6 +149,9 @@ return [
         ],
     ],
     'Masterlist' => [
+        'group'    => 'World',
+        'icon'     => 'fas fa-horse-head',
+        'position' => 9,
         'power' => 'manage_mustangs',
         'links' => [
             [
@@ -150,8 +181,15 @@ return [
         ],
     ],
     'Data'       => [
+        'group'    => 'World',
+        'icon'     => 'fas fa-database',
+        'position' => 10,
         'power' => 'edit_data',
         'links' => [
+            [
+                'name' => 'Facilities',
+                'url'  => 'admin/data/facilities',
+            ],
             [
                 'name' => 'Galleries',
                 'url'  => 'admin/data/galleries',
@@ -213,6 +251,9 @@ return [
         ],
     ],
     'Story Mode' => [
+        'group'    => 'World',
+        'icon'     => 'fas fa-book-open',
+        'position' => 11,
         'power' => 'manage_story',
         'links' => [
             [
@@ -248,6 +289,9 @@ return [
         ],
     ],
     'Raffles'    => [
+        'group'    => 'Publishing',
+        'icon'     => 'fas fa-ticket-alt',
+        'position' => 8,
         'power' => 'manage_raffles',
         'links' => [
             [
@@ -257,6 +301,9 @@ return [
         ],
     ],
     'Settings'   => [
+        'group'    => 'Site',
+        'icon'     => 'fas fa-sliders-h',
+        'position' => 13,
         'power' => 'edit_site_settings',
         'links' => [
             [

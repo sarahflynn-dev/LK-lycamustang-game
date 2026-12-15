@@ -16,8 +16,8 @@ class ParsePostRequestFields {
     public function handle(Request $request, Closure $next) {
         // Story Mode and the site status show what staff write as plain text, so mentions and tags have to stay as they were typed
         if ($request->isMethod('post') && !$request->is('admin/story/*', 'admin/settings/site-status')) {
-            $excludedFields = ['_token', 'password', 'email', 'description', 'text', 'criteria', 'age', 'height', 'misc', 'custom_art_url', 'custom_art_credit', 'registered_name'];
-            $strippedFields = ['name', 'title'];
+            $excludedFields = ['_token', 'password', 'email', 'description', 'text', 'criteria', 'age', 'height', 'misc', 'custom_art_url', 'custom_art_credit', 'registered_name', 'status_message'];
+            $strippedFields = ['name', 'title', 'facility_name'];
 
             $parsedFields = [];
             foreach ($request->except($excludedFields) as $key => $value) {
