@@ -146,6 +146,20 @@ body { position: relative; }
 .custom-range::-webkit-slider-thumb { background-color: var(--lw-rust); }
 .custom-range::-moz-range-thumb { background-color: var(--lw-rust); }
 
+	.img-card {
+		flex: 1 1 0;
+		min-width: 0;
+		overflow: hidden;
+	}
+	.img-card img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: center;
+	}
+
 /* NAVBAR ****************************************************************************************/
 
 /* A full-width bar; its links stay lined up with the page below */
