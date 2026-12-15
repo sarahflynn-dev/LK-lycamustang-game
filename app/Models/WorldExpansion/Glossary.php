@@ -5,19 +5,16 @@ namespace App\Models\WorldExpansion;
 use Auth;
 use Illuminate\Database\Eloquent\Model;
 
-class Glossary extends Model
-{
-
+class Glossary extends Model {
     /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
     protected $fillable = [
-        'name','description', 'parsed_description', 'is_active', 'link_id', 'link_type'
+        'name', 'description', 'parsed_description', 'is_active', 'link_id', 'link_type',
 
     ];
-
 
     /**
      * The table associated with the model.
@@ -34,7 +31,7 @@ class Glossary extends Model
      * @var array
      */
     public static $createRules = [
-        'name' => 'required|unique:glossary|between:3,191',
+        'name'        => 'required|unique:glossary|between:3,191',
         'description' => 'nullable',
     ];
 
@@ -44,7 +41,7 @@ class Glossary extends Model
      * @var array
      */
     public static $updateRules = [
-        'name' => 'required|between:3,191',
+        'name'        => 'required|between:3,191',
         'description' => 'nullable',
     ];
 
@@ -57,28 +54,29 @@ class Glossary extends Model
     /**
      * Scope a query to only include visible posts.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeVisible($query)
-    {
-        if(!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) return $query->where('is_active', 1);
-        else return $query;
+    public function scopeVisible($query) {
+        if (!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) {
+            return $query->where('is_active', 1);
+        } else {
+            return $query;
+        }
     }
-    
+
     /**
      * Scope a query to sort items in alphabetical order.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @param  bool                                   $reverse
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param bool                                  $reverse
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeSortAlphabetical($query, $reverse = false)
-    {
+    public function scopeSortAlphabetical($query, $reverse = false) {
         return $query->orderBy('name', $reverse ? 'DESC' : 'ASC');
     }
-
-
 
     /**********************************************************************************************
 
@@ -91,12 +89,11 @@ class Glossary extends Model
      *
      * @return string
      */
-    public function getDisplayNameAttribute()
-    {
+    public function getDisplayNameAttribute() {
         $displayName = !$this->is_active ? '<s>' : '';
         $displayName .= $this->url ? '<a href="'.$this->url.'" class="glossary">'.e($this->name).'</a>' : e($this->name);
         $displayName .= !$this->is_active ? '</s>' : '';
-        
+
         return $displayName;
     }
 
@@ -105,8 +102,7 @@ class Glossary extends Model
      *
      * @return string
      */
-    public function getUrlAttribute()
-    {
+    public function getUrlAttribute() {
         return isset($this->link) ? $this->link->url : null;
     }
 
@@ -115,8 +111,7 @@ class Glossary extends Model
      *
      * @return string
      */
-    public function getLinkAttribute()
-    {
+    public function getLinkAttribute() {
         $class = [
             'Item'     => \App\Models\Item\Item::class,
             'News'     => \App\Models\News::class,
@@ -132,6 +127,4 @@ class Glossary extends Model
 
         return $class && $this->link_id ? $class::find($this->link_id) : null;
     }
-
-
 }

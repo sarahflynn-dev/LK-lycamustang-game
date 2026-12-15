@@ -1,13 +1,13 @@
-<?php namespace App\Services\WorldExpansion;
+<?php
+
+namespace App\Services\WorldExpansion;
 
 use App\Models\WorldExpansion\Glossary;
 use App\Services\Service;
-
 use DB;
 use Settings;
 
-class GlossaryService extends Service
-{
+class GlossaryService extends Service {
     /*
     |--------------------------------------------------------------------------
     | Glossary Service
@@ -17,21 +17,18 @@ class GlossaryService extends Service
     |
     */
 
-
     /**
      * Creates a new term.
      *
-     * @param  array                                    $data
-     * @param  \App\Models\User\User                    $user
-     * @return bool|\App\Models\Event\WorldExpansion
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return \App\Models\Event\WorldExpansion|bool
      */
-    public function createTerm($data, $user)
-    {
-
+    public function createTerm($data, $user) {
         DB::beginTransaction();
 
         try {
-
             $data['is_active'] = isset($data['is_active']) ? 1 : 0;
             $data['parsed_description'] = isset($data['description']) && $data['description'] ? parse($data['description']) : null;
             $data['link_type'] = isset($data['attachment_type']) ? $data['attachment_type'][0] : null;
@@ -40,95 +37,97 @@ class GlossaryService extends Service
             $term = Glossary::create($data);
 
             return $this->commitReturn($term);
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             $this->setError('error', $e->getMessage());
         }
+
         return $this->rollbackReturn(false);
     }
 
     /**
      * Updates a term.
      *
-     * @param  \App\Models\WorldExpansion\Glossary      $term
-     * @param  array                                    $data
-     * @param  \App\Models\User\User                    $user
-     * @return bool|\App\Models\WorldExpansion\WorldExpansion
+     * @param Glossary $term
+     * @param array    $data
+     *
+     * @return \App\Models\WorldExpansion\WorldExpansion|bool
      */
-    public function updateTerm($term, $data)
-    {
+    public function updateTerm($term, $data) {
         DB::beginTransaction();
 
         try {
             // More specific validation
-            if(Glossary::where('name', $data['name'])->where('id', '!=', $term->id)->exists()) throw new \Exception("The name has already been taken.");
+            if (Glossary::where('name', $data['name'])->where('id', '!=', $term->id)->exists()) {
+                throw new \Exception('The name has already been taken.');
+            }
 
             $data['is_active'] = isset($data['is_active']) ? 1 : 0;
             $data['link_type'] = isset($data['attachment_type']) ? $data['attachment_type'][0] : null;
             $data['link_id'] = isset($data['attachment_id']) ? $data['attachment_id'][0] : null;
             $data['parsed_description'] = isset($data['description']) && $data['description'] ? parse($data['description']) : null;
 
-
             $term->update($data);
 
             return $this->commitReturn($term);
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             $this->setError('error', $e->getMessage());
         }
+
         return $this->rollbackReturn(false);
     }
-
-
 
     /**
      * Deletes a term.
      *
-     * @param  \App\Models\WorldExpansion\Glossary $term
+     * @param Glossary $term
+     *
      * @return bool
      */
-    public function deleteTerm($term)
-    {
+    public function deleteTerm($term) {
         DB::beginTransaction();
 
         try {
             $term->delete();
+
             return $this->commitReturn(true);
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             $this->setError('error', $e->getMessage());
         }
+
         return $this->rollbackReturn(false);
     }
 
     /**
-     * Toggles the setting
+     * Toggles the setting.
      *
      * @return bool
      */
-    public function toggleSetting()
-    {
+    public function toggleSetting() {
         DB::beginTransaction();
 
         try {
-
-            if(!DB::table('site_settings')->where('key', 'WE_glossary')->exists()) {
+            if (!DB::table('site_settings')->where('key', 'WE_glossary')->exists()) {
                 // Implied turned off by default
                 DB::table('site_settings')->insert([
                     [
-                        'key' => 'WE_glossary',
-                        'value' => 1,
-                        'description' => '0: Glossary Page is not shown to users. 1: Glossary Page is shown to users.'
-                    ]
+                        'key'         => 'WE_glossary',
+                        'value'       => 1,
+                        'description' => '0: Glossary Page is not shown to users. 1: Glossary Page is shown to users.',
+                    ],
                 ]);
             } else {
-                if(Settings::get('WE_glossary') == 1) DB::table('site_settings')->where('key', 'WE_glossary')->update(['value' => 0]);
-                else DB::table('site_settings')->where('key', 'WE_glossary')->update(['value' => 1]);
+                if (Settings::get('WE_glossary') == 1) {
+                    DB::table('site_settings')->where('key', 'WE_glossary')->update(['value' => 0]);
+                } else {
+                    DB::table('site_settings')->where('key', 'WE_glossary')->update(['value' => 1]);
+                }
             }
 
-
             return $this->commitReturn(true);
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             $this->setError('error', $e->getMessage());
         }
+
         return $this->rollbackReturn(false);
     }
-
 }

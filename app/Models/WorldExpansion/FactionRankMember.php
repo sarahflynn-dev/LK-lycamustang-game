@@ -2,22 +2,18 @@
 
 namespace App\Models\WorldExpansion;
 
+use App\Models\User\User;
 use Illuminate\Database\Eloquent\Model;
 
-use App\Models\User\User;
-
-class FactionRankMember extends Model
-{
-
+class FactionRankMember extends Model {
     /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
     protected $fillable = [
-        'faction_id', 'rank_id', 'member_type', 'member_id'
+        'faction_id', 'rank_id', 'member_type', 'member_id',
     ];
-
 
     /**
      * The table associated with the model.
@@ -28,7 +24,6 @@ class FactionRankMember extends Model
 
     public $timestamps = false;
 
-
     /**********************************************************************************************
 
         RELATIONS
@@ -37,40 +32,35 @@ class FactionRankMember extends Model
     /**
      * Get the faction this member belongs to.
      */
-    public function faction()
-    {
+    public function faction() {
         return $this->belongsTo('App\Models\WorldExpansion\Faction', 'faction_id');
     }
 
     /**
      * Get the rank this member belongs to.
      */
-    public function rank()
-    {
+    public function rank() {
         return $this->belongsTo('App\Models\WorldExpansion\FactionRank', 'rank_id');
     }
 
     /**
      * Get the associated figure.
      */
-    public function figure()
-    {
+    public function figure() {
         return $this->belongsTo('App\Models\WorldExpansion\Figure', 'member_id');
     }
 
     /**
      * Get the associated user.
      */
-    public function user()
-    {
+    public function user() {
         return $this->belongsTo('App\Models\User\User', 'member_id');
     }
 
     /**
      * Get the associated character.
      */
-    public function character()
-    {
+    public function character() {
         return $this->belongsTo('App\Models\Mustang\Mustang', 'member_id');
     }
 
@@ -82,11 +72,10 @@ class FactionRankMember extends Model
     /**
      * Gets the member object depending on member type.
      *
-     * @return \App\Models\WorldExpansion\Figure|\App\Models\User\User|\App\Models\Mustang\Mustang
+     * @return \App\Models\Mustang\Mustang|Figure|User
      */
-    public function getMemberObjectAttribute()
-    {
-        switch($this->member_type) {
+    public function getMemberObjectAttribute() {
+        switch ($this->member_type) {
             case 'figure':
                 return $this->figure;
                 break;
@@ -98,5 +87,4 @@ class FactionRankMember extends Model
                 break;
         }
     }
-
 }

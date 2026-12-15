@@ -593,6 +593,32 @@ class MustangController extends Controller {
     }
 
     /**
+     * Sets a mustang's home and faction (World Expansion).
+     *
+     * @param string $slug
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postWorld(Request $request, \App\Services\WorldExpansion\HomeService $service, $slug) {
+        if (!Auth::check()) {
+            abort(404);
+        }
+        $isMod = Auth::user()->hasPower('manage_mustangs');
+        if (!$isMod && $this->mustang->user_id != Auth::user()->id) {
+            abort(404);
+        }
+        if ($service->update($this->mustang, $request->only(['home', 'faction']), Auth::user(), $isMod)) {
+            flash('Home and faction saved.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Transfers inventory items back to a user.
      *
      * @param App\Services\InventoryManager $service
@@ -644,32 +670,6 @@ class MustangController extends Controller {
     private function postDelete(Request $request, InventoryManager $service) {
         if ($service->deleteStack($this->mustang, MustangItem::find($request->get('ids')), $request->get('quantities'), Auth::user())) {
             flash('Item deleted successfully.')->success();
-        } else {
-            foreach ($service->errors()->getMessages()['error'] as $error) {
-                flash($error)->error();
-            }
-        }
-
-        return redirect()->back();
-    }
-
-    /**
-     * Sets a mustang's home and faction (World Expansion).
-     *
-     * @param string $slug
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function postWorld(Request $request, \App\Services\WorldExpansion\HomeService $service, $slug) {
-        if (!Auth::check()) {
-            abort(404);
-        }
-        $isMod = Auth::user()->hasPower('manage_mustangs');
-        if (!$isMod && $this->mustang->user_id != Auth::user()->id) {
-            abort(404);
-        }
-        if ($service->update($this->mustang, $request->only(['home', 'faction']), Auth::user(), $isMod)) {
-            flash('Home and faction saved.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();

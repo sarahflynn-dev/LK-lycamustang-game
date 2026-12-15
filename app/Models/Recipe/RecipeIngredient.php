@@ -9,19 +9,6 @@ use App\Models\Model;
 
 class RecipeIngredient extends Model {
     /**
-     * Ingredient types, as staff see them.
-     *
-     * @var array
-     */
-    public const TYPES = [
-        'Item'          => 'Item',
-        'MultiItem'     => 'Any of several items',
-        'Category'      => 'Any item in a category',
-        'MultiCategory' => 'Any item in several categories',
-        'Currency'      => 'Currency',
-    ];
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -118,4 +105,16 @@ class RecipeIngredient extends Model {
             default         => '',
         };
     }
+    /**
+     * Ingredient types, as staff see them.
+     *
+     * @var array
+     */
+    public const TYPES = [
+        'Item'          => 'Item',
+        'MultiItem'     => 'Any of several items',
+        'Category'      => 'Any item in a category',
+        'MultiCategory' => 'Any item in several categories',
+        'Currency'      => 'Currency',
+    ];
 }

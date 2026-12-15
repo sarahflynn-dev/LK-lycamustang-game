@@ -14,15 +14,6 @@ class Character extends Model {
     use HasWorldHome, Likeable, WearsEquipment;
 
     /**
-     * World Expansion type (see HasWorldHome).
-     *
-     * @return string
-     */
-    public function worldType() {
-        return 'handler';
-    }
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -46,6 +37,15 @@ class Character extends Model {
      * @var string
      */
     public $timestamps = true;
+
+    /**
+     * World Expansion type (see HasWorldHome).
+     *
+     * @return string
+     */
+    public function worldType() {
+        return 'handler';
+    }
 
     /**********************************************************************************************
 

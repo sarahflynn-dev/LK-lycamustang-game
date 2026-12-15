@@ -2,25 +2,20 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Http\Controllers\Controller;
+use App\Models\Currency\Currency;
+use App\Models\WorldExpansion\EventCategory;
+use App\Models\WorldExpansion\Faction;
+use App\Models\WorldExpansion\FactionType;
+use App\Models\WorldExpansion\FaunaCategory;
+use App\Models\WorldExpansion\FigureCategory;
+use App\Models\WorldExpansion\FloraCategory;
+use App\Models\WorldExpansion\LocationType;
 use Auth;
+use Illuminate\Http\Request;
 use Settings;
 
-use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Http\Controllers\Controller;
-
-use App\Models\SitePage;
-use App\Models\WorldExpansion\FaunaCategory;
-use App\Models\WorldExpansion\FloraCategory;
-use App\Models\WorldExpansion\EventCategory;
-use App\Models\WorldExpansion\FigureCategory;
-use App\Models\WorldExpansion\LocationType;
-use App\Models\WorldExpansion\FactionType;
-use App\Models\WorldExpansion\Faction;
-use App\Models\Currency\Currency;
-
-class FactionController extends Controller
-{
+class FactionController extends Controller {
     /*
     |--------------------------------------------------------------------------
     | Faction Controller
@@ -35,24 +30,24 @@ class FactionController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getIndex()
-    {
+    public function getIndex() {
         return view('world.index');
     }
 
     /**
      * Shows the faction types page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFactionTypes(Request $request)
-    {
+    public function getFactionTypes(Request $request) {
         $query = FactionType::query();
         $name = $request->get('name');
-        if($name) $query->where('name', 'LIKE', '%'.$name.'%');
+        if ($name) {
+            $query->where('name', 'LIKE', '%'.$name.'%');
+        }
+
         return view('worldexpansion.faction_types', [
-            'types' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query())
+            'types' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
 
         ]);
     }
@@ -60,37 +55,38 @@ class FactionController extends Controller
     /**
      * Shows the factions page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFactionType($id)
-    {
+    public function getFactionType($id) {
         $type = FactionType::find($id);
-        if(!$type) abort(404);
+        if (!$type) {
+            abort(404);
+        }
 
         return view('worldexpansion.faction_type_page', [
-            'type' => $type
+            'type' => $type,
         ]);
     }
 
     /**
      * Shows the factions page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFactions(Request $request)
-    {
+    public function getFactions(Request $request) {
         $query = Faction::with('type')->orderBy('sort', 'DESC');
         $data = $request->only(['type_id', 'name', 'sort']);
-        if(isset($data['type_id']) && $data['type_id'] != 'none')
+        if (isset($data['type_id']) && $data['type_id'] != 'none') {
             $query->where('type_id', $data['type_id']);
-        if(isset($data['name']))
+        }
+        if (isset($data['name'])) {
             $query->where('name', 'LIKE', '%'.$data['name'].'%');
+        }
 
-        if(isset($data['sort']))
-        {
-            switch($data['sort']) {
+        if (isset($data['sort'])) {
+            switch ($data['sort']) {
                 case 'alpha':
                     $query->sortAlphabetical();
                     break;
@@ -107,64 +103,70 @@ class FactionController extends Controller
                     $query->sortOldest();
                     break;
             }
+        } else {
+            $query->sortFactionType();
         }
-        else $query->sortFactionType();
 
-        if(!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) $query->visible();
+        if (!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) {
+            $query->visible();
+        }
 
         return view('worldexpansion.factions', [
-            'factions' => $query->paginate(20)->appends($request->query()),
-            'types' => ['none' => 'Any Type'] + FactionType::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'loctypes' => FactionType::get(),
+            'factions'     => $query->paginate(20)->appends($request->query()),
+            'types'        => ['none' => 'Any Type'] + FactionType::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'loctypes'     => FactionType::get(),
             'user_enabled' => Settings::get('WE_user_factions'),
-            'ch_enabled' => Settings::get('WE_character_factions')
+            'ch_enabled'   => Settings::get('WE_character_factions'),
         ]);
     }
 
     /**
      * Shows the factions page.
      *
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFaction($id)
-    {
+    public function getFaction($id) {
         $faction = Faction::find($id);
-        if(!$faction || !$faction->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) abort(404);
+        if (!$faction || !$faction->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) {
+            abort(404);
+        }
 
         return view('worldexpansion.faction_page', [
-            'faction' => $faction,
-            'user_enabled' => Settings::get('WE_user_factions'),
-            'loctypes' => FactionType::get(),
-            'ch_enabled' => Settings::get('WE_character_factions'),
-            'fauna_categories' => FaunaCategory::get(),
-            'flora_categories' => FloraCategory::get(),
-            'event_categories' => EventCategory::get(),
-            'figure_categories' => FigureCategory::get(),
+            'faction'             => $faction,
+            'user_enabled'        => Settings::get('WE_user_factions'),
+            'loctypes'            => FactionType::get(),
+            'ch_enabled'          => Settings::get('WE_character_factions'),
+            'fauna_categories'    => FaunaCategory::get(),
+            'flora_categories'    => FloraCategory::get(),
+            'event_categories'    => EventCategory::get(),
+            'figure_categories'   => FigureCategory::get(),
             'location_categories' => LocationType::get(),
-            'currency' => Currency::where('id', Settings::get('WE_faction_currency'))->first()
+            'currency'            => Currency::where('id', Settings::get('WE_faction_currency'))->first(),
         ]);
     }
 
     /**
      * Shows a faction's members page.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int                       $id
+     * @param int $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFactionMembers(Request $request, $id)
-    {
+    public function getFactionMembers(Request $request, $id) {
         $faction = Faction::find($id);
-        if(!$faction || !$faction->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) abort(404);
+        if (!$faction || !$faction->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) {
+            abort(404);
+        }
 
         $members = $faction->factionMembers->sortByDesc(fn ($member) => $member->factionStanding)
             ->sortBy(fn ($member) => $member->factionRank ? $member->factionRank->sort : 9999);
 
         return view('worldexpansion.faction_members', [
-            'faction' => $faction,
-            'members' => $members->paginate(20),
-            'currency' => Currency::where('id', Settings::get('WE_faction_currency'))->first()
+            'faction'  => $faction,
+            'members'  => $members->paginate(20),
+            'currency' => Currency::where('id', Settings::get('WE_faction_currency'))->first(),
         ]);
     }
-
 }

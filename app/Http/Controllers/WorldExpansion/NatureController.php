@@ -2,24 +2,17 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-
-use Auth;
-use Settings;
-
-use App\Models\WorldExpansion\Flora;
-use App\Models\WorldExpansion\FloraCategory;
-
+use App\Models\Item\ItemCategory;
 use App\Models\WorldExpansion\Fauna;
 use App\Models\WorldExpansion\FaunaCategory;
-
+use App\Models\WorldExpansion\Flora;
+use App\Models\WorldExpansion\FloraCategory;
 use App\Models\WorldExpansion\LocationType;
+use Auth;
+use Illuminate\Http\Request;
 
-use App\Models\Item\ItemCategory;
-
-class NatureController extends Controller
-{
+class NatureController extends Controller {
     /*
     |--------------------------------------------------------------------------
     | Nature Controller
@@ -33,16 +26,17 @@ class NatureController extends Controller
     /**
      * Shows the faunas page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFaunaCategories(Request $request)
-    {
+    public function getFaunaCategories(Request $request) {
         $query = FaunaCategory::query();
         $name = $request->get('name');
-        if($name) $query->where('name', 'LIKE', '%'.$name.'%');
+        if ($name) {
+            $query->where('name', 'LIKE', '%'.$name.'%');
+        }
+
         return view('worldexpansion.fauna_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query())
+            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
 
         ]);
     }
@@ -50,37 +44,38 @@ class NatureController extends Controller
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFaunaCategory($id)
-    {
+    public function getFaunaCategory($id) {
         $category = FaunaCategory::find($id);
-        if(!$category) abort(404);
+        if (!$category) {
+            abort(404);
+        }
 
         return view('worldexpansion.fauna_category_page', [
-            'category' => $category
+            'category' => $category,
         ]);
     }
 
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFaunas(Request $request)
-    {
+    public function getFaunas(Request $request) {
         $query = Fauna::with('category')->orderBy('sort', 'DESC');
         $data = $request->only(['category_id', 'name', 'sort']);
-        if(isset($data['category_id']) && $data['category_id'] != 'none')
+        if (isset($data['category_id']) && $data['category_id'] != 'none') {
             $query->where('category_id', $data['category_id']);
-        if(isset($data['name']))
+        }
+        if (isset($data['name'])) {
             $query->where('name', 'LIKE', '%'.$data['name'].'%');
+        }
 
-        if(isset($data['sort']))
-        {
-            switch($data['sort']) {
+        if (isset($data['sort'])) {
+            switch ($data['sort']) {
                 case 'alpha':
                     $query->sortAlphabetical();
                     break;
@@ -97,13 +92,16 @@ class NatureController extends Controller
                     $query->sortOldest();
                     break;
             }
+        } else {
+            $query->sortCategory();
         }
-        else $query->sortCategory();
 
-        if(!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) $query->visible();
+        if (!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) {
+            $query->visible();
+        }
 
         return view('worldexpansion.faunas', [
-            'faunas' => $query->paginate(20)->appends($request->query()),
+            'faunas'     => $query->paginate(20)->appends($request->query()),
             'categories' => ['none' => 'Any Category'] + FaunaCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }
@@ -111,38 +109,39 @@ class NatureController extends Controller
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFauna($id)
-    {
+    public function getFauna($id) {
         $fauna = Fauna::find($id);
-        if(!$fauna || !$fauna->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) abort(404);
+        if (!$fauna || !$fauna->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) {
+            abort(404);
+        }
 
         return view('worldexpansion.fauna_page', [
-            'fauna' => $fauna,
-            'fauna_categories'  => FaunaCategory::get(),
-            'flora_categories'  => FloraCategory::get(),
-            'item_categories'   => ItemCategory::get(),
+            'fauna'              => $fauna,
+            'fauna_categories'   => FaunaCategory::get(),
+            'flora_categories'   => FloraCategory::get(),
+            'item_categories'    => ItemCategory::get(),
             'location_types'     => LocationType::get(),
         ]);
     }
 
-
-
     /**
      * Shows the floras page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFloraCategories(Request $request)
-    {
+    public function getFloraCategories(Request $request) {
         $query = FloraCategory::query();
         $name = $request->get('name');
-        if($name) $query->where('name', 'LIKE', '%'.$name.'%');
+        if ($name) {
+            $query->where('name', 'LIKE', '%'.$name.'%');
+        }
+
         return view('worldexpansion.flora_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query())
+            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
 
         ]);
     }
@@ -150,37 +149,38 @@ class NatureController extends Controller
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFloraCategory($id)
-    {
+    public function getFloraCategory($id) {
         $category = FloraCategory::find($id);
-        if(!$category) abort(404);
+        if (!$category) {
+            abort(404);
+        }
 
         return view('worldexpansion.flora_category_page', [
-            'category' => $category
+            'category' => $category,
         ]);
     }
 
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFloras(Request $request)
-    {
+    public function getFloras(Request $request) {
         $query = Flora::with('category')->orderBy('sort', 'DESC');
         $data = $request->only(['category_id', 'name', 'sort']);
-        if(isset($data['category_id']) && $data['category_id'] != 'none')
+        if (isset($data['category_id']) && $data['category_id'] != 'none') {
             $query->where('category_id', $data['category_id']);
-        if(isset($data['name']))
+        }
+        if (isset($data['name'])) {
             $query->where('name', 'LIKE', '%'.$data['name'].'%');
+        }
 
-        if(isset($data['sort']))
-        {
-            switch($data['sort']) {
+        if (isset($data['sort'])) {
+            switch ($data['sort']) {
                 case 'alpha':
                     $query->sortAlphabetical();
                     break;
@@ -197,37 +197,39 @@ class NatureController extends Controller
                     $query->sortOldest();
                     break;
             }
+        } else {
+            $query->sortCategory();
         }
-        else $query->sortCategory();
 
-        if(!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) $query->visible();
+        if (!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) {
+            $query->visible();
+        }
 
         return view('worldexpansion.floras', [
-            'floras' => $query->paginate(20)->appends($request->query()),
-            'categories' => ['none' => 'Any Category'] + FloraCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray()
+            'floras'     => $query->paginate(20)->appends($request->query()),
+            'categories' => ['none' => 'Any Category'] + FloraCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }
 
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getFlora($id)
-    {
+    public function getFlora($id) {
         $flora = Flora::find($id);
-        if(!$flora || !$flora->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) abort(404);
+        if (!$flora || !$flora->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) {
+            abort(404);
+        }
 
         return view('worldexpansion.flora_page', [
-            'flora' => $flora,
-            'fauna_categories'  => FaunaCategory::get(),
-            'flora_categories'  => FloraCategory::get(),
-            'item_categories'   => ItemCategory::get(),
+            'flora'              => $flora,
+            'fauna_categories'   => FaunaCategory::get(),
+            'flora_categories'   => FloraCategory::get(),
+            'item_categories'    => ItemCategory::get(),
             'location_types'     => LocationType::get(),
         ]);
     }
-
-
-
 }

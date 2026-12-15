@@ -11,29 +11,13 @@ use App\Models\User\UserRecipe;
 use Illuminate\Support\Facades\DB;
 
 class RecipeManager extends Service {
-    /*
-    |--------------------------------------------------------------------------
-    | Recipe Manager
-    |--------------------------------------------------------------------------
-    |
-    | Handles crafting recipes (Crafting System extension).
-    |
-    */
-
-    /**
-     * The most times a recipe can be crafted at once.
-     *
-     * @var int
-     */
-    public const MAX_TIMES = 50;
-
     /**
      * Crafts a recipe one or more times.
      *
      * @param \App\Models\Recipe\Recipe $recipe
-     * @param \App\Models\User\User     $user
+     * @param User                      $user
      * @param int                       $times
-     * @param array|null                $use   for flexible ingredients, [ingredient id => [item id => quantity]]
+     * @param array|null                $use    for flexible ingredients, [ingredient id => [item id => quantity]]
      *
      * @return array|bool the rewards given
      */
@@ -134,7 +118,7 @@ class RecipeManager extends Service {
      * Lists the requirements the user doesn't meet.
      *
      * @param \App\Models\Recipe\Recipe $recipe
-     * @param \App\Models\User\User     $user
+     * @param User                      $user
      *
      * @return array descriptions of what's missing
      */
@@ -161,8 +145,8 @@ class RecipeManager extends Service {
     /**
      * Counts the user's free items (not held or in use), by item id.
      *
-     * @param \App\Models\User\User $user
-     * @param array                 $itemIds
+     * @param User  $user
+     * @param array $itemIds
      *
      * @return array
      */
@@ -180,7 +164,7 @@ class RecipeManager extends Service {
      * Fixed ingredients go first; flexible ones use what's left, most plentiful first.
      *
      * @param \App\Models\Recipe\Recipe $recipe
-     * @param \App\Models\User\User     $user
+     * @param User                      $user
      * @param int                       $times
      *
      * @return array [ingredient id => [item id => quantity]], short where they don't have enough
@@ -214,7 +198,7 @@ class RecipeManager extends Service {
      * Turns the user's choices into a total per item, checking each ingredient is fully and validly covered.
      *
      * @param \App\Models\Recipe\Recipe $recipe
-     * @param \App\Models\User\User     $user
+     * @param User                      $user
      * @param int                       $times
      * @param array|null                $use
      *
@@ -256,4 +240,19 @@ class RecipeManager extends Service {
 
         return $plan;
     }
+    /*
+    |--------------------------------------------------------------------------
+    | Recipe Manager
+    |--------------------------------------------------------------------------
+    |
+    | Handles crafting recipes (Crafting System extension).
+    |
+    */
+
+    /**
+     * The most times a recipe can be crafted at once.
+     *
+     * @var int
+     */
+    public const MAX_TIMES = 50;
 }

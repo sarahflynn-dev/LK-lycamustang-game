@@ -2,28 +2,17 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-
-use Auth;
-use Settings;
-
-use App\Models\WorldExpansion\Location;
-use App\Models\WorldExpansion\LocationType;
-use App\Models\WorldExpansion\Faction;
-use App\Models\WorldExpansion\FactionType;
-use App\Models\WorldExpansion\Figure;
-use App\Models\WorldExpansion\FigureCategory;
-use App\Models\Item\Item;
-use App\Models\Mission\Mission;
 use App\Models\Mission\MissionCategory;
-
 use App\Models\WorldExpansion\Event;
 use App\Models\WorldExpansion\EventCategory;
-use App\Models\Item\ItemCategory;
+use App\Models\WorldExpansion\FactionType;
+use App\Models\WorldExpansion\FigureCategory;
+use App\Models\WorldExpansion\LocationType;
+use Auth;
+use Illuminate\Http\Request;
 
-class EventController extends Controller
-{
+class EventController extends Controller {
     /*
     |--------------------------------------------------------------------------
     | Event Controller
@@ -37,16 +26,17 @@ class EventController extends Controller
     /**
      * Shows the events page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getEventCategories(Request $request)
-    {
+    public function getEventCategories(Request $request) {
         $query = EventCategory::query();
         $name = $request->get('name');
-        if($name) $query->where('name', 'LIKE', '%'.$name.'%');
+        if ($name) {
+            $query->where('name', 'LIKE', '%'.$name.'%');
+        }
+
         return view('worldexpansion.event_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query())
+            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
 
         ]);
     }
@@ -54,37 +44,38 @@ class EventController extends Controller
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getEventCategory($id)
-    {
+    public function getEventCategory($id) {
         $category = EventCategory::find($id);
-        if(!$category) abort(404);
+        if (!$category) {
+            abort(404);
+        }
 
         return view('worldexpansion.event_category_page', [
-            'category' => $category
+            'category' => $category,
         ]);
     }
 
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getEvents(Request $request)
-    {
+    public function getEvents(Request $request) {
         $query = Event::with('category')->orderBy('sort', 'DESC');
         $data = $request->only(['category_id', 'name', 'sort']);
-        if(isset($data['category_id']) && $data['category_id'] != 'none')
+        if (isset($data['category_id']) && $data['category_id'] != 'none') {
             $query->where('category_id', $data['category_id']);
-        if(isset($data['name']))
+        }
+        if (isset($data['name'])) {
             $query->where('name', 'LIKE', '%'.$data['name'].'%');
+        }
 
-        if(isset($data['sort']))
-        {
-            switch($data['sort']) {
+        if (isset($data['sort'])) {
+            switch ($data['sort']) {
                 case 'alpha':
                     $query->sortAlphabetical();
                     break;
@@ -101,38 +92,40 @@ class EventController extends Controller
                     $query->sortOldest();
                     break;
             }
+        } else {
+            $query->sortCategory();
         }
-        else $query->sortCategory();
 
-        if(!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) $query->visible();
+        if (!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) {
+            $query->visible();
+        }
 
         return view('worldexpansion.events', [
-            'events' => $query->paginate(20)->appends($request->query()),
-            'categories' => ['none' => 'Any Category'] + EventCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray()
+            'events'     => $query->paginate(20)->appends($request->query()),
+            'categories' => ['none' => 'Any Category'] + EventCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }
 
     /**
      * Shows the locations page.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param mixed $id
+     *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getEvent($id)
-    {
+    public function getEvent($id) {
         $event = Event::find($id);
-        if(!$event || !$event->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) abort(404);
+        if (!$event || !$event->is_active && (!Auth::check() || !(Auth::check() && Auth::user()->isStaff))) {
+            abort(404);
+        }
 
         return view('worldexpansion.event_page', [
-            'event' => $event,
+            'event'              => $event,
             'figure_categories'  => FigureCategory::get(),
-            'location_types'  => LocationType::get(),
-            'faction_types'  => FactionType::get(),
-            'event_categories'  => EventCategory::get(),
+            'location_types'     => LocationType::get(),
+            'faction_types'      => FactionType::get(),
+            'event_categories'   => EventCategory::get(),
             'prompt_categories'  => MissionCategory::get(),
         ]);
     }
-
-
-
 }

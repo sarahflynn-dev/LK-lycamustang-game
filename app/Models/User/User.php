@@ -30,15 +30,6 @@ class User extends Authenticatable implements MustVerifyEmail {
     use Commenter, HasWorldHome, Notifiable, TwoFactorAuthenticatable;
 
     /**
-     * World Expansion type (see HasWorldHome).
-     *
-     * @return string
-     */
-    public function worldType() {
-        return 'user';
-    }
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -100,6 +91,15 @@ class User extends Authenticatable implements MustVerifyEmail {
     public static $avatarUpdateRules = [
         'avatar'      => 'required|mimes:jpeg,jpg,gif,png,webp|max:1024',
     ];
+
+    /**
+     * World Expansion type (see HasWorldHome).
+     *
+     * @return string
+     */
+    public function worldType() {
+        return 'user';
+    }
 
     /**********************************************************************************************
 
@@ -206,7 +206,7 @@ class User extends Authenticatable implements MustVerifyEmail {
      * @return \Illuminate\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
      */
     public function getRecipeLogs($limit = 10) {
-        $query = \App\Models\User\UserRecipeLog::with('recipe', 'sender')->where('recipient_id', $this->id)->orderBy('id', 'DESC');
+        $query = UserRecipeLog::with('recipe', 'sender')->where('recipient_id', $this->id)->orderBy('id', 'DESC');
 
         return $limit ? $query->take($limit)->get() : $query->paginate(30);
     }

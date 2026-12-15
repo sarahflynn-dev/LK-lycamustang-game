@@ -792,16 +792,19 @@ class GalleryManager extends Service {
      * Processes user input for creating/updating a gallery submission.
      *
      * @param array $data
+     * @param mixed $gallery
+     * @param mixed $user
+     * @param mixed $current
      *
      * @return array
      */
     /**
      * Checks a World location tag (World Expansion) and returns its id, or null.
      *
-     * @param array                       $data
-     * @param \App\Models\Gallery\Gallery $gallery
-     * @param User                        $user
-     * @param int|null                    $current the submission's current location, which may stay
+     * @param array    $data
+     * @param Gallery  $gallery
+     * @param User     $user
+     * @param int|null $current the submission's current location, which may stay
      *
      * @return int|null
      */

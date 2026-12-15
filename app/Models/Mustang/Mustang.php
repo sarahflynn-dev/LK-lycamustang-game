@@ -26,15 +26,6 @@ class Mustang extends Model {
     use HasWorldHome, Likeable, SoftDeletes, WearsEquipment;
 
     /**
-     * World Expansion type (see HasWorldHome).
-     *
-     * @return string
-     */
-    public function worldType() {
-        return 'character';
-    }
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -144,6 +135,15 @@ class Mustang extends Model {
         'phenotype'             => 'nullable|string|max:500',
         'anomaly'               => 'nullable|string|max:50',
     ];
+
+    /**
+     * World Expansion type (see HasWorldHome).
+     *
+     * @return string
+     */
+    public function worldType() {
+        return 'character';
+    }
 
     /**
      * Validation rules for the names every mustang needs. Genos don't have them until they become mustangs.

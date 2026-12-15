@@ -2,20 +2,11 @@
 
 namespace App\Models\WorldExpansion;
 
-use DB;
 use Auth;
-use Config;
-
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-use App\Models\User\User;
-use App\Models\WorldExpansion\ConceptCategory;
-use App\Models\WorldExpansion\Location;
-use App\Models\Item\Item;
-
-class Concept extends Model
-{
+class Concept extends Model {
     use SoftDeletes;
 
     /**
@@ -24,7 +15,7 @@ class Concept extends Model
      * @var array
      */
     protected $fillable = [
-        'name', 'description', 'summary', 'parsed_description', 'sort', 'image_extension', 'thumb_extension', 'category_id', 'is_active'
+        'name', 'description', 'summary', 'parsed_description', 'sort', 'image_extension', 'thumb_extension', 'category_id', 'is_active',
 
     ];
 
@@ -43,11 +34,11 @@ class Concept extends Model
      * @var array
      */
     public static $createRules = [
-        'name' => 'required|unique:concepts|between:3,25',
+        'name'        => 'required|unique:concepts|between:3,25',
         'description' => 'nullable',
-        'summary' => 'nullable|max:300',
-        'image' => 'mimes:png,gif,jpg,jpeg',
-        'image_th' => 'mimes:png,gif,jpg,jpeg',
+        'summary'     => 'nullable|max:300',
+        'image'       => 'mimes:png,gif,jpg,jpeg',
+        'image_th'    => 'mimes:png,gif,jpg,jpeg',
     ];
 
     /**
@@ -56,13 +47,12 @@ class Concept extends Model
      * @var array
      */
     public static $updateRules = [
-        'name' => 'required|between:3,25',
+        'name'        => 'required|between:3,25',
         'description' => 'nullable',
-        'summary' => 'nullable|max:300',
-        'image' => 'mimes:png,gif,jpg,jpeg',
-        'image_th' => 'mimes:png,gif,jpg,jpeg',
+        'summary'     => 'nullable|max:300',
+        'image'       => 'mimes:png,gif,jpg,jpeg',
+        'image_th'    => 'mimes:png,gif,jpg,jpeg',
     ];
-
 
     /**********************************************************************************************
 
@@ -73,25 +63,22 @@ class Concept extends Model
     /**
      * Get the category associated with this concept.
      */
-    public function category()
-    {
+    public function category() {
         return $this->belongsTo('App\Models\WorldExpansion\ConceptCategory', 'category_id');
     }
 
     /**
      * Get the attacher attached to the model.
      */
-    public function attachments()
-    {
-        return $this->hasMany('App\Models\WorldExpansion\WorldAttachment', 'attacher_id')->where('attacher_type',class_basename($this));
+    public function attachments() {
+        return $this->hasMany('App\Models\WorldExpansion\WorldAttachment', 'attacher_id')->where('attacher_type', class_basename($this));
     }
 
     /**
      * Get the attacher attached to the model.
      */
-    public function attachers()
-    {
-        return $this->hasMany('App\Models\WorldExpansion\WorldAttachment', 'attachment_id')->where('attachment_type',class_basename($this));
+    public function attachers() {
+        return $this->hasMany('App\Models\WorldExpansion\WorldAttachment', 'attachment_id')->where('attachment_type', class_basename($this));
     }
 
     /**********************************************************************************************
@@ -103,13 +90,16 @@ class Concept extends Model
     /**
      * Scope a query to only include visible posts.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeVisible($query)
-    {
-        if(!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) return $query->where('is_active', 1);
-        else return $query;
+    public function scopeVisible($query) {
+        if (!Auth::check() || !(Auth::check() && Auth::user()->isStaff)) {
+            return $query->where('is_active', 1);
+        } else {
+            return $query;
+        }
     }
 
     /**********************************************************************************************
@@ -123,10 +113,12 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getDisplayNameAttribute()
-    {
-        if($this->is_active) {return '<a href="'.$this->url.'" class="display-location">'.$this->name.'</a>';}
-        else {return '<s><a href="'.$this->url.'" class="display-location text-muted">'.$this->name.'</a></s>';}
+    public function getDisplayNameAttribute() {
+        if ($this->is_active) {
+            return '<a href="'.$this->url.'" class="display-location">'.$this->name.'</a>';
+        } else {
+            return '<s><a href="'.$this->url.'" class="display-location text-muted">'.$this->name.'</a></s>';
+        }
     }
 
     /**
@@ -134,22 +126,25 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getFullDisplayNameAttribute()
-    {
-        if($this->is_active) {return '<a href="'.$this->url.'" class="display-location">'.$this->style.'</a>';}
-        else {return '<s><a href="'.$this->url.'" class="display-location text-muted">'.$this->style.'</a></s>';}
+    public function getFullDisplayNameAttribute() {
+        if ($this->is_active) {
+            return '<a href="'.$this->url.'" class="display-location">'.$this->style.'</a>';
+        } else {
+            return '<s><a href="'.$this->url.'" class="display-location text-muted">'.$this->style.'</a></s>';
+        }
     }
-
 
     /**
      * Displays the location's name, linked to its purchase page.
      *
      * @return string
      */
-    public function getFullDisplayNameUCAttribute()
-    {
-        if($this->is_active) {return '<a href="'.$this->url.'" class="display-location">'.ucfirst($this->style).'</a>';}
-        else {return '<s><a href="'.$this->url.'" class="display-location text-muted">'.ucfirst($this->style).'</a></s>';}
+    public function getFullDisplayNameUCAttribute() {
+        if ($this->is_active) {
+            return '<a href="'.$this->url.'" class="display-location">'.ucfirst($this->style).'</a>';
+        } else {
+            return '<s><a href="'.$this->url.'" class="display-location text-muted">'.ucfirst($this->style).'</a></s>';
+        }
     }
 
     /**
@@ -157,8 +152,7 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getImageDirectoryAttribute()
-    {
+    public function getImageDirectoryAttribute() {
         return 'images/data/concepts';
     }
 
@@ -167,8 +161,7 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getImagePathAttribute()
-    {
+    public function getImagePathAttribute() {
         return public_path($this->imageDirectory);
     }
 
@@ -177,20 +170,17 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getImageFileNameAttribute()
-    {
-        return $this->id . '-image.' . $this->image_extension;
+    public function getImageFileNameAttribute() {
+        return $this->id.'-image.'.$this->image_extension;
     }
-
 
     /**
      * Gets the file name of the model's thumbnail image.
      *
      * @return string
      */
-    public function getThumbFileNameAttribute()
-    {
-        return $this->id . '-th.'. $this->thumb_extension;
+    public function getThumbFileNameAttribute() {
+        return $this->id.'-th.'.$this->thumb_extension;
     }
 
     /**
@@ -198,10 +188,12 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getImageUrlAttribute()
-    {
-        if (!$this->image_extension) return null;
-        return asset($this->imageDirectory . '/' . $this->imageFileName);
+    public function getImageUrlAttribute() {
+        if (!$this->image_extension) {
+            return null;
+        }
+
+        return asset($this->imageDirectory.'/'.$this->imageFileName);
     }
 
     /**
@@ -209,10 +201,12 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getThumbUrlAttribute()
-    {
-        if (!$this->thumb_extension) return null;
-        return asset($this->imageDirectory . '/' . $this->thumbFileName);
+    public function getThumbUrlAttribute() {
+        if (!$this->thumb_extension) {
+            return null;
+        }
+
+        return asset($this->imageDirectory.'/'.$this->thumbFileName);
     }
 
     /**
@@ -220,12 +214,9 @@ class Concept extends Model
      *
      * @return string
      */
-    public function getUrlAttribute()
-    {
+    public function getUrlAttribute() {
         return url('world/concepts/'.$this->id);
     }
-
-
 
     /**********************************************************************************************
 
@@ -233,62 +224,61 @@ class Concept extends Model
 
     **********************************************************************************************/
 
-
-
     /**
      * Scope a query to sort items in category order.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeSortCategory($query)
-    {
+    public function scopeSortCategory($query) {
         $ids = FaunaCategory::orderBy('sort', 'DESC')->pluck('id')->toArray();
+
         return count($ids) ? $query->orderByRaw('FIELD(category_id, '.implode(',', $ids).')') : $query;
     }
+
     /**
      * Scope a query to sort items in alphabetical order.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @param  bool                                   $reverse
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param bool                                  $reverse
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeSortAlphabetical($query, $reverse = false)
-    {
+    public function scopeSortAlphabetical($query, $reverse = false) {
         return $query->orderBy('name', $reverse ? 'DESC' : 'ASC');
     }
 
     /**
      * Scope a query to sort items by newest first.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeSortNewest($query)
-    {
+    public function scopeSortNewest($query) {
         return $query->orderBy('id', 'DESC');
     }
 
     /**
      * Scope a query to sort features oldest first.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
      * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeSortOldest($query)
-    {
+    public function scopeSortOldest($query) {
         return $query->orderBy('id');
     }
 
-    public static function getConceptsByCategory()
-    {
+    public static function getConceptsByCategory() {
         $sorted_concept_categories = collect(ConceptCategory::all()->sortBy('name')->pluck('name')->toArray());
         $grouped = self::select('name', 'id', 'category_id')->with('category')->orderBy('name')->get()->keyBy('id')->groupBy('category.name', $preserveKeys = true)->toArray();
         if (isset($grouped[''])) {
             if (!$sorted_concept_categories->contains('Miscellaneous')) {
                 $sorted_concept_categories->push('Miscellaneous');
             }
-            $grouped['Miscellaneous'] = $grouped['Miscellaneous'] ?? [] + $grouped[''];
+            $grouped['Miscellaneous'] ??= [] + $grouped[''];
         }
         $sorted_concept_categories = $sorted_concept_categories->filter(function ($value, $key) use ($grouped) {
             return in_array($value, array_keys($grouped), true);
@@ -306,7 +296,4 @@ class Concept extends Model
 
         return $grouped;
     }
-
-
-
 }

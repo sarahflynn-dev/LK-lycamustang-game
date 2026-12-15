@@ -213,10 +213,9 @@ Route::group(['prefix' => 'character-creator'], function () {
 */
 
 Route::group(['prefix' => 'world', 'namespace' => 'WorldExpansion'], function () {
-
     Route::get('info', 'WorldExpansionController@getIndex');
     Route::get('glossary', 'WorldExpansionController@getGlossary');
-    
+
     Route::get('locations', 'LocationController@getLocations');
     Route::get('locations/{id}', 'LocationController@getLocation')->whereNumber('id');
     Route::get('locations/{id}/submissions', 'LocationController@getLocationSubmissions');

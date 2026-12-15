@@ -8,17 +8,6 @@ use App\Models\Model;
 
 class RecipeLimit extends Model {
     /**
-     * Requirement types, as staff see them.
-     *
-     * @var array
-     */
-    public const TYPES = [
-        'Item'     => 'Owns an item',
-        'Currency' => 'Holds currency',
-        'Recipe'   => 'Knows a recipe',
-    ];
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var array
@@ -82,4 +71,14 @@ class RecipeLimit extends Model {
             default    => '',
         };
     }
+    /**
+     * Requirement types, as staff see them.
+     *
+     * @var array
+     */
+    public const TYPES = [
+        'Item'     => 'Owns an item',
+        'Currency' => 'Holds currency',
+        'Recipe'   => 'Knows a recipe',
+    ];
 }

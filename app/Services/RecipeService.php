@@ -17,6 +17,12 @@ use App\Models\User\UserRecipeLog;
 use Illuminate\Support\Facades\DB;
 
 class RecipeService extends Service {
+    /**
+     * Whether the last creditRecipe call unlocked something new.
+     *
+     * @var bool
+     */
+    public $lastCreditNew = false;
     /*
     |--------------------------------------------------------------------------
     | Recipe Service
@@ -30,8 +36,8 @@ class RecipeService extends Service {
     /**
      * Creates a recipe.
      *
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param array $data
+     * @param User  $user
      *
      * @return bool|Recipe
      */
@@ -64,9 +70,9 @@ class RecipeService extends Service {
     /**
      * Updates a recipe.
      *
-     * @param Recipe                $recipe
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param Recipe $recipe
+     * @param array  $data
+     * @param User   $user
      *
      * @return bool|Recipe
      */
@@ -107,8 +113,8 @@ class RecipeService extends Service {
     /**
      * Deletes a recipe. Refused while anyone knows it or anything hands it out.
      *
-     * @param Recipe                $recipe
-     * @param \App\Models\User\User $user
+     * @param Recipe $recipe
+     * @param User   $user
      *
      * @return bool
      */
@@ -143,8 +149,8 @@ class RecipeService extends Service {
     /**
      * Grants recipes to users.
      *
-     * @param array                 $data
-     * @param \App\Models\User\User $staff
+     * @param array $data
+     * @param User  $staff
      *
      * @return bool|int the number of recipes newly unlocked
      */
@@ -191,21 +197,14 @@ class RecipeService extends Service {
     }
 
     /**
-     * Whether the last creditRecipe call unlocked something new.
-     *
-     * @var bool
-     */
-    public $lastCreditNew = false;
-
-    /**
      * Unlocks a recipe for a user. A recipe they already know is skipped, not an error,
      * so a reward or box that includes it still pays out the rest.
      *
-     * @param \App\Models\User\User|null $sender
-     * @param \App\Models\User\User      $recipient
-     * @param string                     $type
-     * @param array|string|null          $data
-     * @param Recipe|int                 $recipe
+     * @param User|null         $sender
+     * @param User              $recipient
+     * @param string            $type
+     * @param array|string|null $data
+     * @param int|Recipe        $recipe
      *
      * @return bool
      */

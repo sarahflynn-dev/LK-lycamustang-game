@@ -124,6 +124,7 @@ trait HasWorldHome {
         if (!$open->count()) {
             return null;
         }
+
         return $faction->ranks()->where('is_open', 1)->where('breakpoint', '<=', $this->factionStanding)->orderBy('breakpoint', 'DESC')->first();
     }
 

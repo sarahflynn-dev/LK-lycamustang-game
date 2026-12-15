@@ -247,6 +247,26 @@ class CharacterController extends Controller {
     }
 
     /**
+     * Sets a character's home and faction (World Expansion).
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postWorld(Request $request, \App\Services\WorldExpansion\HomeService $service, $id) {
+        $character = $this->findEditable($id);
+        if ($service->update($character, $request->only(['home', 'faction']), Auth::user(), Auth::user()->hasPower('manage_mustangs'))) {
+            flash('Home and faction saved.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Finds a character the user may edit.
      *
      * @param int $id
@@ -273,25 +293,5 @@ class CharacterController extends Controller {
         }
 
         return redirect()->back()->withInput();
-    }
-
-    /**
-     * Sets a character's home and faction (World Expansion).
-     *
-     * @param int $id
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function postWorld(Request $request, \App\Services\WorldExpansion\HomeService $service, $id) {
-        $character = $this->findEditable($id);
-        if ($service->update($character, $request->only(['home', 'faction']), Auth::user(), Auth::user()->hasPower('manage_mustangs'))) {
-            flash('Home and faction saved.')->success();
-        } else {
-            foreach ($service->errors()->getMessages()['error'] as $error) {
-                flash($error)->error();
-            }
-        }
-
-        return redirect()->back();
     }
 }

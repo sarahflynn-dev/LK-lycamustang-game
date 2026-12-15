@@ -17,8 +17,6 @@ use Settings;
  * (any model using the HasWorldHome trait). "None" is always allowed.
  */
 class HomeService extends Service {
-    private const NAMES = ['user' => 'users', 'character' => 'mustangs', 'handler' => 'handlers'];
-
     /**
      * Updates the home and/or faction ('home' / 'faction' keys of $data; 0 or empty for none).
      *
@@ -95,7 +93,7 @@ class HomeService extends Service {
      * Throws unless the setting lets this person change the home / faction now.
      *
      * @param mixed  $model
-     * @param string $what  'home' or 'faction'
+     * @param string $what    'home' or 'faction'
      * @param bool   $asStaff
      */
     private function checkAllowed($model, $what, $asStaff) {
@@ -130,4 +128,5 @@ class HomeService extends Service {
             throw new \Exception('Failed to reset faction standing.');
         }
     }
+    private const NAMES = ['user' => 'users', 'character' => 'mustangs', 'handler' => 'handlers'];
 }
