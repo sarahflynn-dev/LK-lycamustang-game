@@ -85,6 +85,8 @@
         {!! Form::close() !!}
     </div>
 
+    @include('worldexpansion._home_form', ['model' => $user, 'url' => 'admin/users/' . $user->name . '/world', 'asStaff' => true])
+
     <div class="card p-3 mb-2">
         <h3>Birthdate</h3>
         @if ($user->birthday)

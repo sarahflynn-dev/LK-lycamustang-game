@@ -88,6 +88,9 @@
     {!! Form::close() !!}
 
     @if ($character->id)
+        <div class="mt-4">
+            @include('worldexpansion._home_form', ['model' => $character, 'url' => 'characters/' . $character->id . '/world', 'asStaff' => Auth::user()->hasPower('manage_mustangs')])
+        </div>
         <hr />
         {!! Form::open([
             'url' => 'characters/delete/' . $character->id,

@@ -451,3 +451,30 @@ function prettyProfileName($url) {
         return $url;
     }
 }
+
+/**
+ * World Expansion: everything attached to a model, or that it is attached to,
+ * grouped by type ('Location', 'Item', ...). Missing or deleted records are skipped.
+ *
+ * @param mixed $model
+ *
+ * @return array
+ */
+function allAttachments($model) {
+    $totals = [];
+    foreach ([[$model->attachments, 'attachment'], [$model->attachers, 'attacher']] as [$links, $side]) {
+        foreach ($links ?? [] as $link) {
+            $record = $link->$side;
+            if (!$record) {
+                continue;
+            }
+            $class = class_basename($record);
+            $totals[$class] ??= [];
+            if (!in_array($record, $totals[$class])) {
+                $totals[$class][] = $record;
+            }
+        }
+    }
+
+    return $totals;
+}

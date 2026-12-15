@@ -17,6 +17,7 @@ use App\Models\Notification;
 use App\Models\Rank\Rank;
 use App\Models\Shop\ShopLog;
 use App\Models\Submission\Submission;
+use App\Models\Traits\HasWorldHome;
 use App\Traits\Commenter;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -26,7 +27,16 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 class User extends Authenticatable implements MustVerifyEmail {
-    use Commenter, Notifiable, TwoFactorAuthenticatable;
+    use Commenter, HasWorldHome, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * World Expansion type (see HasWorldHome).
+     *
+     * @return string
+     */
+    public function worldType() {
+        return 'user';
+    }
 
     /**
      * The attributes that are mass assignable.

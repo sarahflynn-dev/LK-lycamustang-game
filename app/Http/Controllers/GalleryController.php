@@ -77,6 +77,9 @@ class GalleryController extends Controller {
         if ($request->get('mission_id')) {
             $query->where('mission_id', $request->get('mission_id'));
         }
+        if ($request->get('location_id')) {
+            $query->where('location_id', $request->get('location_id'));
+        }
 
         if (isset($sort['sort'])) {
             switch ($sort['sort']) {
@@ -107,6 +110,7 @@ class GalleryController extends Controller {
             'gallery'           => $gallery,
             'submissions'       => $query->with('collaborators', 'participants')->withDisplayData(Auth::user() ?? null)->paginate(20)->appends($request->query()),
             'missions'          => [0 => 'Any Mission'] + Mission::whereIn('id', GallerySubmission::where('gallery_id', $gallery->id)->withOnly('mission')->visible(Auth::user() ?? null)->whereNotNull('mission_id')->select('mission_id')->distinct()->pluck('mission_id')->toArray())->orderBy('name')->pluck('name', 'id')->toArray(),
+            'locations'         => [0 => 'Any Location'] + \App\Models\WorldExpansion\Location::visible()->whereIn('id', GallerySubmission::where('gallery_id', $gallery->id)->visible(Auth::user() ?? null)->whereNotNull('location_id')->select('location_id')->distinct()->pluck('location_id')->toArray())->with('type', 'parent')->get()->sortBy('name')->pluck('styleParent', 'id')->toArray(),
             'childSubmissions'  => $gallery->childSubmissions()->with('gallery', 'collaborators', 'participants')->withDisplayData(Auth::user() ?? null)->paginate(20)->appends($request->query()),
             'galleryPage'       => true,
             'sideGallery'       => $gallery,
@@ -299,6 +303,7 @@ class GalleryController extends Controller {
             'gallery'      => $gallery,
             'submission'   => new GallerySubmission,
             'missions'     => Mission::getEnterable(Auth::user()),
+            'locations'    => \App\Models\WorldExpansion\Location::where('is_active', 1)->with('type', 'parent')->get()->sortBy('name')->pluck('styleParent', 'id')->toArray(),
             'users'        => User::visible()->orderBy('name')->pluck('name', 'id')->toArray(),
             'currency'     => Currency::find(Settings::get('group_currency')),
             'galleryPage'  => true,
@@ -342,6 +347,7 @@ class GalleryController extends Controller {
             'gallery'         => $submission->gallery,
             'galleryOptions'  => Gallery::orderBy('name')->pluck('name', 'id')->toArray(),
             'missions'        => $missions->sortAlphabetical()->pluck('name', 'id')->toArray(),
+            'locations'       => \App\Models\WorldExpansion\Location::where('is_active', 1)->orWhere('id', $submission->location_id)->with('type', 'parent')->get()->sortBy('name')->pluck('styleParent', 'id')->toArray(),
             'submission'      => $submission,
             'users'           => User::visible()->orderBy('name')->pluck('name', 'id')->toArray(),
             'currency'        => Currency::find(Settings::get('group_currency')),
@@ -391,7 +397,7 @@ class GalleryController extends Controller {
      */
     public function postCreateEditGallerySubmission(Request $request, GalleryManager $service, $id = null) {
         $id ? $request->validate(GallerySubmission::$updateRules) : $request->validate(GallerySubmission::$createRules);
-        $data = $request->only(['image', 'text', 'title', 'description', 'slug', 'collaborator_id', 'collaborator_data', 'participant_id', 'participant_type', 'gallery_id', 'alert_user', 'mission_id', 'content_warning']);
+        $data = $request->only(['image', 'text', 'title', 'description', 'slug', 'collaborator_id', 'collaborator_data', 'participant_id', 'participant_type', 'gallery_id', 'alert_user', 'mission_id', 'location_id', 'content_warning']);
 
         if (!$id && Settings::get('gallery_submissions_reward_currency')) {
             $currencyFormData = $request->only(collect(config('lorekeeper.group_currency_form'))->keys()->toArray());

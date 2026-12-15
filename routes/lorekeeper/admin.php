@@ -35,6 +35,7 @@ Route::group(['prefix' => 'users', 'namespace' => 'Users'], function () {
 
         Route::get('{name}/edit', 'UserController@getUser');
         Route::post('{name}/basic', 'UserController@postUserBasicInfo');
+        Route::post('{name}/world', 'UserController@postUserWorld');
         Route::post('{name}/alias/{id}', 'UserController@postUserAlias');
         Route::post('{name}/account', 'UserController@postUserAccount');
         Route::post('{name}/birthday', 'UserController@postUserBirthday');
@@ -602,3 +603,155 @@ Route::group(['prefix' => 'designs', 'middleware' => 'power:manage_mustangs'], f
     Route::post('registration-fees', 'DesignController@postRegistrationFees');
 });
 Route::get('{type}/{status}', 'DesignController@getDesignIndex')->where('type', 'geno-approvals|design-approvals')->where('status', 'pending|approved|rejected');
+
+/*
+|--------------------------------------------------------------------------
+| World Expansion
+|--------------------------------------------------------------------------
+*/
+Route::group(['prefix' => 'world', 'namespace' => 'World', 'middleware' => 'power:manage_world'], function () {
+
+    # LOCATIONS
+    Route::get('location-types', 'LocationController@getIndex');
+    Route::get('location-types/create', 'LocationController@getCreateLocationType');
+    Route::get('location-types/edit/{id}', 'LocationController@getEditLocationType')->whereNumber('id');
+    Route::get('location-types/delete/{id}', 'LocationController@getDeleteLocationType')->whereNumber('id');
+    Route::post('location-types/create', 'LocationController@postCreateEditLocationType');
+    Route::post('location-types/edit/{id}', 'LocationController@postCreateEditLocationType')->whereNumber('id');
+    Route::post('location-types/delete/{id}', 'LocationController@postDeleteLocationType')->whereNumber('id');
+    Route::post('location-types/sort', 'LocationController@postSortLocationType');
+
+    Route::get('locations', 'LocationController@getLocationIndex');
+    Route::get('locations/create', 'LocationController@getCreateLocation');
+    Route::get('locations/edit/{id}', 'LocationController@getEditLocation')->whereNumber('id');
+    Route::get('locations/delete/{id}', 'LocationController@getDeleteLocation')->whereNumber('id');
+    Route::post('locations/create', 'LocationController@postCreateEditLocation');
+    Route::post('locations/edit/{id}', 'LocationController@postCreateEditLocation')->whereNumber('id');
+    Route::post('locations/delete/{id}', 'LocationController@postDeleteLocation')->whereNumber('id');
+    Route::post('locations/sort', 'LocationController@postSortLocation');
+
+    # FAUNA
+    Route::get('fauna-categories', 'FaunaController@getFaunaCategories');
+    Route::get('fauna-categories/create', 'FaunaController@getCreateFaunaCategory');
+    Route::get('fauna-categories/edit/{id}', 'FaunaController@getEditFaunaCategory')->whereNumber('id');
+    Route::get('fauna-categories/delete/{id}', 'FaunaController@getDeleteFaunaCategory')->whereNumber('id');
+    Route::post('fauna-categories/create', 'FaunaController@postCreateEditFaunaCategory');
+    Route::post('fauna-categories/edit/{id}', 'FaunaController@postCreateEditFaunaCategory')->whereNumber('id');
+    Route::post('fauna-categories/delete/{id}', 'FaunaController@postDeleteFaunaCategory')->whereNumber('id');
+    Route::post('fauna-categories/sort', 'FaunaController@postSortFaunaCategory');
+
+    Route::get('faunas', 'FaunaController@getFaunaIndex');
+    Route::get('faunas/create', 'FaunaController@getCreateFauna');
+    Route::get('faunas/edit/{id}', 'FaunaController@getEditFauna')->whereNumber('id');
+    Route::get('faunas/delete/{id}', 'FaunaController@getDeleteFauna')->whereNumber('id');
+    Route::post('faunas/create', 'FaunaController@postCreateEditFauna');
+    Route::post('faunas/edit/{id}', 'FaunaController@postCreateEditFauna')->whereNumber('id');
+    Route::post('faunas/delete/{id}', 'FaunaController@postDeleteFauna')->whereNumber('id');
+    Route::post('faunas/sort', 'FaunaController@postSortFauna');
+
+    # FLORA
+    Route::get('flora-categories', 'FloraController@getFloraCategories');
+    Route::get('flora-categories/create', 'FloraController@getCreateFloraCategory');
+    Route::get('flora-categories/edit/{id}', 'FloraController@getEditFloraCategory')->whereNumber('id');
+    Route::get('flora-categories/delete/{id}', 'FloraController@getDeleteFloraCategory')->whereNumber('id');
+    Route::post('flora-categories/create', 'FloraController@postCreateEditFloraCategory');
+    Route::post('flora-categories/edit/{id}', 'FloraController@postCreateEditFloraCategory')->whereNumber('id');
+    Route::post('flora-categories/delete/{id}', 'FloraController@postDeleteFloraCategory')->whereNumber('id');
+    Route::post('flora-categories/sort', 'FloraController@postSortFloraCategory');
+
+    Route::get('floras', 'FloraController@getFloraIndex');
+    Route::get('floras/create', 'FloraController@getCreateFlora');
+    Route::get('floras/edit/{id}', 'FloraController@getEditFlora')->whereNumber('id');
+    Route::get('floras/delete/{id}', 'FloraController@getDeleteFlora')->whereNumber('id');
+    Route::post('floras/create', 'FloraController@postCreateEditFlora');
+    Route::post('floras/edit/{id}', 'FloraController@postCreateEditFlora')->whereNumber('id');
+    Route::post('floras/delete/{id}', 'FloraController@postDeleteFlora')->whereNumber('id');
+    Route::post('floras/sort', 'FloraController@postSortFlora');
+
+    # HISTORY
+    Route::get('event-categories', 'EventController@getEventCategories');
+    Route::get('event-categories/create', 'EventController@getCreateEventCategory');
+    Route::get('event-categories/edit/{id}', 'EventController@getEditEventCategory')->whereNumber('id');
+    Route::get('event-categories/delete/{id}', 'EventController@getDeleteEventCategory')->whereNumber('id');
+    Route::post('event-categories/create', 'EventController@postCreateEditEventCategory');
+    Route::post('event-categories/edit/{id}', 'EventController@postCreateEditEventCategory')->whereNumber('id');
+    Route::post('event-categories/delete/{id}', 'EventController@postDeleteEventCategory')->whereNumber('id');
+    Route::post('event-categories/sort', 'EventController@postSortEventCategory');
+
+    Route::get('events', 'EventController@getEventIndex');
+    Route::get('events/create', 'EventController@getCreateEvent');
+    Route::get('events/edit/{id}', 'EventController@getEditEvent')->whereNumber('id');
+    Route::get('events/delete/{id}', 'EventController@getDeleteEvent')->whereNumber('id');
+    Route::post('events/create', 'EventController@postCreateEditEvent');
+    Route::post('events/edit/{id}', 'EventController@postCreateEditEvent')->whereNumber('id');
+    Route::post('events/delete/{id}', 'EventController@postDeleteEvent')->whereNumber('id');
+    Route::post('events/sort', 'EventController@postSortEvent');
+
+    # HISTORY
+    Route::get('figure-categories', 'FigureController@getFigureCategories');
+    Route::get('figure-categories/create', 'FigureController@getCreateFigureCategory');
+    Route::get('figure-categories/edit/{id}', 'FigureController@getEditFigureCategory')->whereNumber('id');
+    Route::get('figure-categories/delete/{id}', 'FigureController@getDeleteFigureCategory')->whereNumber('id');
+    Route::post('figure-categories/create', 'FigureController@postCreateEditFigureCategory');
+    Route::post('figure-categories/edit/{id}', 'FigureController@postCreateEditFigureCategory')->whereNumber('id');
+    Route::post('figure-categories/delete/{id}', 'FigureController@postDeleteFigureCategory')->whereNumber('id');
+    Route::post('figure-categories/sort', 'FigureController@postSortFigureCategory');
+
+    Route::get('figures', 'FigureController@getFigureIndex');
+    Route::get('figures/create', 'FigureController@getCreateFigure');
+    Route::get('figures/edit/{id}', 'FigureController@getEditFigure')->whereNumber('id');
+    Route::get('figures/delete/{id}', 'FigureController@getDeleteFigure')->whereNumber('id');
+    Route::post('figures/create', 'FigureController@postCreateEditFigure');
+    Route::post('figures/edit/{id}', 'FigureController@postCreateEditFigure')->whereNumber('id');
+    Route::post('figures/delete/{id}', 'FigureController@postDeleteFigure')->whereNumber('id');
+    Route::post('figures/sort', 'FigureController@postSortFigure');
+
+    # FACTIONS
+    Route::get('faction-types', 'FactionController@getIndex');
+    Route::get('faction-types/create', 'FactionController@getCreateFactionType');
+    Route::get('faction-types/edit/{id}', 'FactionController@getEditFactionType')->whereNumber('id');
+    Route::get('faction-types/delete/{id}', 'FactionController@getDeleteFactionType')->whereNumber('id');
+    Route::post('faction-types/create', 'FactionController@postCreateEditFactionType');
+    Route::post('faction-types/edit/{id}', 'FactionController@postCreateEditFactionType')->whereNumber('id');
+    Route::post('faction-types/delete/{id}', 'FactionController@postDeleteFactionType')->whereNumber('id');
+    Route::post('faction-types/sort', 'FactionController@postSortFactionType');
+
+    Route::get('factions', 'FactionController@getFactionIndex');
+    Route::get('factions/create', 'FactionController@getCreateFaction');
+    Route::get('factions/edit/{id}', 'FactionController@getEditFaction')->whereNumber('id');
+    Route::get('factions/delete/{id}', 'FactionController@getDeleteFaction')->whereNumber('id');
+    Route::post('factions/create', 'FactionController@postCreateEditFaction');
+    Route::post('factions/edit/{id}', 'FactionController@postCreateEditFaction')->whereNumber('id');
+    Route::post('factions/delete/{id}', 'FactionController@postDeleteFaction')->whereNumber('id');
+    Route::post('factions/sort', 'FactionController@postSortFaction');
+
+    # CONCEPTS
+    Route::get('concept-categories', 'ConceptController@getConceptCategories');
+    Route::get('concept-categories/create', 'ConceptController@getCreateConceptCategory');
+    Route::get('concept-categories/edit/{id}', 'ConceptController@getEditConceptCategory')->whereNumber('id');
+    Route::get('concept-categories/delete/{id}', 'ConceptController@getDeleteConceptCategory')->whereNumber('id');
+    Route::post('concept-categories/create', 'ConceptController@postCreateEditConceptCategory');
+    Route::post('concept-categories/edit/{id}', 'ConceptController@postCreateEditConceptCategory')->whereNumber('id');
+    Route::post('concept-categories/delete/{id}', 'ConceptController@postDeleteConceptCategory')->whereNumber('id');
+    Route::post('concept-categories/sort', 'ConceptController@postSortConceptCategory');
+
+    Route::get('concepts', 'ConceptController@getConceptIndex');
+    Route::get('concepts/create', 'ConceptController@getCreateConcept');
+    Route::get('concepts/edit/{id}', 'ConceptController@getEditConcept')->whereNumber('id');
+    Route::get('concepts/delete/{id}', 'ConceptController@getDeleteConcept')->whereNumber('id');
+    Route::post('concepts/create', 'ConceptController@postCreateEditConcept');
+    Route::post('concepts/edit/{id}', 'ConceptController@postCreateEditConcept')->whereNumber('id');
+    Route::post('concepts/delete/{id}', 'ConceptController@postDeleteConcept')->whereNumber('id');
+    Route::post('concepts/sort', 'ConceptController@postSortConcept');
+
+
+    Route::get('glossary', 'GlossaryController@getGlossaryIndex');
+    Route::post('glossary/toggle-setting', 'GlossaryController@postToggleSetting');
+    Route::get('glossary/create', 'GlossaryController@getCreateEditTerm');
+    Route::get('glossary/edit/{id}', 'GlossaryController@getCreateEditTerm')->whereNumber('id');
+    Route::post('glossary/create', 'GlossaryController@postCreateEditTerm');
+    Route::post('glossary/edit/{id}', 'GlossaryController@postCreateEditTerm')->whereNumber('id');
+    Route::get('glossary/delete/{id}', 'GlossaryController@getDeleteTerm')->whereNumber('id');
+    Route::post('glossary/delete/{id}', 'GlossaryController@postDeleteTerm')->whereNumber('id');
+
+});

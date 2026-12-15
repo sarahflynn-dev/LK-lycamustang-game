@@ -5,12 +5,22 @@ namespace App\Models\Character;
 use App\Facades\Settings;
 use App\Models\Currency\Currency;
 use App\Models\Model;
+use App\Models\Traits\HasWorldHome;
 use App\Models\Traits\Likeable;
 use App\Models\Traits\WearsEquipment;
 use App\Models\User\User;
 
 class Character extends Model {
-    use Likeable, WearsEquipment;
+    use HasWorldHome, Likeable, WearsEquipment;
+
+    /**
+     * World Expansion type (see HasWorldHome).
+     *
+     * @return string
+     */
+    public function worldType() {
+        return 'handler';
+    }
 
     /**
      * The attributes that are mass assignable.

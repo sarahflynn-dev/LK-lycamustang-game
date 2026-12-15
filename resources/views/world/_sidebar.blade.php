@@ -17,4 +17,18 @@
         <div class="sidebar-item"><a href="{{ url('world/currencies') }}" class="{{ set_active('world/currencies*') }}">Currencies</a></div>
         <div class="sidebar-item"><a href="{{ url('world/recipes') }}" class="{{ set_active('world/recipes*') }}">Recipes</a></div>
     </li>
+    <li class="sidebar-section">
+        <div class="sidebar-section-header">World Lore</div>
+        <div class="sidebar-item"><a href="{{ url('world/info') }}" class="{{ set_active('world/info') }}">About the World</a></div>
+        @if (Settings::get('WE_glossary'))
+            <div class="sidebar-item"><a href="{{ url('world/glossary') }}" class="{{ set_active('world/glossary') }}">Glossary</a></div>
+        @endif
+        <div class="sidebar-item"><a href="{{ url('world/locations') }}" class="{{ set_active('world/location*') }}">Locations</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/faunas') }}" class="{{ set_active('world/fauna*') }}">Fauna</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/floras') }}" class="{{ set_active('world/flora*') }}">Flora</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/events') }}" class="{{ set_active('world/event*') }}">Events</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/figures') }}" class="{{ set_active('world/figure*') }}">Figures</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/factions') }}" class="{{ set_active('world/faction*') }}">Factions</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/concepts') }}" class="{{ set_active('world/concept*') }}">Concepts</a></div>
+    </li>
 </ul>

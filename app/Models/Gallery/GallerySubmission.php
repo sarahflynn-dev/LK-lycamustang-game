@@ -23,7 +23,7 @@ class GallerySubmission extends Model {
         'user_id', 'gallery_id', 'hash', 'extension',
         'text', 'parsed_text', 'content_warning',
         'title', 'description', 'parsed_description',
-        'mission_id', 'data', 'is_visible', 'status',
+        'mission_id', 'location_id', 'data', 'is_visible', 'status',
         'vote_data', 'staff_id', 'is_valued',
         'staff_comments', 'parsed_staff_comments',
     ];
@@ -134,6 +134,13 @@ class GallerySubmission extends Model {
      */
     public function mission() {
         return $this->belongsTo(Mission::class);
+    }
+
+    /**
+     * Get the World location this submission is tagged with (World Expansion).
+     */
+    public function location() {
+        return $this->belongsTo('App\Models\WorldExpansion\Location', 'location_id');
     }
 
     /**

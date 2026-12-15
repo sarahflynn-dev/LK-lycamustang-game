@@ -38,6 +38,11 @@
         <div class="form-group mr-3 mb-3">
             {!! Form::select('mission_id', $missions, Request::get('mission_id'), ['class' => 'form-control']) !!}
         </div>
+        @if (count($locations) > 1)
+            <div class="form-group mr-3 mb-3">
+                {!! Form::select('location_id', $locations, Request::get('location_id'), ['class' => 'form-control']) !!}
+            </div>
+        @endif
         <div class="form-group mr-3 mb-3">
             {!! Form::select(
                 'sort',

@@ -39,6 +39,10 @@ return [
         'name'        => 'Manage Masterlist',
         'description' => 'Allow rank to create/edit new mustangs. This includes uploading new images, modifying traits on an existing mustang and forcing ownership transfers.',
     ],
+    'manage_world'       => [
+        'name'        => 'Manage World',
+        'description' => 'Allow rank to edit World Expansion pages: locations, fauna, flora, events, figures, factions, concepts and the glossary.',
+    ],
     'manage_raffles'     => [
         'name'        => 'Manage Raffles',
         'description' => 'Allow rank to create/edit raffles, add/remove tickets for users and roll raffles.',

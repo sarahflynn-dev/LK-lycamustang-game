@@ -89,6 +89,9 @@
                         <a class="dropdown-item" href="{{ url('world') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-global-search"></i>Encyclopedia
                         </a>
+                        <a class="dropdown-item" href="{{ url('world/info') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-map"></i>World Lore
+                        </a>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="{{ url('/world/traits') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-paragraph-bullets-point-01"></i>Traits

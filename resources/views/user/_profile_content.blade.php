@@ -66,6 +66,23 @@
                     <div class="col-md-8 col-8"><a href="{{ $user->url . '/mustangs' }}">{{ $user->herdName }}</a></div>
                 </div>
             @endif
+            {{-- World Expansion: home and faction --}}
+            @if ($user->location)
+                <div class="row no-gutters col-sm-7">
+                    <div class="col-md-4 col-4">
+                        <h5>Home</h5>
+                    </div>
+                    <div class="col-md-8 col-8">{!! $user->location !!}</div>
+                </div>
+            @endif
+            @if ($user->currentFaction)
+                <div class="row no-gutters col-sm-7">
+                    <div class="col-md-4 col-4">
+                        <h5>Faction</h5>
+                    </div>
+                    <div class="col-md-8 col-8">{!! $user->currentFaction !!}{!! $user->factionRank ? ' (' . $user->factionRank->displayName . ')' : '' !!}</div>
+                </div>
+            @endif
             @if ($user->birthdayDisplay && isset($user->birthday))
                 <div class="row no-gutters col-sm-7">
                     <div class="col-md-4 col-4">

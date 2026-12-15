@@ -497,4 +497,21 @@ class AccountController extends Controller {
 
         return redirect()->back();
     }
+
+    /**
+     * Sets the user's home and faction (World Expansion).
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postWorld(Request $request, \App\Services\WorldExpansion\HomeService $service) {
+        if ($service->update(Auth::user(), $request->only(['home', 'faction']), Auth::user())) {
+            flash('Home and faction saved.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
 }

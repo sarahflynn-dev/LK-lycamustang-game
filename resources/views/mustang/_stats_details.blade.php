@@ -25,3 +25,16 @@
         </div>
     </div>
 @endif
+{{-- World Expansion: home and faction --}}
+@if (!$mustang->is_geno)
+    @foreach (['Home' => $mustang->location, 'Faction' => $mustang->currentFaction ? $mustang->currentFaction . ($mustang->factionRank ? ' (' . $mustang->factionRank->displayName . ')' : '') : null] as $label => $value)
+        @if ($value)
+            <div class="row no-gutters">
+                <div class="col-5">
+                    <h5>{{ $label }}</h5>
+                </div>
+                <div class="col-7 pl-1">{!! $value !!}</div>
+            </div>
+        @endif
+    @endforeach
+@endif

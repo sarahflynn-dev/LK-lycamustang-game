@@ -113,6 +113,9 @@
                                 @if ($submission->mission_id)
                                     <strong>for</strong> {!! $submission->mission->displayName !!}
                                 @endif
+                                @if ($submission->location)
+                                    <strong>at</strong> {!! $submission->location->fullDisplayName !!}
+                                @endif
                                 @if ($submission->favorites_count)
                                     ・ <a class="view-favorites" href="#">View Favorites</a>
                                 @endif

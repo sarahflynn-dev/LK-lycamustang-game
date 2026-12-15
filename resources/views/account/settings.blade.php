@@ -75,6 +75,8 @@
         {!! Form::close() !!}
     </div>
 
+    @include('worldexpansion._home_form', ['model' => Auth::user(), 'url' => 'account/world', 'asStaff' => false])
+
     <div class="card p-3 mb-2">
         <h3>Birthday Publicity</h3>
         {!! Form::open(['url' => 'account/dob']) !!}

@@ -24,6 +24,11 @@ return [
         'title' => 'About',
         'text'  => '<p><strong>The Lyca Mustang HARPG is an art role-playing game based on a fictional equine breed.</strong></p><p>Any association to existing breeds, locations, or ARPGs are not intended.</p>',
     ],
+    // World Expansion: the World info page (world/info).
+    'world'   => [
+        'title' => 'World',
+        'text'  => '<p>This is the world information page. Staff can edit it from the admin panel, under Pages.</p>',
+    ],
     'credits' => [
         'title' => 'Credits',
         'text'  => 'This page will contain credits for code, art, ect that has been used on your site!',

@@ -67,6 +67,12 @@
                 ) !!}
             </div>
         </div>
+        <div class="col-md">
+            <div class="form-group">
+                {!! Form::checkbox('location_selection', 1, $gallery->location_selection, ['class' => 'form-check-input', 'data-toggle' => 'toggle']) !!}
+                {!! Form::label('location_selection', 'Location Selection', ['class' => 'form-check-label ml-3']) !!} {!! add_help('Whether or not users can tag a submission with a World location (World Expansion). Tagged art is shown on the location\'s page.') !!}
+            </div>
+        </div>
     </div>
     @if (Settings::get('gallery_submissions_require_approval'))
         <div class="form-group">

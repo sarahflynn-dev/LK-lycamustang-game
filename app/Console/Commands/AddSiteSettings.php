@@ -109,6 +109,25 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('apparel_slot_currency', 1, 'ID of the currency apparel slots are bought with.');
 
+        // World Expansion
+        $this->addSiteSetting('WE_change_timelimit', 0, 'How often owners can change a home or faction. 0: No limit. 1: Yearly. 2: Quarterly. 3: Monthly. 4: Weekly. 5: Daily.');
+
+        $this->addSiteSetting('WE_user_locations', 1, '0: Users do not have homes. 1: Users can change their own home. 2: Only staff can change user homes.');
+
+        $this->addSiteSetting('WE_user_factions', 1, '0: Users do not have factions. 1: Users can change their own faction. 2: Only staff can change user factions.');
+
+        $this->addSiteSetting('WE_character_locations', 2, '0: Mustangs do not have homes. 1: A mustang\'s home is its owner\'s. 2: Owners can set their mustangs\' homes. 3: Only staff can set mustang homes.');
+
+        $this->addSiteSetting('WE_character_factions', 2, '0: Mustangs do not have factions. 1: A mustang\'s faction is its owner\'s. 2: Owners can set their mustangs\' factions. 3: Only staff can set mustang factions.');
+
+        $this->addSiteSetting('WE_handler_locations', 2, '0: Handlers do not have homes. 1: A handler\'s home is its owner\'s. 2: Owners can set their handlers\' homes. 3: Only staff can set handler homes.');
+
+        $this->addSiteSetting('WE_handler_factions', 2, '0: Handlers do not have factions. 1: A handler\'s faction is its owner\'s. 2: Owners can set their handlers\' factions. 3: Only staff can set handler factions.');
+
+        $this->addSiteSetting('WE_glossary', 1, '0: The glossary page is hidden. 1: The glossary page is shown.');
+
+        $this->addSiteSetting('WE_faction_currency', 0, 'ID of the currency used as faction standing (for open faction ranks). Enter 0 for none.');
+
         $this->line("\nSite settings up to date!");
     }
 

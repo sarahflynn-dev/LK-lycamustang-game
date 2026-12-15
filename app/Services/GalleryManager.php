@@ -100,6 +100,9 @@ class GalleryManager extends Service {
                 }
             }
 
+            // A World location tag (World Expansion), if the gallery allows one
+            $data['location_id'] = $this->checkLocation($data, $gallery, $user, null);
+
             $submission = GallerySubmission::create([
                 'user_id'    => $user->id,
                 'gallery_id' => $gallery->id,
@@ -300,6 +303,13 @@ class GalleryManager extends Service {
                 if ($mission->id != $submission->mission_id && !$mission->meetsPrerequisites($submission->user)) {
                     throw new \Exception('This user doesn\'t meet the requirements for that mission yet.');
                 }
+            }
+
+            // A World location tag (World Expansion): staff can change it, as with missions
+            if (array_key_exists('location_id', $data) && $user->hasPower('manage_submissions')) {
+                $data['location_id'] = $this->checkLocation($data, $submission->gallery, $user, $submission->location_id);
+            } else {
+                unset($data['location_id']);
             }
 
             if ((isset($submission->parsed_description) && $submission->parsed_description) && !isset($data['description'])) {
@@ -785,6 +795,31 @@ class GalleryManager extends Service {
      *
      * @return array
      */
+    /**
+     * Checks a World location tag (World Expansion) and returns its id, or null.
+     *
+     * @param array                       $data
+     * @param \App\Models\Gallery\Gallery $gallery
+     * @param User                        $user
+     * @param int|null                    $current the submission's current location, which may stay
+     *
+     * @return int|null
+     */
+    private function checkLocation($data, $gallery, $user, $current) {
+        $id = (int) ($data['location_id'] ?? 0);
+        if (!$id) {
+            return null;
+        }
+        if (!$gallery->location_selection && !$user->hasPower('manage_submissions')) {
+            return null;
+        }
+        if ($id != $current && !\App\Models\WorldExpansion\Location::where('is_active', 1)->find($id)) {
+            throw new \Exception('Invalid location selected.');
+        }
+
+        return $id;
+    }
+
     private function populateData($data) {
         // Parse any text
         if (isset($data['text']) && $data['text']) {

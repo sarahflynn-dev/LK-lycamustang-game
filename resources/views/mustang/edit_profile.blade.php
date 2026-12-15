@@ -144,6 +144,12 @@
     </div>
     {!! Form::close() !!}
 
+    @if (!$mustang->is_geno)
+        <div class="mt-4">
+            @include('worldexpansion._home_form', ['model' => $mustang, 'url' => 'mustang/' . $mustang->slug . '/world', 'asStaff' => Auth::user()->hasPower('manage_mustangs')])
+        </div>
+    @endif
+
 @endsection
 
 @section('scripts')

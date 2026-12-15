@@ -445,4 +445,28 @@ class UserController extends Controller {
 
         return redirect()->back();
     }
+
+    /**
+     * Sets a user's home and faction (World Expansion).
+     *
+     * @param string $name
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postUserWorld(Request $request, \App\Services\WorldExpansion\HomeService $service, $name) {
+        $user = User::where('name', $name)->first();
+        if (!$user) {
+            flash('Invalid user.')->error();
+        } elseif (!Auth::user()->canEditRank($user->rank)) {
+            flash('You cannot edit the information of a user that has a higher rank than yourself.')->error();
+        } elseif ($service->update($user, $request->only(['home', 'faction']), Auth::user(), true)) {
+            flash('Home and faction saved.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
 }

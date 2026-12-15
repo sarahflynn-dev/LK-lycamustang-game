@@ -22,6 +22,7 @@ Route::group(['prefix' => 'notifications', 'namespace' => 'Users'], function () 
 
 Route::group(['prefix' => 'account', 'namespace' => 'Users'], function () {
     Route::get('settings', 'AccountController@getSettings');
+    Route::post('world', 'AccountController@postWorld');
     Route::post('profile', 'AccountController@postProfile');
     Route::post('password', 'AccountController@postPassword');
     Route::post('email', 'AccountController@postEmail');
@@ -115,6 +116,7 @@ Route::group(['prefix' => 'characters'], function () {
     Route::get('edit/{id}', 'CharacterController@getCreateEdit')->whereNumber('id');
     Route::post('edit/{id}', 'CharacterController@postCreateEdit')->whereNumber('id');
     Route::post('delete/{id}', 'CharacterController@postDelete')->whereNumber('id');
+    Route::post('{id}/world', 'CharacterController@postWorld')->whereNumber('id');
     Route::post('{id}/like', 'CharacterController@postLike')->whereNumber('id');
 });
 Route::get('likes-leaderboard', 'CharacterController@getLikesLeaderboard');
@@ -154,6 +156,7 @@ Route::group(['prefix' => 'trades', 'namespace' => 'Users'], function () {
 Route::group(['prefix' => 'mustang', 'namespace' => 'Mustangs'], function () {
     Route::get('{slug}/profile/edit', 'MustangController@getEditMustangProfile');
     Route::post('{slug}/profile/edit', 'MustangController@postEditMustangProfile');
+    Route::post('{slug}/world', 'MustangController@postWorld');
 
     Route::post('{slug}/inventory/edit', 'MustangController@postInventoryEdit');
 

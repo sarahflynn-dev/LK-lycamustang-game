@@ -279,6 +279,74 @@ return [
             ],
         ],
     ],
+    'World Lore' => [
+        'group'    => 'World',
+        'icon'     => 'fas fa-globe-americas',
+        'position' => 10.5,
+        'power'    => 'manage_world',
+        'links'    => [
+            [
+                'name' => 'Glossary',
+                'url'  => 'admin/world/glossary',
+            ],
+            [
+                'name' => 'Locations',
+                'url'  => 'admin/world/locations',
+            ],
+            [
+                'name' => 'Location Types',
+                'url'  => 'admin/world/location-types',
+            ],
+            [
+                'name' => 'Fauna',
+                'url'  => 'admin/world/faunas',
+            ],
+            [
+                'name' => 'Fauna Categories',
+                'url'  => 'admin/world/fauna-categories',
+            ],
+            [
+                'name' => 'Flora',
+                'url'  => 'admin/world/floras',
+            ],
+            [
+                'name' => 'Flora Categories',
+                'url'  => 'admin/world/flora-categories',
+            ],
+            [
+                'name' => 'Events',
+                'url'  => 'admin/world/events',
+            ],
+            [
+                'name' => 'Event Categories',
+                'url'  => 'admin/world/event-categories',
+            ],
+            [
+                'name' => 'Figures',
+                'url'  => 'admin/world/figures',
+            ],
+            [
+                'name' => 'Figure Categories',
+                'url'  => 'admin/world/figure-categories',
+            ],
+            [
+                'name' => 'Factions',
+                'url'  => 'admin/world/factions',
+            ],
+            [
+                'name' => 'Faction Types',
+                'url'  => 'admin/world/faction-types',
+            ],
+            [
+                'name' => 'Concepts',
+                'url'  => 'admin/world/concepts',
+            ],
+            [
+                'name' => 'Concept Categories',
+                'url'  => 'admin/world/concept-categories',
+            ],
+        ],
+    ],
     'Story Mode' => [
         'group'    => 'World',
         'icon'     => 'fas fa-book-open',

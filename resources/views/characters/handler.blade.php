@@ -53,6 +53,15 @@
                         @endforeach
                         <dt class="col-4 col-lg-3">Category</dt>
                         <dd class="col-8 col-lg-9">{!! $character->category ? $character->category->displayName : 'None' !!}</dd>
+                        {{-- World Expansion: home and faction --}}
+                        @if ($character->location)
+                            <dt class="col-4 col-lg-3">Home</dt>
+                            <dd class="col-8 col-lg-9">{!! $character->location !!}</dd>
+                        @endif
+                        @if ($character->currentFaction)
+                            <dt class="col-4 col-lg-3">Faction</dt>
+                            <dd class="col-8 col-lg-9">{!! $character->currentFaction !!}{!! $character->factionRank ? ' (' . $character->factionRank->displayName . ')' : '' !!}</dd>
+                        @endif
                     </dl>
                 </div>
             </div>

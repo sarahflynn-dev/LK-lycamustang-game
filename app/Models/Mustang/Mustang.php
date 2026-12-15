@@ -13,6 +13,7 @@ use App\Models\Rarity;
 use App\Models\Submission\Submission;
 use App\Models\Submission\SubmissionMustang;
 use App\Models\Trade;
+use App\Models\Traits\HasWorldHome;
 use App\Models\Traits\Likeable;
 use App\Models\Traits\WearsEquipment;
 use App\Models\User\User;
@@ -22,7 +23,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
 
 class Mustang extends Model {
-    use Likeable, SoftDeletes, WearsEquipment;
+    use HasWorldHome, Likeable, SoftDeletes, WearsEquipment;
+
+    /**
+     * World Expansion type (see HasWorldHome).
+     *
+     * @return string
+     */
+    public function worldType() {
+        return 'character';
+    }
 
     /**
      * The attributes that are mass assignable.
