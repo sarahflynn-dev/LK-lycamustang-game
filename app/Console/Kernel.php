@@ -35,6 +35,8 @@ class Kernel extends ConsoleKernel {
             ->monthly();
         $schedule->command('update-timed-daily')
             ->everyMinute();
+        $schedule->command('reward-ranks')
+            ->daily()->withoutOverlapping();
     }
 
     /**

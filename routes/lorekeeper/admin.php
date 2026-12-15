@@ -13,6 +13,15 @@ Route::get('/', 'HomeController@getIndex');
 
 Route::get('logs', 'HomeController@getLogs');
 Route::group(['middleware' => 'admin'], function () {
+    // Rank Rewards extension
+    Route::get('rank-rewards', 'RankRewardController@getIndex');
+    Route::get('rank-rewards/create', 'RankRewardController@getCreateRankReward');
+    Route::post('rank-rewards/create', 'RankRewardController@postCreateEditRankReward');
+    Route::get('rank-rewards/edit/{id}', 'RankRewardController@getEditRankReward')->whereNumber('id');
+    Route::post('rank-rewards/edit/{id}', 'RankRewardController@postCreateEditRankReward')->whereNumber('id');
+    Route::get('rank-rewards/delete/{id}', 'RankRewardController@getDeleteRankReward')->whereNumber('id');
+    Route::post('rank-rewards/delete/{id}', 'RankRewardController@postDeleteRankReward')->whereNumber('id');
+
     Route::get('staff-reward-settings', 'HomeController@getStaffRewardSettings');
     Route::post('staff-reward-settings/{key}', 'HomeController@postEditStaffRewardSetting');
 });

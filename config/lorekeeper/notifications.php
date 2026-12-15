@@ -451,4 +451,11 @@ return [
         'message' => 'It\'s your birthday this month, {user_name}! A gift has been left in your inventory. (<a href="{url}">View Inventory</a>)',
         'url'     => 'inventory',
     ],
+
+    // RANK_REWARD (Rank Rewards extension)
+    1107 => [
+        'name'    => 'Rank Reward',
+        'message' => 'You received rewards for being in the {rank_name} rank: {rewards}. (<a href="{url}">View Inventory</a>)',
+        'url'     => 'inventory',
+    ],
 ];
