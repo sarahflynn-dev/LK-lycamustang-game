@@ -24,7 +24,7 @@ class ShowcaseService extends Service {
      * @param array                 $data
      * @param \App\Models\User\User $user
      *
-     * @return Showcase|bool
+     * @return bool|Showcase
      */
     public function createShowcase($data, $user) {
         DB::beginTransaction();
@@ -60,7 +60,7 @@ class ShowcaseService extends Service {
      * @param array                 $data
      * @param \App\Models\User\User $user
      *
-     * @return Showcase|bool
+     * @return bool|Showcase
      */
     public function updateShowcase($showcase, $data, $user) {
         DB::beginTransaction();
@@ -277,6 +277,15 @@ class ShowcaseService extends Service {
 
     /**
      * Writes an item log.
+     *
+     * @param mixed $senderId
+     * @param mixed $senderType
+     * @param mixed $recipientId
+     * @param mixed $recipientType
+     * @param mixed $type
+     * @param mixed $data
+     * @param mixed $itemId
+     * @param mixed $quantity
      */
     private function log($senderId, $senderType, $recipientId, $recipientType, $type, $data, $itemId, $quantity) {
         if (!(new InventoryManager)->createLog($senderId, $senderType, $recipientId, $recipientType, null, $type, $data, $itemId, $quantity)) {

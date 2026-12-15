@@ -46,13 +46,6 @@ class Daily extends Model {
     ];
 
     /**
-     * The timeframes a daily can use.
-     *
-     * @var array
-     */
-    public const TIMEFRAMES = ['daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly', 'yearly' => 'Yearly'];
-
-    /**
      * Validation rules for creation.
      *
      * @var array
@@ -349,4 +342,11 @@ class Daily extends Model {
             default   => $date->copy()->addDays($count),
         };
     }
+
+    /**
+     * The timeframes a daily can use.
+     *
+     * @var array
+     */
+    public const TIMEFRAMES = ['daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly', 'yearly' => 'Yearly'];
 }

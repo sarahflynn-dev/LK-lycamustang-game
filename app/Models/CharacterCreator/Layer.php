@@ -29,17 +29,6 @@ class Layer extends Model {
     protected $table = 'character_creator_layer';
 
     /**
-     * Layer types.
-     *
-     * @var array
-     */
-    public const TYPES = [
-        'color'  => 'Colour (members pick its colour)',
-        'detail' => 'Detail / marking (members pick one, and its colour)',
-        'lines'  => 'Lines (always on top, one per option)',
-    ];
-
-    /**
      * Validation rules for creating and updating.
      *
      * @var array
@@ -93,4 +82,15 @@ class Layer extends Model {
     public function getImageUrlAttribute() {
         return $this->image_hash ? asset($this->imageDirectory.'/'.$this->imageFileName) : null;
     }
+
+    /**
+     * Layer types.
+     *
+     * @var array
+     */
+    public const TYPES = [
+        'color'  => 'Colour (members pick its colour)',
+        'detail' => 'Detail / marking (members pick one, and its colour)',
+        'lines'  => 'Lines (always on top, one per option)',
+    ];
 }

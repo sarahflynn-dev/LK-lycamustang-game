@@ -39,11 +39,6 @@ class DistributeBirthdayRewards extends Command {
     protected $description = 'Gives this month\'s birthday users the birthday item.';
 
     /**
-     * The log type the gifts are recorded under.
-     */
-    public const LOG_TYPE = 'Birthday Reward';
-
-    /**
      * Execute the console command.
      */
     public function handle() {
@@ -94,4 +89,9 @@ class DistributeBirthdayRewards extends Command {
 
         return 0;
     }
+
+    /**
+     * The log type the gifts are recorded under.
+     */
+    public const LOG_TYPE = 'Birthday Reward';
 }

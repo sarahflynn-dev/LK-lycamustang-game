@@ -35,7 +35,7 @@ class CharacterCreatorService extends Service {
      * @param array                 $data
      * @param \App\Models\User\User $user
      *
-     * @return CharacterCreator|bool
+     * @return bool|CharacterCreator
      */
     public function saveCreator($creator, $data, $user) {
         DB::beginTransaction();
@@ -147,7 +147,7 @@ class CharacterCreatorService extends Service {
      * @param CharacterCreator $creator
      * @param array            $data
      *
-     * @return LayerGroup|bool
+     * @return bool|LayerGroup
      */
     public function saveGroup($group, $creator, $data) {
         DB::beginTransaction();
@@ -223,7 +223,7 @@ class CharacterCreatorService extends Service {
      * @param LayerGroup       $group
      * @param array            $data
      *
-     * @return LayerOption|bool
+     * @return bool|LayerOption
      */
     public function saveOption($option, $group, $data) {
         DB::beginTransaction();
@@ -297,7 +297,7 @@ class CharacterCreatorService extends Service {
      * @param LayerOption $option
      * @param array       $data
      *
-     * @return Layer|bool
+     * @return bool|Layer
      */
     public function saveLayer($layer, $option, $data) {
         DB::beginTransaction();

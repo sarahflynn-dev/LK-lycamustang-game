@@ -196,35 +196,6 @@ class CharacterController extends Controller {
     }
 
     /**
-     * Finds a character the user may edit.
-     *
-     * @param int $id
-     *
-     * @return Character
-     */
-    private function findEditable($id) {
-        $character = Character::find($id);
-        abort_unless($character && $character->canEdit(Auth::user()), 404);
-
-        return $character;
-    }
-
-    /**
-     * Returns to the form with the service's errors.
-     *
-     * @param CharacterService $service
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    private function backWithErrors($service) {
-        foreach ($service->errors()->getMessages()['error'] as $error) {
-            flash($error)->error();
-        }
-
-        return redirect()->back()->withInput();
-    }
-
-    /**
      * Likes a handler (Likes extension).
      *
      * @param int $id
@@ -273,5 +244,34 @@ class CharacterController extends Controller {
             'type'    => $type,
             'entries' => $query->paginate(24)->appends($request->query()),
         ]);
+    }
+
+    /**
+     * Finds a character the user may edit.
+     *
+     * @param int $id
+     *
+     * @return Character
+     */
+    private function findEditable($id) {
+        $character = Character::find($id);
+        abort_unless($character && $character->canEdit(Auth::user()), 404);
+
+        return $character;
+    }
+
+    /**
+     * Returns to the form with the service's errors.
+     *
+     * @param CharacterService $service
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function backWithErrors($service) {
+        foreach ($service->errors()->getMessages()['error'] as $error) {
+            flash($error)->error();
+        }
+
+        return redirect()->back()->withInput();
     }
 }

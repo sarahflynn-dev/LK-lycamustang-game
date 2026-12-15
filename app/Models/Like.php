@@ -37,8 +37,6 @@ class Like extends Model {
      */
     public $timestamps = true;
 
-    public const UPDATED_AT = null;
-
     /**********************************************************************************************
 
         RELATIONS
@@ -58,4 +56,6 @@ class Like extends Model {
     public function likeable() {
         return $this->morphTo();
     }
+
+    public const UPDATED_AT = null;
 }

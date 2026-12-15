@@ -6,21 +6,6 @@ use App\Models\Model;
 use App\Models\User\User;
 
 class CreatorResult extends Model {
-    /*
-    |--------------------------------------------------------------------------
-    | Character Creator Result
-    |--------------------------------------------------------------------------
-    |
-    | A finished picture a member made, which they can download or use on one
-    | of their characters.
-    |
-    */
-
-    /**
-     * How many pictures each member keeps. Older ones are deleted.
-     */
-    public const KEEP = 20;
-
     /**
      * The attributes that are mass assignable.
      *
@@ -85,4 +70,18 @@ class CreatorResult extends Model {
     public function getLabelAttribute() {
         return ($this->creator ? $this->creator->name : 'Character Creator').', '.$this->created_at->format('j M Y, H:i');
     }
+    /*
+    |--------------------------------------------------------------------------
+    | Character Creator Result
+    |--------------------------------------------------------------------------
+    |
+    | A finished picture a member made, which they can download or use on one
+    | of their characters.
+    |
+    */
+
+    /**
+     * How many pictures each member keeps. Older ones are deleted.
+     */
+    public const KEEP = 20;
 }

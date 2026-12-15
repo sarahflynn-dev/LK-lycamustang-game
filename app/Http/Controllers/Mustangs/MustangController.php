@@ -574,6 +574,25 @@ class MustangController extends Controller {
     }
 
     /**
+     * Likes a mustang (Likes extension).
+     *
+     * @param string $slug
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postLike(LikeService $service, $slug) {
+        if ($service->like($this->mustang, Auth::user())) {
+            flash('Mustang '.__('likes.liked').'!')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Transfers inventory items back to a user.
      *
      * @param App\Services\InventoryManager $service
@@ -625,25 +644,6 @@ class MustangController extends Controller {
     private function postDelete(Request $request, InventoryManager $service) {
         if ($service->deleteStack($this->mustang, MustangItem::find($request->get('ids')), $request->get('quantities'), Auth::user())) {
             flash('Item deleted successfully.')->success();
-        } else {
-            foreach ($service->errors()->getMessages()['error'] as $error) {
-                flash($error)->error();
-            }
-        }
-
-        return redirect()->back();
-    }
-
-    /**
-     * Likes a mustang (Likes extension).
-     *
-     * @param string $slug
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function postLike(LikeService $service, $slug) {
-        if ($service->like($this->mustang, Auth::user())) {
-            flash('Mustang '.__('likes.liked').'!')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();

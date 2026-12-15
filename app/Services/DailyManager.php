@@ -22,7 +22,7 @@ class DailyManager extends Service {
      * moves the user's progress on and gives the reward, all or nothing.
      *
      * @param \App\Models\Daily\Daily $daily
-     * @param \App\Models\User\User   $user
+     * @param User                    $user
      *
      * @return array|null ['assets' => what was given, 'segment' => the wheel segment, if a wheel]
      */
@@ -99,8 +99,8 @@ class DailyManager extends Service {
     /**
      * Whether the timer lets the user collect now.
      *
-     * @param \App\Models\Daily\Daily           $daily
-     * @param \App\Models\Daily\DailyTimer|null $timer
+     * @param \App\Models\Daily\Daily $daily
+     * @param DailyTimer|null         $timer
      *
      * @return bool
      */
@@ -119,8 +119,8 @@ class DailyManager extends Service {
     /**
      * When the user can collect next, or null if they can collect now (or never again).
      *
-     * @param \App\Models\Daily\Daily           $daily
-     * @param \App\Models\Daily\DailyTimer|null $timer
+     * @param \App\Models\Daily\Daily $daily
+     * @param DailyTimer|null         $timer
      *
      * @return Carbon|null
      */
@@ -135,8 +135,8 @@ class DailyManager extends Service {
     /**
      * Whether a daily that doesn't loop has been collected all the way through.
      *
-     * @param \App\Models\Daily\Daily           $daily
-     * @param \App\Models\Daily\DailyTimer|null $timer
+     * @param \App\Models\Daily\Daily $daily
+     * @param DailyTimer|null         $timer
      *
      * @return bool
      */
@@ -147,8 +147,8 @@ class DailyManager extends Service {
     /**
      * The step the user moves to when they collect.
      *
-     * @param \App\Models\Daily\Daily      $daily
-     * @param \App\Models\Daily\DailyTimer $timer
+     * @param \App\Models\Daily\Daily $daily
+     * @param DailyTimer              $timer
      *
      * @return int
      */

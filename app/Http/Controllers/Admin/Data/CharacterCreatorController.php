@@ -182,28 +182,6 @@ class CharacterCreatorController extends Controller {
     }
 
     /**
-     * Creates or edits a group.
-     *
-     * @param int|null $creatorId
-     * @param int|null $id
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    private function postCreateEditGroup(Request $request, CharacterCreatorService $service, $creatorId, $id) {
-        $request->validate(LayerGroup::$rules);
-        $group = $id ? LayerGroup::findOrFail($id) : null;
-        $creator = $group ? $group->creator : CharacterCreator::findOrFail($creatorId);
-
-        if ($saved = $service->saveGroup($group, $creator, $request->only(['name', 'description', 'is_mandatory']))) {
-            flash('Layer group '.($id ? 'updated' : 'created').' successfully.')->success();
-
-            return redirect()->to($saved->editUrl);
-        }
-
-        return $this->flashErrors($service);
-    }
-
-    /**
      * Gets the delete layer group modal.
      *
      * @param int $id
@@ -304,28 +282,6 @@ class CharacterCreatorController extends Controller {
      */
     public function postEditOption(Request $request, CharacterCreatorService $service, $id) {
         return $this->postCreateEditOption($request, $service, null, $id);
-    }
-
-    /**
-     * Creates or edits a option.
-     *
-     * @param int|null $groupId
-     * @param int|null $id
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    private function postCreateEditOption(Request $request, CharacterCreatorService $service, $groupId, $id) {
-        $request->validate(LayerOption::$rules);
-        $option = $id ? LayerOption::findOrFail($id) : null;
-        $group = $option ? $option->layerGroup : LayerGroup::findOrFail($groupId);
-
-        if ($saved = $service->saveOption($option, $group, $request->only(['name', 'description']))) {
-            flash('Layer option '.($id ? 'updated' : 'created').' successfully.')->success();
-
-            return redirect()->to($saved->editUrl);
-        }
-
-        return $this->flashErrors($service);
     }
 
     /**
@@ -430,6 +386,64 @@ class CharacterCreatorController extends Controller {
     }
 
     /**
+     * Sorts an option's layers.
+     *
+     * @param int $optionId
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postSortLayers(Request $request, CharacterCreatorService $service, $optionId) {
+        $service->sortLayers(LayerOption::findOrFail($optionId), $request->get('sort'));
+        flash('Layer order updated successfully.')->success();
+
+        return redirect()->back();
+    }
+
+    /**
+     * Creates or edits a group.
+     *
+     * @param int|null $creatorId
+     * @param int|null $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function postCreateEditGroup(Request $request, CharacterCreatorService $service, $creatorId, $id) {
+        $request->validate(LayerGroup::$rules);
+        $group = $id ? LayerGroup::findOrFail($id) : null;
+        $creator = $group ? $group->creator : CharacterCreator::findOrFail($creatorId);
+
+        if ($saved = $service->saveGroup($group, $creator, $request->only(['name', 'description', 'is_mandatory']))) {
+            flash('Layer group '.($id ? 'updated' : 'created').' successfully.')->success();
+
+            return redirect()->to($saved->editUrl);
+        }
+
+        return $this->flashErrors($service);
+    }
+
+    /**
+     * Creates or edits a option.
+     *
+     * @param int|null $groupId
+     * @param int|null $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function postCreateEditOption(Request $request, CharacterCreatorService $service, $groupId, $id) {
+        $request->validate(LayerOption::$rules);
+        $option = $id ? LayerOption::findOrFail($id) : null;
+        $group = $option ? $option->layerGroup : LayerGroup::findOrFail($groupId);
+
+        if ($saved = $service->saveOption($option, $group, $request->only(['name', 'description']))) {
+            flash('Layer option '.($id ? 'updated' : 'created').' successfully.')->success();
+
+            return redirect()->to($saved->editUrl);
+        }
+
+        return $this->flashErrors($service);
+    }
+
+    /**
      * Creates or edits a layer.
      *
      * @param int|null $optionId
@@ -454,20 +468,6 @@ class CharacterCreatorController extends Controller {
         }
 
         return $this->flashErrors($service);
-    }
-
-    /**
-     * Sorts an option's layers.
-     *
-     * @param int $optionId
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function postSortLayers(Request $request, CharacterCreatorService $service, $optionId) {
-        $service->sortLayers(LayerOption::findOrFail($optionId), $request->get('sort'));
-        flash('Layer order updated successfully.')->success();
-
-        return redirect()->back();
     }
 
     /**********************************************************************************************

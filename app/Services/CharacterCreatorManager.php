@@ -27,7 +27,7 @@ class CharacterCreatorManager extends Service {
      * @param array            $choices group id => [option, colors[layer id], marking, marking_color]
      * @param User             $user
      *
-     * @return CreatorResult|bool
+     * @return bool|CreatorResult
      */
     public function createResult($creator, $choices, $user) {
         DB::beginTransaction();

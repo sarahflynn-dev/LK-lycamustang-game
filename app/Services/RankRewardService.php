@@ -22,10 +22,10 @@ class RankRewardService extends Service {
     /**
      * Creates a rank reward. Its first payout is at the start of the next period.
      *
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param array $data
+     * @param User  $user
      *
-     * @return RankReward|bool
+     * @return bool|RankReward
      */
     public function createRankReward($data, $user) {
         DB::beginTransaction();
@@ -45,11 +45,11 @@ class RankRewardService extends Service {
     /**
      * Updates a rank reward.
      *
-     * @param RankReward            $reward
-     * @param array                 $data
-     * @param \App\Models\User\User $user
+     * @param RankReward $reward
+     * @param array      $data
+     * @param User       $user
      *
-     * @return RankReward|bool
+     * @return bool|RankReward
      */
     public function updateRankReward($reward, $data, $user) {
         DB::beginTransaction();
@@ -74,8 +74,8 @@ class RankRewardService extends Service {
     /**
      * Deletes a rank reward.
      *
-     * @param RankReward            $reward
-     * @param \App\Models\User\User $user
+     * @param RankReward $reward
+     * @param User       $user
      *
      * @return bool
      */

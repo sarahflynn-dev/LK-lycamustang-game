@@ -17,7 +17,7 @@ class LikeService extends Service {
     /**
      * Likes a mustang or handler.
      *
-     * @param \App\Models\Mustang\Mustang|\App\Models\Character\Character $likeable
+     * @param \App\Models\Character\Character|\App\Models\Mustang\Mustang $likeable
      * @param \App\Models\User\User                                       $user
      *
      * @return bool

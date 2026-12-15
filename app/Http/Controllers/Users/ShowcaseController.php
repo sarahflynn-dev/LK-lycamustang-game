@@ -167,13 +167,13 @@ class ShowcaseController extends Controller {
         $showcases = Showcase::where('user_id', Auth::user()->id)->orderBy('sort', 'DESC')->pluck('name', 'id');
 
         return view('home.quickstock_showcase', [
-            'user'            => Auth::user(),
-            'item_filter'     => Item::orderBy('name')->released()->get()->keyBy('id'),
-            'items'           => Item::orderBy('name')->released()->pluck('name', 'id'),
-            'inventory'       => UserItem::with('item')->whereNull('deleted_at')->where('count', '>', 0)->where('user_id', Auth::user()->id)->get(),
-            'page'            => 'quickstock-showcase',
-            'categories'      => ItemCategory::orderBy('sort', 'DESC')->get(),
-            'showcaseOptions' => $showcases,
+            'user'             => Auth::user(),
+            'item_filter'      => Item::orderBy('name')->released()->get()->keyBy('id'),
+            'items'            => Item::orderBy('name')->released()->pluck('name', 'id'),
+            'inventory'        => UserItem::with('item')->whereNull('deleted_at')->where('count', '>', 0)->where('user_id', Auth::user()->id)->get(),
+            'page'             => 'quickstock-showcase',
+            'categories'       => ItemCategory::orderBy('sort', 'DESC')->get(),
+            'showcaseOptions'  => $showcases,
             'selectedShowcase' => $showcases->has($request->get('showcase')) ? (int) $request->get('showcase') : null,
         ]);
     }

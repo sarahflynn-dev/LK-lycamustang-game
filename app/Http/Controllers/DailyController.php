@@ -58,7 +58,7 @@ class DailyController extends Controller {
      *
      * @param int $id
      *
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
     public function postRoll(Request $request, DailyManager $service, $id) {
         $daily = Daily::where('is_active', 1)->with('wheel', 'currency', 'rewards')->findOrFail($id);

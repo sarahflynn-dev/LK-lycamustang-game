@@ -37,17 +37,6 @@ class RankReward extends Model {
     ];
 
     /**
-     * How often a reward is given.
-     *
-     * @var array
-     */
-    public const TIMES = [
-        1 => 'Every Day',
-        2 => 'Every Week',
-        3 => 'Every Month',
-    ];
-
-    /**
      * Validation rules for creating and updating.
      *
      * @var array
@@ -177,4 +166,15 @@ class RankReward extends Model {
     public function isDue($now = null) {
         return $this->is_active && (!$this->last_rewarded_at || $this->last_rewarded_at->lt($this->periodStart($now)));
     }
+
+    /**
+     * How often a reward is given.
+     *
+     * @var array
+     */
+    public const TIMES = [
+        1 => 'Every Day',
+        2 => 'Every Week',
+        3 => 'Every Month',
+    ];
 }

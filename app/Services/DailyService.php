@@ -23,7 +23,7 @@ class DailyService extends Service {
      *
      * @param array $data
      *
-     * @return Daily|bool
+     * @return bool|Daily
      */
     public function createDaily($data) {
         DB::beginTransaction();
@@ -58,7 +58,7 @@ class DailyService extends Service {
      * @param Daily $daily
      * @param array $data
      *
-     * @return Daily|bool
+     * @return bool|Daily
      */
     public function updateDaily($daily, $data) {
         DB::beginTransaction();
@@ -166,7 +166,7 @@ class DailyService extends Service {
         $data['is_loop'] = isset($data['is_loop']) || $daily->type == 'Wheel';
         $data['is_timed_daily'] = isset($data['is_timed_daily']);
         $data['fee'] = (int) ($data['fee'] ?? 0);
-        $data['currency_id'] = $data['currency_id'] ?? null;
+        $data['currency_id'] ??= null;
         if (!$data['is_timed_daily']) {
             $data['start_at'] = null;
             $data['end_at'] = null;

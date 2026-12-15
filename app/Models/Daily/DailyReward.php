@@ -25,13 +25,6 @@ class DailyReward extends Model {
      */
     protected $table = 'daily_rewards';
 
-    /**
-     * The kinds of reward a daily can give.
-     *
-     * @var array
-     */
-    public const TYPES = ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Raffle' => 'Raffle Ticket'];
-
     /**********************************************************************************************
 
         RELATIONS
@@ -79,4 +72,11 @@ class DailyReward extends Model {
     public function getRewardNameAttribute() {
         return $this->reward?->name ?? 'Deleted '.strtolower(self::TYPES[$this->rewardable_type] ?? 'reward');
     }
+
+    /**
+     * The kinds of reward a daily can give.
+     *
+     * @var array
+     */
+    public const TYPES = ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Raffle' => 'Raffle Ticket'];
 }
