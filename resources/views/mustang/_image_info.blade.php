@@ -4,7 +4,10 @@
         <div class="card-header">
             @if (!empty($showStats))
                 {{-- Name: Registered Name (Temperament Sex) --}}
-                @php $bioMustang = $image->mustang; $bioTraits = trim($bioMustang->temperament . ' ' . $bioMustang->sex); @endphp
+                @php
+                    $bioMustang = $image->mustang;
+                    $bioTraits = trim($bioMustang->temperament . ' ' . $bioMustang->sex);
+                @endphp
                 <div class="mustang-bio-title">
                     @if ($bioMustang->name && !$bioMustang->is_geno)
                         <span class="mustang-bio-name">{{ $bioMustang->name }}:</span>
@@ -65,12 +68,12 @@
                 @endif
                 {{-- Species is hidden from view. Change false to true to show it again. --}}
                 @if (false)
-                <div class="row no-gutters">
-                    <div class="col-5">
-                        <h5>Species</h5>
+                    <div class="row no-gutters">
+                        <div class="col-5">
+                            <h5>Species</h5>
+                        </div>
+                        <div class="col-7 pl-1">{!! $image->species_id ? $image->species->displayName : 'None' !!}</div>
                     </div>
-                    <div class="col-7 pl-1">{!! $image->species_id ? $image->species->displayName : 'None' !!}</div>
-                </div>
                 @endif
                 @if ($image->subtype_id)
                     <div class="row no-gutters">
@@ -82,7 +85,12 @@
                 @endif
                 @if (!empty($showStats))
                     {{-- The background behind the art (applied by the owner, or by staff in Edit Traits), linked to its item page --}}
-                    @php $bgItem = $image->mustang->background()->with('stack.item')->first()?->stack?->item; @endphp
+                    @php
+                        $bgItem = $image->mustang
+                            ->background()
+                            ->with('stack.item')
+                            ->first()?->stack?->item;
+                    @endphp
                     <div class="row no-gutters">
                         <div class="col-5">
                             <h5>Background</h5>
@@ -98,70 +106,70 @@
                 @endif
                 {{-- Rarity is hidden from view. Change false to true to show it again. --}}
                 @if (false)
-                <div class="row no-gutters">
-                    <div class="col-5">
-                        <h5>Rarity</h5>
+                    <div class="row no-gutters">
+                        <div class="col-5">
+                            <h5>Rarity</h5>
+                        </div>
+                        <div class="col-7 pl-1">{!! $image->rarity_id ? $image->rarity->displayName : 'None' !!}</div>
                     </div>
-                    <div class="col-7 pl-1">{!! $image->rarity_id ? $image->rarity->displayName : 'None' !!}</div>
-                </div>
                 @endif
 
                 {{-- Traits are hidden from view. Change false to true to show them again. --}}
                 @if (false)
-                <div class="mb-3">
-                    <div>
-                        <h5>Traits</h5>
-                    </div>
-                    @if (config('lorekeeper.extensions.traits_by_category'))
+                    <div class="mb-3">
                         <div>
-                            @php
-                                $traitgroup = $image
+                            <h5>Traits</h5>
+                        </div>
+                        @if (config('lorekeeper.extensions.traits_by_category'))
+                            <div>
+                                @php
+                                    $traitgroup = $image
+                                        ->features()
+                                        ->get()
+                                        ->groupBy('feature_category_id');
+                                @endphp
+                                @if ($image->features()->count())
+                                    @foreach ($traitgroup as $key => $group)
+                                        <div class="mb-2">
+                                            @if ($key)
+                                                <strong>{!! $group->first()->feature->category->displayName !!}:</strong>
+                                            @else
+                                                <strong>Miscellaneous:</strong>
+                                            @endif
+                                            @foreach ($group as $feature)
+                                                <div class="ml-md-2">{!! $feature->feature->displayName !!} @if ($feature->data)
+                                                        ({{ $feature->data }})
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div>No traits listed.</div>
+                                @endif
+                            </div>
+                        @else
+                            <div>
+                                <?php $features = $image
                                     ->features()
-                                    ->get()
-                                    ->groupBy('feature_category_id');
-                            @endphp
-                            @if ($image->features()->count())
-                                @foreach ($traitgroup as $key => $group)
-                                    <div class="mb-2">
-                                        @if ($key)
-                                            <strong>{!! $group->first()->feature->category->displayName !!}:</strong>
-                                        @else
-                                            <strong>Miscellaneous:</strong>
-                                        @endif
-                                        @foreach ($group as $feature)
-                                            <div class="ml-md-2">{!! $feature->feature->displayName !!} @if ($feature->data)
+                                    ->with('feature.category')
+                                    ->get(); ?>
+                                @if ($features->count())
+                                    @foreach ($features as $feature)
+                                        <div>
+                                            @if ($feature->feature->feature_category_id)
+                                                <strong>{!! $feature->feature->category->displayName !!}:</strong>
+                                                @endif {!! $feature->feature->displayName !!} @if ($feature->data)
                                                     ({{ $feature->data }})
                                                 @endif
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endforeach
-                            @else
-                                <div>No traits listed.</div>
-                            @endif
-                        </div>
-                    @else
-                        <div>
-                            <?php $features = $image
-                                ->features()
-                                ->with('feature.category')
-                                ->get(); ?>
-                            @if ($features->count())
-                                @foreach ($features as $feature)
-                                    <div>
-                                        @if ($feature->feature->feature_category_id)
-                                            <strong>{!! $feature->feature->category->displayName !!}:</strong>
-                                            @endif {!! $feature->feature->displayName !!} @if ($feature->data)
-                                                ({{ $feature->data }})
-                                            @endif
-                                    </div>
-                                @endforeach
-                            @else
-                                <div>No traits listed.</div>
-                            @endif
-                        </div>
-                    @endif
-                </div>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div>No traits listed.</div>
+                                @endif
+                            </div>
+                        @endif
+                    </div>
                 @endif
                 <div class="info-pills">
                     @if (!empty($showStats))

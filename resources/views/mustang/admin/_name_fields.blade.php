@@ -10,9 +10,9 @@
         {!! Form::text('registered_name', $mustang?->registered_name, ['class' => 'form-control', 'maxlength' => 100]) !!}
     </div>
     @if ($withHeight)
-    <div class="col-md-3 form-group">
-        {!! Form::label('height', 'Height') !!} {!! add_help('In hands. The number after the dot is inches, so 15.3hh is followed by 16.0hh. Only staff can change this.') !!}
-        {!! Form::select('height', App\Models\Mustang\Mustang::heights(), $mustang?->height, ['class' => 'form-control', 'placeholder' => 'Select Height', 'required']) !!}
-    </div>
+        <div class="col-md-3 form-group">
+            {!! Form::label('height', 'Height') !!} {!! add_help('In hands. The number after the dot is inches, so 15.3hh is followed by 16.0hh. Only staff can change this.') !!}
+            {!! Form::select('height', App\Models\Mustang\Mustang::heights(), $mustang?->height, ['class' => 'form-control', 'placeholder' => 'Select Height', 'required']) !!}
+        </div>
     @endif
 </div>

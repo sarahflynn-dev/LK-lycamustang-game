@@ -16,7 +16,8 @@
         {!! Form::file('background_image', ['class' => 'custom-file-input', 'accept' => 'image/png,image/jpeg,image/webp'] + ($image ? [] : ['required'])) !!}
     </div>
     @if ($fits == 'mustang')
-        <div class="text-muted">PNG, JPG or WebP, up to 20MB. Must be exactly {{ App\Models\Mustang\MustangImage::ART_WIDTH }} x {{ App\Models\Mustang\MustangImage::ART_HEIGHT }} pixels, the same as mustang artwork. Keep the ground along the bottom edge, as the top and sides are cropped in thumbnails.</div>
+        <div class="text-muted">PNG, JPG or WebP, up to 20MB. Must be exactly {{ App\Models\Mustang\MustangImage::ART_WIDTH }} x {{ App\Models\Mustang\MustangImage::ART_HEIGHT }} pixels, the same as mustang artwork. Keep the ground along the bottom
+            edge, as the top and sides are cropped in thumbnails.</div>
     @else
         <div class="text-muted">PNG, JPG or WebP, up to 8MB. Portrait works best, such as 1500px x 2000px. Keep the ground along the bottom edge, as the top and sides are cropped to fit.</div>
     @endif

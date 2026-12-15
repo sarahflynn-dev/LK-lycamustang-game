@@ -7,8 +7,7 @@
                     breed.</strong><br>
                 Any association to existing breeds, locations, or ARPGs are not intended.<br>
                 STUDIO Z Creative Works LLC<br>
-                <a
-                    href="mailto:{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}">{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}</a>
+                <a href="mailto:{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}">{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}</a>
             </p>
         </div>
 
@@ -62,5 +61,5 @@
 </div>
 
 @if (config('lorekeeper.extensions.scroll_to_top'))
-@include('widgets/_scroll_to_top')
+    @include('widgets/_scroll_to_top')
 @endif

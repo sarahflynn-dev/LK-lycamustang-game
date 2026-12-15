@@ -85,7 +85,10 @@
                 <div class="tab-pane fade" id="background">
                     @php
                         $wearer = $mustang;
-                        $applied = $mustang->background()->with('stack.item')->first();
+                        $applied = $mustang
+                            ->background()
+                            ->with('stack.item')
+                            ->first();
                         $isOwner = Auth::check() && Auth::user()->id == $mustang->user_id;
                         $canManage = $isOwner || (Auth::check() && Auth::user()->hasPower('manage_mustangs'));
                     @endphp
@@ -115,7 +118,6 @@
             @endif
         </div>
     </div>
-
 @endsection
 
 @section('scripts')

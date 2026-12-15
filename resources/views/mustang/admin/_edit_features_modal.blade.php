@@ -24,7 +24,12 @@
 @if ($image->mustang->canWear)
     <div class="form-group">
         {!! Form::label('background_item_id', 'Background') !!} {!! add_help('The background behind the art, the same one the owner can apply from their inventory. None takes it off and gives it back to them. Other choices are backgrounds the owner has spare.') !!}
-        {!! Form::select('background_item_id', $backgrounds, $image->mustang->background()->with('stack')->first()?->stack?->item_id, ['class' => 'form-control', 'placeholder' => 'None']) !!}
+        {!! Form::select(
+            'background_item_id',
+            $backgrounds,
+            $image->mustang->background()->with('stack')->first()?->stack?->item_id,
+            ['class' => 'form-control', 'placeholder' => 'None'],
+        ) !!}
     </div>
 @endif
 
