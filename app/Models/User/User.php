@@ -200,6 +200,13 @@ class User extends Authenticatable implements MustVerifyEmail {
     }
 
     /**
+     * Get the user's showcases (Showcases extension).
+     */
+    public function showcases() {
+        return $this->hasMany(\App\Models\Showcase\Showcase::class, 'user_id');
+    }
+
+    /**
      * Get all of the user's mustang bookmarks.
      */
     public function bookmarks() {

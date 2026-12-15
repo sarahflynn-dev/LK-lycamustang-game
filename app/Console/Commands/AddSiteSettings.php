@@ -73,6 +73,8 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('group_currency', 1, 'ID of the group currency to award from gallery submissions (if enabled).');
 
+        $this->addSiteSetting('user_showcase_limit', 1, 'How many showcases each user can make (0: no limit).');
+
         $this->addSiteSetting('likes_daily', 1, '0: Users can like a mustang or handler once. 1: Users can like again each day.');
 
         $this->addSiteSetting('likes_leaderboard', 1, '0: Hide the likes leaderboard. 1: Show it.');

@@ -81,6 +81,10 @@ Route::group(['prefix' => 'inventory', 'namespace' => 'Users'], function () {
     Route::post('consolidate', 'InventoryController@postConsolidateInventory');
 
     Route::get('selector', 'InventoryController@getSelector');
+
+    // Showcases extension
+    Route::get('quickstock-'.__('showcase.showcase'), 'ShowcaseController@getStockFromInventory');
+    Route::post('quickstock-'.__('showcase.showcase').'-items', 'ShowcaseController@postStockFromInventory');
 });
 
 Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
@@ -279,4 +283,20 @@ Route::group(['prefix' => 'comments', 'namespace' => 'Comments'], function () {
     Route::post('/{id}/feature', 'CommentController@feature')->name('comments.feature');
     Route::post('/{id}/like/{action}', 'CommentController@like')->name('comments.like');
     Route::get('/liked', 'CommentController@getLikedComments');
+});
+
+/**************************************************************************************************
+    Showcases (Showcases extension)
+**************************************************************************************************/
+
+Route::group(['prefix' => __('showcase.showcases'), 'namespace' => 'Users'], function () {
+    Route::get('/', 'ShowcaseController@getUserIndex');
+    Route::get('create', 'ShowcaseController@getCreateShowcase');
+    Route::post('create', 'ShowcaseController@postCreateEditShowcase');
+    Route::get('edit/{id}', 'ShowcaseController@getEditShowcase')->whereNumber('id');
+    Route::post('edit/{id}', 'ShowcaseController@postCreateEditShowcase')->whereNumber('id');
+    Route::get('delete/{id}', 'ShowcaseController@getDeleteShowcase')->whereNumber('id');
+    Route::post('delete/{id}', 'ShowcaseController@postDeleteShowcase')->whereNumber('id');
+    Route::post('sort', 'ShowcaseController@postSortShowcase');
+    Route::post('stock/{id}', 'ShowcaseController@postEditStock')->whereNumber('id');
 });

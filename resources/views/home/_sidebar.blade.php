@@ -10,6 +10,7 @@
         <div class="sidebar-item"><a href="{{ url('characters') }}" class="{{ set_active('characters*') }}"><i class="fas fa-users fa-fw" aria-hidden="true"></i>My Characters</a></div>
         <div class="sidebar-item"><a href="{{ url('inventory') }}" class="{{ set_active('inventory*') }}"><i class="fas fa-box-open fa-fw" aria-hidden="true"></i>Inventory</a></div>
         <div class="sidebar-item"><a href="{{ url('bank') }}" class="{{ set_active('bank*') }}"><i class="fas fa-wallet fa-fw" aria-hidden="true"></i>Wallet</a></div>
+        <div class="sidebar-item"><a href="{{ url(__('showcase.showcases')) }}" class="{{ set_active(__('showcase.showcases') . '*') }}"><i class="fas fa-trophy fa-fw" aria-hidden="true"></i>My {{ ucfirst(__('showcase.showcases')) }}</a></div>
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">Activity</div>

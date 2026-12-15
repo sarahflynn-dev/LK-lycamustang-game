@@ -967,3 +967,10 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 #dailyWheel{display:block;margin:0 auto;max-width:100%}
 #dailyWheel.can-spin{cursor:pointer}
 #dailyWheel.disabled{cursor:default}
+
+/* ===== SHOWCASES (Showcases extension) ===== */
+.showcase-card-image{display:flex;align-items:center;justify-content:center;height:140px;border-radius:.75rem;background:#fffaf3;border:1px solid rgba(125,111,103,.25);overflow:hidden}
+.showcase-card-image img{max-width:100%;max-height:140px}
+.showcase-card-image .fa-trophy{font-size:2.5rem;color:#c9b8a8}
+.showcase-card-image:hover{border-color:var(--lw-rust)}
+.showcase-no-image{opacity:.35;padding:.5rem 0}

@@ -62,6 +62,7 @@ Route::group(['prefix' => 'user', 'namespace' => 'Users'], function () {
 
     Route::get('{name}/currency-logs', 'UserController@getUserCurrencyLogs');
     Route::get('{name}/item-logs', 'UserController@getUserItemLogs');
+    Route::get('{name}/'.__('showcase.showcases'), 'UserController@getShowcases');
     Route::get('{name}/ownership', 'UserController@getUserOwnershipLogs');
     Route::get('{name}/submissions', 'UserController@getUserSubmissions');
 });
@@ -187,4 +188,10 @@ Route::group(['prefix' => 'gallery'], function () {
 **************************************************************************************************/
 Route::group(['prefix' => 'reports', 'namespace' => 'Users'], function () {
     Route::get('/bug-reports', 'ReportController@getBugIndex');
+});
+
+// Showcases extension
+Route::group(['prefix' => __('showcase.showcases')], function () {
+    Route::get(__('showcase.showcase').'-index', 'ShowcaseController@getIndex');
+    Route::get(__('showcase.showcase').'/{id}', 'ShowcaseController@getShowcase')->whereNumber('id');
 });

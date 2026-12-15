@@ -4,6 +4,7 @@ namespace App\Models\Item;
 
 use App\Models\Model;
 use App\Models\Mustang\Mustang;
+use App\Models\Showcase\Showcase;
 use App\Models\User\User;
 
 class ItemLog extends Model {
@@ -45,6 +46,9 @@ class ItemLog extends Model {
         if ($this->sender_type == 'User') {
             return $this->belongsTo(User::class, 'sender_id');
         }
+        if ($this->sender_type == 'Showcase') {
+            return $this->belongsTo(Showcase::class, 'sender_id');
+        }
 
         return $this->belongsTo(Mustang::class, 'sender_id');
     }
@@ -55,6 +59,9 @@ class ItemLog extends Model {
     public function recipient() {
         if ($this->recipient_type == 'User') {
             return $this->belongsTo(User::class, 'recipient_id');
+        }
+        if ($this->recipient_type == 'Showcase') {
+            return $this->belongsTo(Showcase::class, 'recipient_id');
         }
 
         return $this->belongsTo(Mustang::class, 'recipient_id');

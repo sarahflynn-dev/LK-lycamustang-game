@@ -8,6 +8,8 @@ use App\Models\Item\ItemCategory;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangDesignUpdate;
 use App\Models\Mustang\MustangItem;
+use App\Models\Showcase\Showcase;
+use App\Models\Showcase\ShowcaseStock;
 use App\Models\Submission\Submission;
 use App\Models\Trade;
 use App\Models\User\User;
@@ -184,6 +186,9 @@ class InventoryController extends Controller {
             $designUpdates = MustangDesignUpdate::where('user_id', $user->id)->whereNotNull('data')->get();
             $trades = Trade::where('sender_id', $user->id)->orWhere('recipient_id', $user->id)->get();
             $submissions = Submission::where('user_id', $user->id)->whereNotNull('data')->get();
+
+            // Items in the user's showcases (Showcases extension)
+            $showcaseItems = ShowcaseStock::with('showcase')->whereIn('showcase_id', Showcase::where('user_id', $user->id)->pluck('id'))->where('item_id', $item->id)->where('quantity', '>', 0)->get();
         }
 
         return view('home.account_search', [
@@ -195,6 +200,7 @@ class InventoryController extends Controller {
             'designUpdates'  => $item ? $designUpdates : null,
             'trades'         => $item ? $trades : null,
             'submissions'    => $item ? $submissions : null,
+            'showcaseItems'  => $item ? $showcaseItems : null,
         ]);
     }
 

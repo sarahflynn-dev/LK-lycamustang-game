@@ -25,7 +25,7 @@
     @if ($item)
         <h3>{{ $item->name }}</h3>
 
-        <p>You currently have {{ $userItems->pluck('count')->sum() + $mustangItems->pluck('count')->sum() }} of this item between your and your mustangs' inventories.</p>
+        <p>You currently have {{ $userItems->pluck('count')->sum() + $mustangItems->pluck('count')->sum() + $showcaseItems->sum('quantity') }} of this item between your and your mustangs' inventories and your {{ __('showcase.showcases') }}.</p>
 
         @if ($userItems->count())
             <h5>In Your Inventory:</h5>
@@ -105,6 +105,14 @@
                     <li>
                         <a href="{{ $item->mustang->url }}">{{ $item->mustang->fullName }}</a> has a stack of {{ $item->count }}
                     </li>
+                @endforeach
+            </ul>
+        @endif
+        @if ($showcaseItems->count())
+            <h5>In Your {{ ucfirst(__('showcase.showcases')) }}:</h5>
+            <ul>
+                @foreach ($showcaseItems as $item)
+                    <li>{!! $item->showcase->displayName !!} has a stack of {{ $item->quantity }}</li>
                 @endforeach
             </ul>
         @endif

@@ -14,6 +14,7 @@ use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangImage;
 use App\Models\Mustang\Sublist;
 use App\Models\User\User;
+use App\Models\Showcase\Showcase;
 use App\Models\User\UserCurrency;
 use App\Models\User\UserUpdateLog;
 use Illuminate\Http\Request;
@@ -271,6 +272,20 @@ class UserController extends Controller {
         return view('user.currency_logs', [
             'user' => $this->user,
             'logs' => $this->user->getCurrencyLogs(0),
+        ]);
+    }
+
+    /**
+     * Shows a user's showcases (Showcases extension).
+     *
+     * @param string $name
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getShowcases($name) {
+        return view('user.showcases', [
+            'user'      => $this->user,
+            'showcases' => Showcase::visible(Auth::user())->where('user_id', $this->user->id)->withSum('visibleStock', 'quantity')->orderBy('sort', 'DESC')->get(),
         ]);
     }
 

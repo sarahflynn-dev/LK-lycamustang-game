@@ -213,6 +213,9 @@
                             <a class="dropdown-item" href="{{ url('bank') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-wallet-01"></i>Wallet
                             </a>
+                            <a class="dropdown-item" href="{{ url(__('showcase.showcases')) }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-cabinet-01"></i>My {{ ucfirst(__('showcase.showcases')) }}
+                            </a>
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="{{ url('designs') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-swatch"></i>Designs
