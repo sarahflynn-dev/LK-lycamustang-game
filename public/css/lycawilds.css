@@ -876,3 +876,78 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 /* Icons on the member sidebar links, as on the admin sidebar */
 .sidebar .sidebar-item a > i, .sidebar .sidebar-header a > i { color: rgba(255, 239, 214, .85); font-size: 15px; margin-right: .75rem; width: 18px; }
 .sidebar .sidebar-item a.active > i, .sidebar .sidebar-header a > i { color: #fff; }
+
+/* NAV BAR FIT ***********************************************************************************/
+/* The full nav bar (992px and up) is at most 1240px wide. Its links are sized to stay on one line,
+   even when the bell, the sale tag and the mail count all show; a long username is cut short with "…" */
+@media (min-width: 992px) {
+    #headerNav .nav-link { white-space: nowrap; }
+    #headerNav .nav-username { display: inline-block; max-width: 6em; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
+    #headerNav #submitDropdown { margin: 0 .25rem; padding-left: .9rem; padding-right: .8rem; }
+}
+/* Desktops (1280px and up, the bar's full width) */
+@media (min-width: 1280px) {
+    #headerNav .nav-link { font-size: 14px; padding: .45rem .5rem; }
+    #headerNav .nav-link .hgi-stroke { font-size: 1.25em; }
+    #headerNav .nav-link .hugeicon svg { height: 1.25em; width: 1.25em; }
+}
+/* Small laptops and large tablets (1150–1279px) */
+@media (min-width: 1150px) and (max-width: 1279.98px) {
+    #headerNav.site-shell { padding-left: 12px; padding-right: 12px; }
+    #headerNav .navbar-brand { font-size: 1.15rem; gap: .4rem; margin-right: .5rem; }
+    #headerNav .navbar-wordmark { font-size: 1.25rem; }
+    #headerNav .nav-clock { font-size: 11px; margin-right: .5rem; }
+    #headerNav .nav-link { font-size: 13px; padding: .4rem .42rem; }
+    #headerNav .nav-link .hgi-stroke { font-size: 1.15em; margin-right: .2rem; }
+    #headerNav .nav-link .hugeicon svg { height: 1.15em; width: 1.15em; }
+    #headerNav .dropdown-toggle::after { margin-left: .2em; }
+}
+/* Tablets in landscape (992–1149px) */
+@media (min-width: 992px) and (max-width: 1149.98px) {
+    #headerNav.site-shell { padding-left: 8px; padding-right: 8px; }
+    #headerNav .navbar-brand { font-size: 1.1rem; gap: .35rem; margin-right: .4rem; }
+    #headerNav .navbar-wordmark { font-size: 1.05rem; }
+    #headerNav .nav-clock { font-size: 10px; margin-right: .25rem; }
+    #headerNav .nav-link { font-size: 12px; padding: .35rem .33rem; }
+    #headerNav .nav-link .hgi-stroke { font-size: 1.05em; margin-right: .15rem; }
+    #headerNav .nav-link .hugeicon svg { height: 1.05em; width: 1.05em; }
+    #headerNav .nav-link > .fas, #headerNav .nav-link > .fa-solid { font-size: .9em; }
+    #headerNav .dropdown-toggle::after { margin-left: .15em; }
+    #headerNav #submitDropdown { margin: 0 .2rem; padding-left: .65rem; padding-right: .6rem; }
+}
+/* Phones: a smaller wordmark and clock keep the menu button on the same line */
+@media (max-width: 575.98px) {
+    #headerNav.site-shell { padding-left: 12px; padding-right: 12px; }
+    #headerNav .navbar-brand { gap: .35rem; margin-right: .5rem; }
+    #headerNav .navbar-wordmark { font-size: 1.2rem; }
+    #headerNav .nav-clock { font-size: 10.5px; margin-right: auto; }
+    #headerNav .navbar-toggler { padding: .2rem .55rem; }
+}
+@media (max-width: 359.98px) {
+    #headerNav.site-shell { padding-left: 8px; padding-right: 8px; }
+    #headerNav .navbar-brand { font-size: 1rem; margin-right: .35rem; }
+    #headerNav .navbar-wordmark { font-size: 1.05rem; }
+    #headerNav .nav-clock { font-size: 9.5px; }
+}
+
+/* FULL-WIDTH FOOTER *****************************************************************************/
+/* The footer runs edge to edge with square corners; its content stays in the 1240px column */
+.site-footer.site-shell { max-width: none; }
+.footer-panel { border-radius: 0; }
+@media (min-width: 992px) {
+    .footer-panel { padding-left: max(48px, calc((100% - 1240px) / 2 + 48px)); padding-right: max(48px, calc((100% - 1240px) / 2 + 48px)); }
+}
+
+/* A Geno card's title: the ID and traits on the left, the sex symbol in the right corner, styled like the ID */
+.geno-title { align-items: center; display: flex; gap: .5rem; justify-content: space-between; }
+.geno-title-text { min-width: 0; }
+.geno-title .geno-sex-icon { color: var(--lw-ink); flex-shrink: 0; font-size: 1.3em; margin-right: 0; vertical-align: 0; }
+
+/* The dice beside a Genotype label: fills in a random genotype */
+.genotype-dice { color: #7d6f67; margin-left: .35rem; }
+.genotype-dice:hover, .genotype-dice:focus { color: var(--lw-rust); text-decoration: none; }
+.genotype-dice.rolling i { animation: lw-dice-roll .6s linear infinite; }
+@keyframes lw-dice-roll { to { transform: rotate(360deg); } }
+
+/* A divider line between groups of links in an admin sidebar section (['divider' => true] in config/lorekeeper/admin_sidebar.php) */
+.admin-sidebar .sidebar-divider { border-top: 1px solid rgba(255, 239, 214, .18); margin: .35rem .75rem .35rem 0; }

@@ -57,6 +57,45 @@ class Genetics {
     }
 
     /**
+     * Makes a random genotype from the breed's genes, in locus order.
+     * Each one is checked like a typed genotype, and drawn again if it can't be read or has no phenotype.
+     *
+     * @param int $tries how many times to draw before giving up
+     *
+     * @return array|null genotype and phenotype, or null if no draw worked
+     */
+    public static function random($tries = 50) {
+        for ($try = 0; $try < $tries; $try++) {
+            $genes = [];
+            foreach (config('lorekeeper.genetics.loci') as $locus => $alleles) {
+                $isBase = in_array($locus, ['extension', 'agouti']);
+                // The base genes are always there; every other gene about 1 time in 4
+                if (!$isBase && random_int(1, 4) > 1) {
+                    continue;
+                }
+                // Every pair the locus allows: two of its alleles, or (other than the base genes) one copy with "n"
+                $choices = [];
+                foreach ($alleles as $i => $first) {
+                    foreach (array_slice($alleles, $i) as $second) {
+                        $choices[] = [$first, $second];
+                    }
+                    if (!$isBase) {
+                        $choices[] = ['n', $first];
+                    }
+                }
+                $genes[$locus] = $choices[array_rand($choices)];
+            }
+
+            $result = self::read(self::write($genes));
+            if (!$result['errors'] && trim((string) $result['phenotype']) !== '') {
+                return ['genotype' => $result['genotype'], 'phenotype' => $result['phenotype']];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Reads a genotype into allele pairs, for breeding.
      *
      * @param string|null $text

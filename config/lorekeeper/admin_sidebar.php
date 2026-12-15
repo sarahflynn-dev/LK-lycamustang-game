@@ -13,6 +13,8 @@ return [
     | view the links in that section.
     | Links are listed by name. Give a link a 'sort' to place it as if it had
     | another name, and a 'power' if its page needs a different one.
+    | Put ['divider' => true] in a section's links to draw a line there; the links
+    | between two dividers are still listed by name.
     |
     | Sections are shown under their 'group' heading (Community, Publishing,
     | World, Site), in 'position' order, with a Font Awesome 'icon'.
@@ -155,29 +157,32 @@ return [
         'power'    => 'manage_mustangs',
         'links'    => [
             [
-                'name' => 'Create Mustang',
-                'url'  => 'admin/masterlist/create-mustang',
-            ],
-            [
                 'name' => 'Create Geno',
                 'url'  => 'admin/masterlist/create-geno',
             ],
             [
-                'name' => 'Mustang Transfers',
+                'name' => 'Create Mustang',
+                'url'  => 'admin/masterlist/create-mustang',
+            ],
+            ['divider' => true],
+            [
+                'name' => 'Geno Submissions',
+                'url'  => 'admin/geno-approvals/pending',
+            ],
+            [
+                'name' => 'Registration Requests',
+                'url'  => 'admin/design-approvals/pending',
+            ],
+            ['divider' => true],
+            [
+                'name' => 'User Transfers',
                 'url'  => 'admin/masterlist/transfers/incoming',
             ],
             [
                 'name' => 'Mustang Trades',
                 'url'  => 'admin/masterlist/trades/incoming',
             ],
-            [
-                'name' => 'Registrations',
-                'url'  => 'admin/design-approvals/pending',
-            ],
-            [
-                'name' => 'Geno Approvals',
-                'url'  => 'admin/geno-approvals/pending',
-            ],
+            
         ],
     ],
     'Data'       => [
@@ -191,46 +196,6 @@ return [
                 'url'  => 'admin/data/facilities',
             ],
             [
-                'name' => 'Galleries',
-                'url'  => 'admin/data/galleries',
-            ],
-            [
-                'name' => 'Mustang Categories',
-                'url'  => 'admin/data/mustang-categories',
-            ],
-            [
-                'name' => 'Character Categories',
-                'url'  => 'admin/data/character-categories',
-            ],
-            [
-                'name' => 'Sub Masterlists',
-                'url'  => 'admin/data/sublists',
-            ],
-            [
-                'name' => 'Rarities',
-                'url'  => 'admin/data/rarities',
-            ],
-            [
-                'name' => 'Species',
-                'url'  => 'admin/data/species',
-            ],
-            [
-                'name' => 'Subtypes',
-                'url'  => 'admin/data/subtypes',
-            ],
-            [
-                'name' => 'Traits',
-                'url'  => 'admin/data/traits',
-            ],
-            [
-                'name' => 'Shops',
-                'url'  => 'admin/data/shops',
-            ],
-            [
-                'name' => 'Currencies',
-                'url'  => 'admin/data/currencies',
-            ],
-            [
                 'name' => 'Missions',
                 'url'  => 'admin/data/missions',
             ],
@@ -240,13 +205,57 @@ return [
                 'sort'  => 'Missions 2',
                 'power' => 'manage_mustangs',
             ],
+            ['divider' => true],
             [
-                'name' => 'Loot Tables',
-                'url'  => 'admin/data/loot-tables',
+                'name' => 'Galleries',
+                'url'  => 'admin/data/galleries',
+            ],
+            ['divider' => true],
+            [
+                'name' => 'Mustang Categories',
+                'url'  => 'admin/data/mustang-categories',
             ],
             [
-                'name' => 'Items',
+                'name' => 'Handler Categories',
+                'url'  => 'admin/data/character-categories',
+            ],
+            ['divider' => true],
+            [
+                'name' => 'Sublists',
+                'url'  => 'admin/data/sublists',
+            ],
+            [
+                'name' => 'Rarities',
+                'url'  => 'admin/data/rarities',
+            ],
+            [
+                'name' => 'Species (Breeds)',
+                'url'  => 'admin/data/species',
+            ],
+            [
+                'name' => 'Subtypes (Builds)',
+                'url'  => 'admin/data/subtypes',
+            ],
+            [
+                'name' => 'Traits & Genetics',
+                'url'  => 'admin/data/traits',
+            ],
+            [
+                'name' => 'Items & Apparel',
                 'url'  => 'admin/data/items',
+            ],
+             ['divider' => true],
+            [
+                'name' => 'Stores',
+                'url'  => 'admin/data/shops',
+            ],
+            [
+                'name' => 'Currency',
+                'url'  => 'admin/data/currencies',
+            ],
+            [
+                'name' => 'Rewards & Tables',
+                'url'  => 'admin/data/loot-tables',
             ],
         ],
     ],

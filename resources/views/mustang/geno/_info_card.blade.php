@@ -4,24 +4,33 @@
     // Icons in place of the Phenotype / Genotype / Build labels (My Genos)
     $iconLabels = $iconLabels ?? false;
     $labelIcons = ['Phenotype' => 'fa-pencil-alt', 'Genotype' => 'fa-dna', 'Build' => 'fa-horse'];
-    $genoTraits = trim($geno->temperament . ' ' . $geno->sex);
+    // The sex shows as a symbol in the header's right corner: mars for a Stallion, the female symbol for a Mare
+    $sexIcon = ['Stallion' => 'hgi-mars', 'Mare' => 'hgi-female-symbol'][$geno->sex] ?? null;
+    // The brackets hold the temperament (and the sex only if it has no symbol)
+    $genoTraits = trim($geno->temperament . ($sexIcon ? '' : ' ' . $geno->sex));
     $editsLeft = $geno->genoEditsLeft;
     $tabId = 'geno-' . $geno->id;
     $editsPill = '<span class="badge badge-pill geno-edits ' . ($editsLeft ? 'badge-success' : 'badge-secondary') . '" title="Claims left that can edit this Geno">Edits: [' . $editsLeft . '/' . \App\Models\Mustang\Mustang::GENO_EDITS . ']</span>';
 @endphp
 <div class="card mustang-bio geno-card w-100">
     <div class="card-header">
-        <div class="mustang-bio-title">
-            @if (!$geno->is_visible)
-                <i class="fas fa-eye-slash" title="Hidden"></i>
-            @endif
-            @if ($withTabs)
-                <span class="mustang-bio-name">{{ $geno->fullName }}</span>
-            @else
-                <a href="{{ $geno->url }}" class="mustang-bio-name">{{ $geno->fullName }}</a>
-            @endif
-            @if ($genoTraits)
-                <span class="mustang-bio-traits">({{ $genoTraits }})</span>
+        {{-- The ID and traits on the left, the sex symbol in the right corner --}}
+        <div class="mustang-bio-title geno-title">
+            <span class="geno-title-text">
+                @if (!$geno->is_visible)
+                    <i class="fas fa-eye-slash" title="Hidden"></i>
+                @endif
+                @if ($withTabs)
+                    <span class="mustang-bio-name">{{ $geno->fullName }}</span>
+                @else
+                    <a href="{{ $geno->url }}" class="mustang-bio-name">{{ $geno->fullName }}</a>
+                @endif
+                @if ($genoTraits)
+                    <span class="mustang-bio-traits">({{ $genoTraits }})</span>
+                @endif
+            </span>
+            @if ($sexIcon)
+                <i class="hgi hgi-stroke hgi-rounded {{ $sexIcon }} geno-sex-icon" title="{{ $geno->sex }}" role="img" aria-label="{{ $geno->sex }}"></i>
             @endif
         </div>
         @if ($iconLabels)

@@ -108,6 +108,7 @@ Route::group(['prefix' => 'world'], function () {
 
     Route::get('currencies', 'WorldController@getCurrencies');
     Route::get('genetics', 'WorldController@getGenetics');
+    Route::get('genetics/random', 'WorldController@getRandomGenotype');
     Route::get('rarities', 'WorldController@getRarities');
     Route::get('species', 'WorldController@getSpecieses');
     Route::get('subtypes', 'WorldController@getSubtypes');

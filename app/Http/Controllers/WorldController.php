@@ -58,6 +58,20 @@ class WorldController extends Controller {
     }
 
     /**
+     * Makes a random genotype, for the dice beside staff genotype fields.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getRandomGenotype() {
+        $result = Genetics::random();
+        if (!$result) {
+            return response()->json(['error' => 'Couldn\'t make a genotype. Please try again.'], 500);
+        }
+
+        return response()->json($result);
+    }
+
+    /**
      * Shows the currency page.
      *
      * @return \Illuminate\Contracts\Support\Renderable

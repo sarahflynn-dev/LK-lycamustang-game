@@ -38,17 +38,33 @@
                 </div>
 
                 <div class="{{ config('lorekeeper.extensions.collapsible_admin_sidebar') ? 'collapse' : '' }} collapse-{{ Str::slug($key) }}" id="collapse-{{ Str::slug($key) }}">
-                    {{-- order by name, or by 'sort' if the link has one --}}
                     @php
-                        usort($section['links'], function ($a, $b) {
-                            return strcmp($a['sort'] ?? $a['name'], $b['sort'] ?? $b['name']);
-                        });
+                        // Dividers (['divider' => true]) stay where the config puts them. The links between two dividers
+                        // are ordered by name, or by 'sort' if the link has one. Links the user can't use are left out,
+                        // and so is a divider with nothing left on one side of it.
+                        $linkBlocks = [[]];
+                        foreach ($section['links'] as $item) {
+                            if (!empty($item['divider'])) {
+                                $linkBlocks[] = [];
+                            } elseif (!isset($item['power']) || Auth::user()->isAdmin || Auth::user()->hasPower($item['power'])) {
+                                $linkBlocks[count($linkBlocks) - 1][] = $item;
+                            }
+                        }
+                        $linkBlocks = array_values(array_filter($linkBlocks));
+                        foreach ($linkBlocks as &$block) {
+                            usort($block, fn($a, $b) => strcmp($a['sort'] ?? $a['name'], $b['sort'] ?? $b['name']));
+                        }
+                        unset($block);
                     @endphp
-                    @foreach ($section['links'] as $item)
-                        @continue(isset($item['power']) && !Auth::user()->isAdmin && !Auth::user()->hasPower($item['power']))
-                        <div class="sidebar-item">
-                            <a href="{{ url($item['url']) }}" class="collapse-link {{ set_active($item['url'] . '*') }}">{{ $item['name'] }}</a>
-                        </div>
+                    @foreach ($linkBlocks as $block)
+                        @if (!$loop->first)
+                            <hr class="sidebar-divider" />
+                        @endif
+                        @foreach ($block as $item)
+                            <div class="sidebar-item">
+                                <a href="{{ url($item['url']) }}" class="collapse-link {{ set_active($item['url'] . '*') }}">{{ $item['name'] }}</a>
+                            </div>
+                        @endforeach
                     @endforeach
                 </div>
             </li>
