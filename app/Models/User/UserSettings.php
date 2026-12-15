@@ -14,7 +14,7 @@ class UserSettings extends Model {
     protected $fillable = [
         'is_fto', 'submission_count', 'banned_at', 'ban_reason', 'birthday_setting',
         'deactivate_reason', 'deactivated_at', 'has_facility', 'herd_name',
-        'facility_name', 'facility_submission_id', 'facility_opened_at',
+        'facility_name', 'facility_submission_id', 'facility_opened_at', 'cooldowns_reset_at',
     ];
 
     /**
@@ -33,6 +33,7 @@ class UserSettings extends Model {
         'banned_at'          => 'datetime',
         'deactivated_at'     => 'datetime',
         'facility_opened_at' => 'datetime',
+        'cooldowns_reset_at' => 'datetime',
     ];
 
     /**

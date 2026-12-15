@@ -51,6 +51,14 @@ return [
         'distribution' => ['Mr', 'Str', 'trt'],
     ],
 
+    // The loci each breeding item can pass on (Passing: Basecoat, Modifier and Mutation).
+    // White markings and the base genes (E and A) are always inherited at random.
+    'breeding_groups' => [
+        'dilutes'   => ['cream', 'champagne', 'ochre', 'cherry', 'smoke', 'mushroom'],
+        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun', 'roan'],
+        'mutations' => ['tinted', 'holstein', 'shepard', 'osprey', 'peony', 'monarch', 'carto', 'distribution'],
+    ],
+
     // Names for the dilutes, used when a horse has a combination the chart below doesn't name.
     'dilutes' => [
         'CrCr'  => 'Double Cream',

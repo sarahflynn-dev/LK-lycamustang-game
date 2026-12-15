@@ -21,6 +21,9 @@
     @if (Auth::check() && (Auth::user()->id == $mustang->user_id || Auth::user()->hasPower('manage_mustangs')))
         <li class="sidebar-section">
             <div class="sidebar-section-header">Settings</div>
+            @if (Auth::user()->hasPower('manage_mustangs'))
+                <div class="sidebar-item"><a href="{{ url('admin/mustang/' . $mustang->slug . '/edit') }}">Edit Mustang (Staff)</a></div>
+            @endif
             <div class="sidebar-item"><a href="{{ $mustang->url . '/profile/edit' }}" class="{{ set_active('mustang/' . $mustang->slug . '/profile/edit') }}">Edit Profile</a></div>
             <div class="sidebar-item"><a href="{{ $mustang->url . '/transfer' }}" class="{{ set_active('mustang/' . $mustang->slug . '/transfer') }}">Transfer</a></div>
             @if (Auth::user()->id == $mustang->user_id)

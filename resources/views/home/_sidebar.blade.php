@@ -3,6 +3,9 @@
     <li class="sidebar-section">
         <div class="sidebar-section-header">Inventory</div>
         <div class="sidebar-item"><a href="{{ url('mustangs') }}" class="{{ set_active('mustangs') }}">{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Mustangs' }}</a></div>
+        @if (!Auth::user()->isWildHerd)
+            <div class="sidebar-item"><a href="{{ url('mustangs/facility') }}" class="{{ set_active('mustangs/facility') }}">My Facility</a></div>
+        @endif
         <div class="sidebar-item"><a href="{{ url('mustangs/genos') }}" class="{{ set_active('mustangs/genos') }}">My Genos</a></div>
         <div class="sidebar-item"><a href="{{ url('characters') }}" class="{{ set_active('characters*') }}">My Characters</a></div>
         <div class="sidebar-item"><a href="{{ url('inventory') }}" class="{{ set_active('inventory*') }}">Inventory</a></div>

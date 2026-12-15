@@ -48,4 +48,47 @@ return [
         'text_color'       => '#ffffff',
         'background_color' => '#3f6478',
     ],
+
+    // Breeding items, picked on My Facility's breeding form. At most two per breeding, with different tags.
+    'passing_basecoat' => [
+        'name'             => 'Passing: Basecoat',
+        'text_color'       => '#ffffff',
+        'background_color' => '#a0662b',
+    ],
+
+    'passing_modifier' => [
+        'name'             => 'Passing: Modifier',
+        'text_color'       => '#ffffff',
+        'background_color' => '#6b5a2e',
+    ],
+
+    'passing_mutation' => [
+        'name'             => 'Passing: Mutation',
+        'text_color'       => '#ffffff',
+        'background_color' => '#6a3f6e',
+    ],
+
+    'passing_abnormality' => [
+        'name'             => 'Passing: Abnormality',
+        'text_color'       => '#ffffff',
+        'background_color' => '#8a3a3a',
+    ],
+
+    'twin' => [
+        'name'             => 'Twin',
+        'text_color'       => '#ffffff',
+        'background_color' => '#2f6f6a',
+    ],
+
+    'triplet' => [
+        'name'             => 'Triplet',
+        'text_color'       => '#ffffff',
+        'background_color' => '#245a7a',
+    ],
+
+    'wildcard' => [
+        'name'             => 'Wildcard',
+        'text_color'       => '#ffffff',
+        'background_color' => '#5b4a8a',
+    ],
 ];

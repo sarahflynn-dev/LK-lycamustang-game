@@ -107,7 +107,7 @@ class MustangImageController extends Controller {
             'specieses'   => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'    => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'    => Feature::getDropdownItems(1),
-            'backgrounds' => $this->backgroundOptions($image->mustang),
+            'backgrounds' => self::backgroundOptions($image->mustang),
         ]);
     }
 
@@ -406,7 +406,7 @@ class MustangImageController extends Controller {
      *
      * @return array
      */
-    private function backgroundOptions($mustang) {
+    public static function backgroundOptions($mustang) {
         if (!$mustang->canWear) {
             return [];
         }

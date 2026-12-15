@@ -1,0 +1,299 @@
+{{-- Breeding: only on My Facility, which needs an open Facility --}}
+@php
+    $tagNames = collect(\App\Services\BreedingManager::TAGS)->map(fn ($group, $tag) => config('lorekeeper.item_tags.' . $tag . '.name'));
+    $horseData = $breeding['stallions']->concat($breeding['mares'])->mapWithKeys(fn ($horse) => [$horse->id => [
+        'genes' => $horse->genes,
+        'genotype' => $horse->genotype,
+        'anomalies' => array_values(array_filter(array_map('trim', explode(',', (string) $horse->anomaly)))),
+        'name' => $horse->fullName,
+        'url' => $horse->url,
+        'thumb' => $horse->image?->thumbnailUrl,
+        'phenotype' => $horse->phenotype,
+    ]]);
+    $genetics = [
+        'loci' => config('lorekeeper.genetics.loci'),
+        'coats' => config('lorekeeper.genetics.coats'),
+        'dilutes' => config('lorekeeper.genetics.dilutes'),
+    ];
+    $itemData = $breeding['items']->mapWithKeys(fn ($stack) => [$stack->id => ['tag' => $stack->breeding_tag, 'group' => \App\Services\BreedingManager::TAGS[$stack->breeding_tag]]]);
+@endphp
+<div class="card mb-3" id="breeding">
+    <div class="card-body">
+        <h3 class="h5">Breeding</h3>
+        <p class="small text-muted mb-2">
+            Breed one of your stallions with one of your mares to get a Geno. Each parent passes one random allele of every gene.
+            Wild horses can be bred once a month and domestic horses 5 times. Slots reset on the 1st of each month.
+        </p>
+
+        @if ($breeding['stallions']->isEmpty() || $breeding['mares']->isEmpty())
+            <p class="mb-0">You need at least one stallion and one mare to breed.</p>
+        @else
+            {!! Form::open(['url' => 'mustangs/facility/breed', 'id' => 'breedingForm']) !!}
+            <div class="row">
+                @foreach (['sire_id' => ['Sire', 'stallions'], 'dam_id' => ['Dam', 'mares']] as $field => [$label, $list])
+                    <div class="col-md-6 form-group">
+                        <div class="breeding-parent-card mb-2" data-for="{{ $field }}">
+                            <img src="" alt="" class="d-none" />
+                            <div class="breeding-parent-empty">No {{ $label == 'Sire' ? 'stallion' : 'mare' }} picked</div>
+                            <a href="#" class="breeding-parent-name d-none"></a>
+                        </div>
+                        <label for="{{ $field }}">{{ $label }}</label>
+                        <select name="{{ $field }}" id="{{ $field }}" class="form-control breeding-parent" required>
+                            <option value="">Pick a {{ $label == 'Sire' ? 'stallion' : 'mare' }}</option>
+                            @foreach ($breeding[$list] as $horse)
+                                <option value="{{ $horse->id }}" {{ $horse->slots_left ? '' : 'disabled' }} {{ old($field) == $horse->id ? 'selected' : '' }}>
+                                    {{ $horse->fullName }} ({{ $horse->slots_left }} of {{ \App\Services\BreedingManager::slotsFor($horse) }} left)
+                                </option>
+                            @endforeach
+                        </select>
+                        <div class="small text-muted mt-1 breeding-genotype" data-for="{{ $field }}"></div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- What the foal could be, worked out from the parents and any items --}}
+            <div class="breeding-preview card mb-3 d-none" id="breedingPreview">
+                <div class="card-body">
+                    <h4 class="h6">Breeding Preview</h4>
+                    <p class="small text-muted mb-2" id="previewNote"></p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong class="small">Coat</strong>
+                            <ul class="list-unstyled small mb-2" id="previewCoats"></ul>
+                        </div>
+                        <div class="col-md-6">
+                            <strong class="small">Other genes</strong>
+                            <ul class="list-unstyled small mb-2" id="previewGenes"></ul>
+                        </div>
+                    </div>
+                    <div class="small" id="previewExtras"></div>
+                </div>
+            </div>
+
+            <label>Items <span class="small text-muted">Optional (Max of 2 items)</span></label>
+            @if ($breeding['items']->isEmpty())
+                <p class="small text-muted">You don't have any breeding items.</p>
+            @else
+                @for ($i = 0; $i < 2; $i++)
+                    <div class="form-row breeding-item-row">
+                        <div class="col-md-6 form-group">
+                            <select name="items[{{ $i }}][stack_id]" class="form-control breeding-item">
+                                <option value="">No item</option>
+                                @foreach ($breeding['items'] as $stack)
+                                    <option value="{{ $stack->id }}" {{ old('items.' . $i . '.stack_id') == $stack->id ? 'selected' : '' }}>
+                                        {{ $stack->item->name }} ({{ $tagNames[$stack->breeding_tag] }}) &times;{{ $stack->availableQuantity }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <select name="items[{{ $i }}][gene]" class="form-control breeding-gene d-none" data-old="{{ old('items.' . $i . '.gene') }}"></select>
+                        </div>
+                    </div>
+                @endfor
+            @endif
+
+            <div class="text-right">
+                {!! Form::submit('Breed', ['class' => 'btn btn-primary']) !!}
+            </div>
+            {!! Form::close() !!}
+        @endif
+
+        @if ($breeding['breedings']->count())
+            <h4 class="h6 mt-3">This month</h4>
+            <ul class="mb-0">
+                @foreach ($breeding['breedings'] as $bred)
+                    <li>
+                        {!! $bred->sire?->displayName ?? 'A deleted stallion' !!} &times; {!! $bred->dam?->displayName ?? 'a deleted mare' !!}:
+                        {!! $bred->genos->map(fn ($geno) => '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: 'no Genos left' !!}
+                        @if ($bred->items)
+                            <span class="small text-muted">(used {{ collect($bred->items)->map(fn ($use) => $use['item'] . ($use['gene'] ? ': ' . str_replace(':', ' ', $use['gene']) : ''))->implode(', ') }})</span>
+                        @endif
+                        {!! format_date($bred->created_at) !!}
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+</div>
+
+@section('scripts')
+    @parent
+    <script>
+        $(function() {
+            const horses = @json($horseData);
+            const items = @json($itemData);
+            const groups = @json($breedingGroups);
+            const genetics = @json($genetics);
+            const pct = p => (Math.round(p * 1000) / 10) + '%';
+
+            // One locus: each parent passes one of its two alleles. A guaranteed allele comes from a parent that has it.
+            function locusOdds(locus, sirePair, damPair, guaranteed) {
+                const order = genetics.loci[locus];
+                const sort = pair => pair.slice().sort((a, b) => (a === 'n' ? -1 : order.indexOf(a)) - (b === 'n' ? -1 : order.indexOf(b)));
+                const out = {};
+                const add = (pair, p) => {
+                    const key = sort(pair).join('|');
+                    out[key] = (out[key] || 0) + p;
+                };
+                sirePair.forEach(fromSire => damPair.forEach(fromDam => {
+                    if (guaranteed && fromSire !== guaranteed && fromDam !== guaranteed) {
+                        const carriers = [sirePair.includes(guaranteed) ? 'sire' : null, damPair.includes(guaranteed) ? 'dam' : null].filter(Boolean);
+                        carriers.forEach(c => add(c === 'sire' ? [guaranteed, fromDam] : [fromSire, guaranteed], .25 / carriers.length));
+                    } else {
+                        add([fromSire, fromDam], .25);
+                    }
+                }));
+                return Object.entries(out).map(([key, p]) => ({pair: key.split('|'), p}));
+            }
+
+            // The coat's name, as App\Helpers\Genetics names it
+            function coatName(genes) {
+                const count = (locus, allele) => (genes[locus] || []).filter(a => a === allele).length;
+                const dilutes = [];
+                const cream = count('cream', 'Cr'), pearl = count('cream', 'prl');
+                if (cream === 2) dilutes.push('CrCr');
+                else if (cream && pearl) dilutes.push('Crprl');
+                else if (cream) dilutes.push('Cr');
+                else if (pearl === 2) dilutes.push('prl');
+                [['champagne', 'Ch'], ['ochre', 'Och'], ['cherry', 'Sc'], ['smoke', 'S'], ['mushroom', 'Mu']].forEach(([locus, allele]) => {
+                    if (count(locus, allele)) dilutes.push(allele);
+                });
+                const base = count('extension', 'e') === 2 ? 0 : (count('agouti', 'A') ? 1 : 2);
+                const key = dilutes.join(' ');
+                if (genetics.coats[key]) return genetics.coats[key][base];
+                for (let i = 0; i < dilutes.length; i++) {
+                    for (let j = i + 1; j < dilutes.length; j++) {
+                        const pair = genetics.coats[dilutes[i] + ' ' + dilutes[j]];
+                        if (pair) {
+                            const rest = dilutes.filter((d, k) => k !== i && k !== j).map(d => genetics.dilutes[d]);
+                            return pair[base] + ' with ' + rest.join(' and ');
+                        }
+                    }
+                }
+                return genetics.coats[''][base];
+            }
+
+            function preview(sire, dam, usedItems) {
+                const $box = $('#breedingPreview');
+                if (!sire || !dam || !sire.genes || !dam.genes) {
+                    $box.addClass('d-none');
+                    return;
+                }
+                $box.removeClass('d-none');
+
+                const guaranteed = {};
+                usedItems.forEach(use => {
+                    if (use.gene && use.gene.includes(':')) {
+                        const [locus, allele] = use.gene.split(':');
+                        guaranteed[locus] = allele;
+                    }
+                });
+
+                const coatLoci = ['extension', 'agouti', 'cream', 'champagne', 'ochre', 'cherry', 'smoke', 'mushroom'];
+                const odds = {};
+                Object.keys(genetics.loci).forEach(locus => odds[locus] = locusOdds(locus, sire.genes[locus], dam.genes[locus], guaranteed[locus]));
+
+                // Coat: every combination of the coat loci
+                let combos = [{genes: {}, p: 1}];
+                coatLoci.forEach(locus => {
+                    const next = [];
+                    combos.forEach(c => odds[locus].forEach(o => next.push({genes: {...c.genes, [locus]: o.pair}, p: c.p * o.p})));
+                    combos = next;
+                });
+                const coats = {};
+                combos.forEach(c => {
+                    const name = coatName(c.genes);
+                    coats[name] = (coats[name] || 0) + c.p;
+                });
+                $('#previewCoats').html(Object.entries(coats).sort((a, b) => b[1] - a[1])
+                    .map(([name, p]) => $('<li>').text(name + ' ' + pct(p))));
+
+                // Other genes: only those a parent has
+                const $genes = $('#previewGenes').empty();
+                Object.keys(genetics.loci).filter(locus => !coatLoci.includes(locus)).forEach(locus => {
+                    if (odds[locus].length === 1 && odds[locus][0].pair.join('') === 'nn') return;
+                    const text = odds[locus].filter(o => o.pair.join('') !== 'nn').sort((a, b) => b.p - a.p)
+                        .map(o => o.pair.join('') + ' ' + pct(o.p)).join(', ');
+                    $genes.append($('<li>').text(text));
+                });
+                if (!$genes.children().length) $genes.append($('<li class="text-muted">').text('None'));
+
+                const tags = usedItems.map(use => use.tag);
+                const count = tags.includes('triplet') ? 3 : (tags.includes('twin') ? 2 : 1);
+                const extras = [count + ' Geno' + (count > 1 ? 's, each rolled separately' : '') + '. Sex is random.'];
+                usedItems.forEach(use => {
+                    if (use.tag === 'passing_abnormality' && use.gene) extras.push('Abnormality: ' + use.gene + '.');
+                });
+                if (tags.includes('wildcard')) extras.push('Plus a random abnormality (Wildcard).');
+                $('#previewNote').text('Chances for each Geno. Guaranteed alleles from items are included.');
+                $('#previewExtras').text(extras.join(' '));
+            }
+
+            // Shows each parent's genotype, and fills each item's gene choices from what the parents have
+            function refresh() {
+                const parents = ['sire_id', 'dam_id'].map(field => horses[$('#' + field).val()]).filter(Boolean);
+                ['sire_id', 'dam_id'].forEach(field => {
+                    const horse = horses[$('#' + field).val()];
+                    $('.breeding-genotype[data-for="' + field + '"]').text(horse ? (horse.genotype || 'No genotype') : '');
+                    const $card = $('.breeding-parent-card[data-for="' + field + '"]');
+                    $card.find('img').toggleClass('d-none', !(horse && horse.thumb)).attr('src', horse && horse.thumb ? horse.thumb : '').attr('alt', horse ? horse.name : '');
+                    $card.find('.breeding-parent-name').toggleClass('d-none', !horse).attr('href', horse ? horse.url : '#').text(horse ? horse.name : '');
+                    $card.find('.breeding-parent-empty').toggleClass('d-none', Boolean(horse));
+                });
+
+                const usedTags = [];
+                $('.breeding-item-row').each(function() {
+                    const item = items[$(this).find('.breeding-item').val()];
+                    const $gene = $(this).find('.breeding-gene');
+                    const kept = $gene.val() || $gene.data('old');
+                    $gene.empty();
+                    if (!item || !item.group) {
+                        $gene.addClass('d-none').prop('required', false);
+                        if (item) usedTags.push(item.tag);
+                        return;
+                    }
+                    usedTags.push(item.tag);
+
+                    const choices = [];
+                    if (item.group === 'abnormalities') {
+                        parents.forEach(horse => horse.anomalies.forEach(name => {
+                            if (!choices.some(c => c.value === name)) choices.push({value: name, label: name});
+                        }));
+                    } else {
+                        Object.entries(groups[item.group]).forEach(([locus, alleles]) => alleles.forEach(allele => {
+                            if (parents.some(horse => horse.genes && horse.genes[locus].includes(allele))) {
+                                choices.push({value: locus + ':' + allele, label: allele + ' (' + locus + ')'});
+                            }
+                        }));
+                    }
+                    $gene.append($('<option>').val('').text(choices.length ? 'Pick what to pass on' : (parents.length < 2 ? 'Pick both parents first' : 'Neither parent has one')));
+                    choices.forEach(c => $gene.append($('<option>').val(c.value).text(c.label)));
+                    $gene.val(choices.some(c => c.value === kept) ? kept : '');
+                    $gene.removeClass('d-none').prop('required', true);
+                });
+
+                // The preview, with the items picked so far
+                const usedItems = [];
+                $('.breeding-item-row').each(function() {
+                    const item = items[$(this).find('.breeding-item').val()];
+                    if (item) usedItems.push({tag: item.tag, gene: $(this).find('.breeding-gene').val()});
+                });
+                preview(horses[$('#sire_id').val()], horses[$('#dam_id').val()], usedItems);
+
+                // Two items can't share a tag
+                $('.breeding-item-row').each(function(index) {
+                    const otherTag = items[$('.breeding-item').eq(1 - index).val()]?.tag;
+                    $(this).find('.breeding-item option').each(function() {
+                        const item = items[this.value];
+                        $(this).prop('disabled', Boolean(item && otherTag && item.tag === otherTag));
+                    });
+                });
+            }
+
+            $('.breeding-parent, .breeding-item').on('change', refresh);
+            $('#breedingForm').on('change', '.breeding-gene', refresh);
+            refresh();
+        });
+    </script>
+@endsection

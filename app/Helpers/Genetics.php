@@ -57,6 +57,64 @@ class Genetics {
     }
 
     /**
+     * Reads a genotype into allele pairs, for breeding.
+     *
+     * @param string|null $text
+     *
+     * @return array|null every locus with its pair of alleles ("n" where there's no copy), or null if it can't be read
+     */
+    public static function parse($text) {
+        $result = self::read($text);
+        if ($result['errors']) {
+            return null;
+        }
+
+        $pairs = self::pairs();
+        $genes = array_map(fn () => ['n', 'n'], config('lorekeeper.genetics.loci'));
+        foreach (explode(' ', $result['genotype']) as $gene) {
+            [$locus, $alleles] = $pairs[$gene];
+            $genes[$locus] = $alleles;
+        }
+
+        return $genes;
+    }
+
+    /**
+     * Writes allele pairs back as a genotype, in the usual order and spelling.
+     *
+     * @param array $genes pairs of alleles, by locus
+     *
+     * @return string
+     */
+    public static function write($genes) {
+        $written = [];
+        foreach (config('lorekeeper.genetics.loci') as $locus => $alleles) {
+            $pair = $genes[$locus] ?? ['n', 'n'];
+            if ($pair === ['n', 'n']) {
+                continue;
+            }
+            $written[] = implode('', self::sortPair($locus, $pair));
+        }
+
+        return implode(' ', $written);
+    }
+
+    /**
+     * Puts a pair of alleles in the usual order: the order the locus lists them in, with "n" first.
+     *
+     * @param string $locus
+     * @param array  $pair
+     *
+     * @return array
+     */
+    public static function sortPair($locus, $pair) {
+        $order = array_flip(config('lorekeeper.genetics.loci.'.$locus));
+        usort($pair, fn ($a, $b) => ($a === 'n' ? -1 : $order[$a]) <=> ($b === 'n' ? -1 : $order[$b]));
+
+        return $pair;
+    }
+
+    /**
      * Tidies up the genotype in form data, and fills in the phenotype if it was left empty.
      * A genotype that can't be read is left as it is, so staff can still record something unusual.
      *

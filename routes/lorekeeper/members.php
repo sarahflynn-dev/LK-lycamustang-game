@@ -86,8 +86,10 @@ Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
     Route::get('/', 'MustangController@getIndex');
     Route::post('sort', 'MustangController@postSortMustangs');
     Route::post('herd', 'MustangController@postHerdName');
+    Route::get('facility', 'MustangController@getFacility');
     Route::post('facility', 'MustangController@postFacility');
     Route::post('facility/edit', 'MustangController@postFacilityDetails');
+    Route::post('facility/breed', 'MustangController@postBreed');
 
     Route::get('transfers/{type}', 'MustangController@getTransfers');
     Route::post('transfer/act/{id}', 'MustangController@postHandleTransfer');

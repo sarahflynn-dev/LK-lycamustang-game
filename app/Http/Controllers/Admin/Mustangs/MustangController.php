@@ -19,6 +19,7 @@ use App\Models\User\UserItem;
 use App\Services\MustangManager;
 use App\Services\TradeManager;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 
 class MustangController extends Controller {
@@ -154,6 +155,115 @@ class MustangController extends Controller {
                 flash($error)->error();
             }
         }
+
+        return redirect()->back()->withInput();
+    }
+
+    /**
+     * Shows the full Edit Mustang page, laid out like Create Mustang.
+     *
+     * @param string $slug
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getEditMustang($slug) {
+        return $this->editPage(Mustang::where('is_geno', 0)->where('slug', $slug)->firstOrFail());
+    }
+
+    /**
+     * Shows the full Edit Geno page.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getEditGeno($id) {
+        return $this->editPage(Mustang::where('is_geno', 1)->where('id', $id)->firstOrFail());
+    }
+
+    /**
+     * Saves the full Edit Mustang page.
+     *
+     * @param string $slug
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postEditMustang(Request $request, MustangManager $service, $slug) {
+        $mustang = Mustang::where('is_geno', 0)->where('slug', $slug)->firstOrFail();
+        $request->validate(Mustang::$updateRules + Mustang::nameRules($mustang->id) + Mustang::heightRules() + LineageController::rules());
+
+        return $this->saveEditPage($request, $service, $mustang);
+    }
+
+    /**
+     * Saves the full Edit Geno page.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postEditGeno(Request $request, MustangManager $service, $id) {
+        $mustang = Mustang::where('is_geno', 1)->where('id', $id)->firstOrFail();
+        $request->validate(Arr::except(Mustang::$genoRules, ['image']) + LineageController::rules());
+
+        return $this->saveEditPage($request, $service, $mustang);
+    }
+
+    /**
+     * The Edit Mustang page for a mustang or Geno.
+     *
+     * @param Mustang $mustang
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    private function editPage($mustang) {
+        $image = $mustang->image;
+
+        return view('admin.masterlist.edit_mustang', [
+            'mustang'      => $mustang,
+            'image'        => $image,
+            'isGeno'       => (bool) $mustang->is_geno,
+            'categories'   => MustangCategory::orderBy('sort')->pluck('name', 'id')->toArray(),
+            'number'       => format_masterlist_number($mustang->number, config('lorekeeper.settings.mustang_number_digits')),
+            'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
+            'rarities'     => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'subtypes'     => ['0' => 'Select Subtype'] + Subtype::where('species_id', $image?->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'features'     => Feature::getDropdownItems(1),
+            'backgrounds'  => MustangImageController::backgroundOptions($mustang),
+            'lineage'      => $mustang->lineage,
+            'ancestors'    => MustangLineage::ancestorOptions($mustang->lineage, $mustang->id),
+        ]);
+    }
+
+    /**
+     * Saves the Edit Mustang page for a mustang or Geno.
+     *
+     * @param Mustang $mustang
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function saveEditPage(Request $request, MustangManager $service, $mustang) {
+        $data = $request->only([
+            'name', 'registered_name', 'height',
+            'mustang_category_id', 'number', 'slug',
+            'description', 'is_visible', 'is_giftable', 'is_tradeable', 'is_sellable',
+            'sale_value', 'transferrable_at',
+            'species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'background_item_id',
+            'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
+            'lineage', 'lineage_autofill', 'lineage_update_descendants',
+            'recipient_id', 'recipient_url', 'cooldown', 'reason',
+        ]);
+        if ($mustang->is_geno) {
+            $data['slug'] = null;
+        }
+
+        if ($service->editMustang($data, $mustang, Auth::user())) {
+            flash(($mustang->is_geno ? 'Geno' : 'Mustang').' saved.')->success();
+
+            return redirect()->to($mustang->fresh()->url);
+        }
+        flash($service->errors()->first())->error();
 
         return redirect()->back()->withInput();
     }

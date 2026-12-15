@@ -9,6 +9,9 @@
 
     <h1>User Index</h1>
 
+    {!! Form::open(['url' => 'admin/users/cooldowns/reset', 'class' => 'float-right ml-2', 'onsubmit' => "return confirm('Reset cooldowns for every user? This gives back breeding slots, ends the wait after failed chases, and clears mustang transfer cooldowns.')"]) !!}
+    {!! Form::button('<i class="fas fa-redo"></i> Reset All Cooldowns', ['type' => 'submit', 'class' => 'btn btn-outline-danger btn-sm']) !!}
+    {!! Form::close() !!}
     <p>Click on a user's name to view/edit their information.</p>
 
     <div>
@@ -64,7 +67,13 @@
                 <div class="logs-table-row">
                     <div class="row flex-wrap">
                         <div class="col-12 col-md-4 ">
-                            <div class="logs-table-cell"><a href="{{ $user->adminUrl }}">{!! $user->is_banned ? '<strike>' : '' !!}{{ $user->name }}{!! $user->is_banned ? '</strike>' : '' !!}</a></div>
+                            <div class="logs-table-cell d-flex align-items-center flex-wrap">
+                                <a href="{{ $user->adminUrl }}">{!! $user->is_banned ? '<strike>' : '' !!}{{ $user->name }}{!! $user->is_banned ? '</strike>' : '' !!}</a>
+                                <a href="{{ $user->adminUrl }}" class="btn btn-link btn-sm py-0 ml-2">Edit</a>
+                                {!! Form::open(['url' => 'admin/users/' . $user->name . '/cooldowns/reset', 'class' => 'd-inline', 'onsubmit' => 'return confirm(' . e(json_encode('Reset ' . $user->name . '\'s cooldowns?')) . ')']) !!}
+                                {!! Form::button('Reset Cooldowns', ['type' => 'submit', 'class' => 'btn btn-link btn-sm py-0 text-danger']) !!}
+                                {!! Form::close() !!}
+                            </div>
                         </div>
                         <div class="col-4 col-md-3">
                             <div class="logs-table-cell">{!! $user->displayAlias !!}</div>

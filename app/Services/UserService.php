@@ -287,6 +287,41 @@ class UserService extends Service {
     }
 
     /**
+     * Resets cooldowns for one user, or for everyone: breeding slots for the month, the wait after a failed chase,
+     * and their mustangs' transfer cooldowns.
+     *
+     * @param User|null $user  null for every user
+     * @param User      $staff
+     *
+     * @return bool
+     */
+    public function resetCooldowns($user, $staff) {
+        DB::beginTransaction();
+
+        try {
+            $now = Carbon::now();
+            $settings = \App\Models\User\UserSettings::query();
+            $mustangs = \App\Models\Mustang\Mustang::where('transferrable_at', '>', $now);
+            if ($user) {
+                $settings->where('user_id', $user->id);
+                $mustangs->where('user_id', $user->id);
+            }
+            $settings->update(['cooldowns_reset_at' => $now]);
+            $mustangs->update(['transferrable_at' => null]);
+
+            if (!$this->logAdminAction($staff, 'Reset Cooldowns', $user ? 'Reset cooldowns for '.$user->displayName : 'Reset cooldowns for all users')) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Renames an open Facility, or links different art to it.
      *
      * @param array $data facility_name and facility_submission_id

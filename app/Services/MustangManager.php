@@ -1098,6 +1098,66 @@ class MustangManager extends Service {
     }
 
     /**
+     * Edits everything about a mustang at once, from the admin Edit Mustang page, which is laid out like Create Mustang.
+     * Each part is saved and logged as it is from the mustang's page; if any part fails, nothing is saved.
+     *
+     * @param array   $data
+     * @param Mustang $mustang
+     * @param User    $user
+     *
+     * @return bool
+     */
+    public function editMustang($data, $mustang, $user) {
+        DB::beginTransaction();
+
+        try {
+            $fail = fn () => throw new \Exception($this->errors()->first() ?: 'The mustang couldn\'t be saved.');
+
+            // Name, numbers, horse details and transfer settings
+            $this->updateMustangStats($data, $mustang, $user) || $fail();
+            $mustang->refresh();
+
+            if (($data['description'] ?? null) != $mustang->description) {
+                $this->updateMustangDescription(['description' => $data['description'] ?? null], $mustang, $user) || $fail();
+            }
+            if (isset($data['is_visible']) != (bool) $mustang->is_visible) {
+                $this->updateMustangSettings($data, $mustang, $user) || $fail();
+            }
+
+            // Species, rarity, traits, height and background, on the active image
+            if ($image = $mustang->image) {
+                $traits = fn ($ids, $extras) => collect($ids)->map(fn ($id, $key) => $id ? $id.'|'.($extras[$key] ?? '') : null)->filter()->values()->all();
+                $changed = ($data['species_id'] ?? null) != $image->species_id
+                    || ($data['subtype_id'] ?? null ?: null) != $image->subtype_id
+                    || ($data['rarity_id'] ?? null) != $image->rarity_id
+                    || (!$mustang->is_geno && ($data['height'] ?? null) != $mustang->height)
+                    || (array_key_exists('background_item_id', $data) && ($data['background_item_id'] ?: null) != $mustang->background()->with('stack')->first()?->stack?->item_id)
+                    || $traits($data['feature_id'] ?? [], $data['feature_data'] ?? []) != $traits($image->features->pluck('feature_id')->all(), $image->features->pluck('data')->all());
+                if ($changed) {
+                    $this->updateImageFeatures($data + ['feature_id' => [], 'feature_data' => []], $image, $user) || $fail();
+                }
+            }
+
+            // Lineage
+            $lineageManager = new LineageManager;
+            if (!$lineageManager->updateLineage(Arr::only($data, ['lineage', 'lineage_autofill', 'lineage_update_descendants']), $mustang->fresh(), $user)) {
+                throw new \Exception($lineageManager->errors()->first('error'));
+            }
+
+            // A new owner, only if one was picked
+            if (!empty($data['recipient_id']) || !empty($data['recipient_url'])) {
+                $this->adminTransfer(Arr::only($data, ['recipient_id', 'recipient_url', 'cooldown', 'reason']), $mustang->fresh(), $user) || $fail();
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Updates a mustang's description.
      *
      * @param array   $data

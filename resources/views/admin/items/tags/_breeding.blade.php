@@ -1,0 +1,1 @@
+<p>This tag has no settings. Owners with an open Facility pick this item on My Facility's breeding form, and it's used up when they breed. At most two items can be used per breeding, with different tags.</p>

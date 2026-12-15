@@ -256,13 +256,13 @@ body { position: relative; }
 /* CARDS AND PANELS ******************************************************************************/
 
 .card {
-    background-color: var(--lw-cream);
+    background-color: #ffefd662;
     border: 1px solid #0200003f;
     border-radius: var(--lw-radius);
     color: var(--lw-brown);
 }
-.card .card { background-color: var(--lw-cream-soft); border-radius: var(--lw-radius-sm); }
-.card .card .card { background-color: var(--lw-cream); }
+.card .card { background-color: #ffefd662; border-radius: var(--lw-radius-sm); }
+.card .card .card { background-color: #ffefd662; }
 
 /* Card titles sit in the card, as plain bold text, rather than on a dark band */
 .card-header {
@@ -672,3 +672,9 @@ img[data-backdrop] { background-clip: content-box; background-color: transparent
 .art-stack { display: inline-block; max-width: 100%; position: relative; vertical-align: top; }
 .art-stack > .image { display: block; }
 .art-stack > .art-layer { height: 100%; left: 0; pointer-events: none; position: absolute; top: 0; width: 100%; }
+
+/* Facility breeding: each parent's picture and name, above its select */
+.breeding-parent-card { align-items: center; display: flex; flex-direction: column; min-height: 140px; justify-content: center; text-align: center; }
+.breeding-parent-card img { border-radius: var(--lw-radius-sm); max-height: 120px; max-width: 100%; object-fit: cover; }
+.breeding-parent-card .breeding-parent-name { font-weight: 600; margin-top: .35rem; }
+.breeding-parent-empty { color: var(--lw-brown); font-size: 13px; opacity: .6; }

@@ -9,6 +9,7 @@ use App\Models\Gallery\GallerySubmission;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangTransfer;
 use App\Models\User\User;
+use App\Services\BreedingManager;
 use App\Services\MustangManager;
 use App\Services\UserService;
 use Illuminate\Http\Request;
@@ -39,6 +40,56 @@ class MustangController extends Controller {
             'facilityGallery' => $gallery,
             'facilityChoices' => $gallery ? GallerySubmission::facilityChoices(Auth::user())->orderBy('created_at', 'DESC')->get() : collect(),
         ]);
+    }
+
+    /**
+     * Shows the user's open Facility: its name and art, and closing it. Without one, the herd page offers to open one.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable|\Illuminate\Http\RedirectResponse
+     */
+    public function getFacility() {
+        if (Auth::user()->isWildHerd) {
+            return redirect()->to('mustangs');
+        }
+
+        $gallery = Gallery::find((int) Settings::get('facility_gallery_id'));
+
+        return view('home.facility', [
+            'facilityGallery' => $gallery,
+            'facilityChoices' => $gallery ? GallerySubmission::facilityChoices(Auth::user())->orderBy('created_at', 'DESC')->get() : collect(),
+            'breeding'        => (new BreedingManager)->options(Auth::user()),
+            'breedingGroups'  => BreedingManager::groups(),
+        ]);
+    }
+
+    /**
+     * Breeds one of the user's stallions with one of their mares, at their Facility.
+     *
+     * @param BreedingManager $service
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postBreed(Request $request, BreedingManager $service) {
+        $data = $request->validate([
+            'sire_id'            => 'required|integer',
+            'dam_id'             => 'required|integer',
+            'items'              => 'nullable|array|max:2',
+            'items.*.stack_id'   => 'nullable|integer',
+            'items.*.gene'       => 'nullable|string|max:60',
+        ]);
+
+        if ($genos = $service->breed($data, Auth::user())) {
+            $links = $genos->map(fn ($geno) => '<a href="'.$geno->url.'">'.e($geno->phenotype ?: 'Geno').'</a>')->implode(', ');
+            flash(($genos->count() > 1 ? $genos->count().' Genos were born: ' : 'A Geno was born: ').$links)->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+
+            return redirect()->to('mustangs/facility')->withInput();
+        }
+
+        return redirect()->to('mustangs/facility');
     }
 
     /**
@@ -102,10 +153,10 @@ class MustangController extends Controller {
                 flash($error)->error();
             }
 
-            return redirect()->to('mustangs')->withInput();
+            return redirect()->back()->withInput();
         }
 
-        return redirect()->to('mustangs');
+        return redirect()->to($data['open'] ? 'mustangs/facility' : 'mustangs');
     }
 
     /**
@@ -123,10 +174,10 @@ class MustangController extends Controller {
                 flash($error)->error();
             }
 
-            return redirect()->to('mustangs')->withInput();
+            return redirect()->to('mustangs/facility')->withInput();
         }
 
-        return redirect()->to('mustangs');
+        return redirect()->to('mustangs/facility');
     }
 
     /**

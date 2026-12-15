@@ -66,6 +66,30 @@ class UserController extends Controller {
     }
 
     /**
+     * Resets cooldowns for one user, or for every user when no name is given.
+     *
+     * @param string|null $name
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postResetCooldowns(UserService $service, $name = null) {
+        $user = $name ? User::where('name', $name)->first() : null;
+        if ($name && !$user) {
+            abort(404);
+        }
+
+        if ($service->resetCooldowns($user, Auth::user())) {
+            flash($user ? 'Cooldowns reset for '.$user->name.'.' : 'Cooldowns reset for all users.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Show a user's admin page.
      *
      * @param mixed $name

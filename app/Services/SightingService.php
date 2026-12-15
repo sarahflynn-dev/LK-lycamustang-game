@@ -41,7 +41,10 @@ class SightingService extends Service {
      */
     public function getCooldown($user) {
         $minutes = max(0, (int) (Settings::get('sighting_cooldown') ?? 2));
-        $last = SightingAttempt::where('user_id', $user->id)->where('status', 'failed')->orderByDesc('ended_at')->first();
+        $last = SightingAttempt::where('user_id', $user->id)->where('status', 'failed')
+            // Staff can reset the user's cooldowns
+            ->when($user->settings?->cooldowns_reset_at, fn ($query, $reset) => $query->where('ended_at', '>', $reset))
+            ->orderByDesc('ended_at')->first();
         $end = $last?->ended_at?->copy()->addMinutes($minutes);
 
         return $end && $end->isFuture() ? $end : null;

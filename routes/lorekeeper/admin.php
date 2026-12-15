@@ -21,6 +21,8 @@ Route::group(['prefix' => 'users', 'namespace' => 'Users'], function () {
     // USER LIST
     Route::group(['middleware' => 'power:edit_user_info'], function () {
         Route::get('/', 'UserController@getIndex');
+        Route::post('cooldowns/reset', 'UserController@postResetCooldowns');
+        Route::post('{name}/cooldowns/reset', 'UserController@postResetCooldowns');
 
         Route::get('{name}/edit', 'UserController@getUser');
         Route::post('{name}/basic', 'UserController@postUserBasicInfo');
@@ -435,6 +437,9 @@ Route::group(['prefix' => 'mustang', 'namespace' => 'Mustangs', 'middleware' => 
     Route::post('{slug}/images/sort', 'MustangImageController@postSortImages');
 
     // MUSTANG
+    Route::get('{slug}/edit', 'MustangController@getEditMustang');
+    Route::post('{slug}/edit', 'MustangController@postEditMustang');
+
     Route::get('{slug}/stats', 'MustangController@getEditMustangStats');
     Route::post('{slug}/stats', 'MustangController@postEditMustangStats');
 
@@ -458,6 +463,9 @@ Route::group(['prefix' => 'lineage', 'namespace' => 'Mustangs', 'middleware' => 
 // Might rewrite these parts eventually so there's less code duplication...
 Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs', 'middleware' => 'power:manage_mustangs'], function () {
     // MUSTANG
+    Route::get('{id}/edit', 'MustangController@getEditGeno');
+    Route::post('{id}/edit', 'MustangController@postEditGeno');
+
     Route::get('{id}/stats', 'MustangController@getEditGenoStats');
     Route::post('{id}/stats', 'MustangController@postEditGenoStats');
 

@@ -101,6 +101,10 @@
             @endif
             @if (Auth::check() && Auth::user()->hasPower('manage_mustangs'))
                 <div class="tab-pane fade" id="settings-{{ $mustang->slug }}">
+                    <p>
+                        <a href="{{ $mustang->is_geno ? url('admin/geno/' . $mustang->id . '/edit') : url('admin/mustang/' . $mustang->slug . '/edit') }}" class="btn btn-outline-info btn-sm"><i class="fas fa-pen"></i> Edit {{ $mustang->is_geno ? 'Geno' : 'Mustang' }}</a>
+                        <span class="small text-muted ml-1">Everything on one page, like Create Mustang.</span>
+                    </p>
                     {!! Form::open(['url' => $mustang->is_geno ? 'admin/geno/' . $mustang->id . '/settings' : 'admin/mustang/' . $mustang->slug . '/settings']) !!}
                     <div class="form-group">
                         {!! Form::checkbox('is_visible', 1, $mustang->is_visible, ['class' => 'form-check-input', 'data-toggle' => 'toggle']) !!}

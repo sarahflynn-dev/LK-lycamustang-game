@@ -34,7 +34,7 @@
 
                 <div class="form-group form-check">
                     {!! Form::checkbox('is_fixed', 1, $background->is_fixed, ['class' => 'form-check-input', 'id' => 'isFixed']) !!}
-                    {!! Form::label('isFixed', 'Keep the background still while the page scrolls', ['class' => 'form-check-label']) !!}
+                    {!! Form::label('isFixed', 'Parallax', ['class' => 'form-check-label']) !!}
                 </div>
 
                 <div class="form-group">
