@@ -207,6 +207,9 @@
                             <a class="dropdown-item" href="{{ url('characters') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-users-round"></i>Characters
                             </a>
+                            <a class="dropdown-item" href="{{ url('character-creator') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-paint-board"></i>Character Creator
+                            </a>
                             <a class="dropdown-item" href="{{ url('inventory') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-briefcase-business"></i>Inventory
                             </a>

@@ -300,3 +300,12 @@ Route::group(['prefix' => __('showcase.showcases'), 'namespace' => 'Users'], fun
     Route::post('sort', 'ShowcaseController@postSortShowcase');
     Route::post('stock/{id}', 'ShowcaseController@postEditStock')->whereNumber('id');
 });
+
+/**************************************************************************************************
+    Character Creator (Character Creator extension)
+**************************************************************************************************/
+
+Route::group(['prefix' => 'character-creator'], function () {
+    Route::get('pictures', 'CharacterCreatorController@getPictures');
+    Route::post('{id}/create', 'CharacterCreatorController@postCreate')->whereNumber('id')->middleware('throttle:10,1');
+});

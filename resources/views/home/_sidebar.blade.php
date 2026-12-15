@@ -8,6 +8,7 @@
         @endif
         <div class="sidebar-item"><a href="{{ url('mustangs/genos') }}" class="{{ set_active('mustangs/genos') }}"><i class="fas fa-dna fa-fw" aria-hidden="true"></i>My Genos</a></div>
         <div class="sidebar-item"><a href="{{ url('characters') }}" class="{{ set_active('characters*') }}"><i class="fas fa-users fa-fw" aria-hidden="true"></i>My Characters</a></div>
+        <div class="sidebar-item"><a href="{{ url('character-creator') }}" class="{{ set_active('character-creator*') }}"><i class="fas fa-palette fa-fw" aria-hidden="true"></i>Character Creator</a></div>
         <div class="sidebar-item"><a href="{{ url('inventory') }}" class="{{ set_active('inventory*') }}"><i class="fas fa-box-open fa-fw" aria-hidden="true"></i>Inventory</a></div>
         <div class="sidebar-item"><a href="{{ url('bank') }}" class="{{ set_active('bank*') }}"><i class="fas fa-wallet fa-fw" aria-hidden="true"></i>Wallet</a></div>
         <div class="sidebar-item"><a href="{{ url(__('showcase.showcases')) }}" class="{{ set_active(__('showcase.showcases') . '*') }}"><i class="fas fa-trophy fa-fw" aria-hidden="true"></i>My {{ ucfirst(__('showcase.showcases')) }}</a></div>

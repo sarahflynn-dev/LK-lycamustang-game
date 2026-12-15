@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Facades\Settings;
 use App\Models\Character\Character;
 use App\Models\Character\CharacterCategory;
+use App\Models\CharacterCreator\CreatorResult;
 use App\Models\Mustang\Mustang;
 use App\Services\CharacterService;
 use App\Services\LikeService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 
 class CharacterController extends Controller {
@@ -115,9 +117,14 @@ class CharacterController extends Controller {
             $categories->push($character->category);
         }
 
+        // Pictures made in the Character Creator (Character Creator extension)
+        $creatorResults = CreatorResult::with('creator')->where('user_id', Auth::user()->id)->orderBy('id', 'DESC')->get();
+
         return view('characters.create_edit', [
-            'character'  => $character,
-            'categories' => ['' => 'None'] + $categories->pluck('name', 'id')->all(),
+            'character'      => $character,
+            'categories'     => ['' => 'None'] + $categories->pluck('name', 'id')->all(),
+            'creatorResults' => $creatorResults,
+            'creatorResult'  => $creatorResults->firstWhere('id', (int) request()->get('creator_result')),
         ]);
     }
 
@@ -141,9 +148,24 @@ class CharacterController extends Controller {
             'image'                 => 'nullable|mimes:jpeg,jpg,gif,png,webp|max:4096',
             'is_visible'            => 'nullable',
             'is_public'             => 'nullable',
+            'creator_result_id'     => 'nullable|integer',
         ], [
             'artist.required' => 'Please credit the artist. If you made the picture, enter your own name.',
         ]);
+
+        // A picture from the Character Creator stands in for an upload (Character Creator extension)
+        if (!empty($data['creator_result_id']) && empty($data['image'])) {
+            $result = CreatorResult::where('user_id', Auth::user()->id)->find($data['creator_result_id']);
+            if (!$result || !file_exists($result->imageFilePath)) {
+                flash('That Character Creator picture is no longer available.')->error();
+
+                return redirect()->back()->withInput();
+            }
+            $copy = tempnam(sys_get_temp_dir(), 'lwcc');
+            copy($result->imageFilePath, $copy);
+            $data['image'] = new UploadedFile($copy, 'character-creator.png', 'image/png', null, true);
+        }
+        unset($data['creator_result_id']);
 
         $character = $editing ? $service->updateCharacter($editing, $data, Auth::user()) : $service->createCharacter($data, Auth::user());
         if ($character) {

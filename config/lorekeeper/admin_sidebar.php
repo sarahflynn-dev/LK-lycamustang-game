@@ -258,6 +258,10 @@ return [
                 'url'  => 'admin/data/dailies',
             ],
             [
+                'name' => 'Character Creators',
+                'url'  => 'admin/data/creators',
+            ],
+            [
                 'name' => 'Currency',
                 'url'  => 'admin/data/currencies',
             ],

@@ -199,6 +199,35 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     Route::post('dailies/delete/{id}', 'DailyController@postDeleteDaily')->whereNumber('id');
     Route::post('dailies/sort', 'DailyController@postSortDaily');
 
+    // CHARACTER CREATORS (Character Creator extension)
+    Route::get('creators', 'CharacterCreatorController@getIndex');
+    Route::post('creators/sort', 'CharacterCreatorController@postSortCreators');
+    Route::get('creators/create', 'CharacterCreatorController@getCreateCreator');
+    Route::post('creators/create', 'CharacterCreatorController@postCreateEditCreator');
+    Route::get('creators/edit/{id}', 'CharacterCreatorController@getEditCreator')->whereNumber('id');
+    Route::post('creators/edit/{id}', 'CharacterCreatorController@postCreateEditCreator')->whereNumber('id');
+    Route::get('creators/delete/{id}', 'CharacterCreatorController@getDeleteCreator')->whereNumber('id');
+    Route::post('creators/delete/{id}', 'CharacterCreatorController@postDeleteCreator')->whereNumber('id');
+    Route::get('creators/layergroup/create/{creatorId}', 'CharacterCreatorController@getCreateGroup')->whereNumber('creatorId');
+    Route::post('creators/layergroup/create/{creatorId}', 'CharacterCreatorController@postCreateGroup')->whereNumber('creatorId');
+    Route::get('creators/layergroup/edit/{id}', 'CharacterCreatorController@getEditGroup')->whereNumber('id');
+    Route::post('creators/layergroup/edit/{id}', 'CharacterCreatorController@postEditGroup')->whereNumber('id');
+    Route::get('creators/layergroup/delete/{id}', 'CharacterCreatorController@getDeleteGroup')->whereNumber('id');
+    Route::post('creators/layergroup/delete/{id}', 'CharacterCreatorController@postDeleteGroup')->whereNumber('id');
+    Route::post('creators/{creatorId}/layergroup/sort', 'CharacterCreatorController@postSortGroups')->whereNumber('creatorId');
+    Route::get('creators/layeroption/create/{groupId}', 'CharacterCreatorController@getCreateOption')->whereNumber('groupId');
+    Route::post('creators/layeroption/create/{groupId}', 'CharacterCreatorController@postCreateOption')->whereNumber('groupId');
+    Route::get('creators/layeroption/edit/{id}', 'CharacterCreatorController@getEditOption')->whereNumber('id');
+    Route::post('creators/layeroption/edit/{id}', 'CharacterCreatorController@postEditOption')->whereNumber('id');
+    Route::get('creators/layeroption/delete/{id}', 'CharacterCreatorController@getDeleteOption')->whereNumber('id');
+    Route::post('creators/layeroption/delete/{id}', 'CharacterCreatorController@postDeleteOption')->whereNumber('id');
+    Route::post('creators/layergroup/{groupId}/options/sort', 'CharacterCreatorController@postSortOptions')->whereNumber('groupId');
+    Route::get('creators/layer/create/{optionId}', 'CharacterCreatorController@getCreateLayer')->whereNumber('optionId');
+    Route::post('creators/layer/create/{optionId}', 'CharacterCreatorController@postCreateLayer')->whereNumber('optionId');
+    Route::get('creators/layer/edit/{id}', 'CharacterCreatorController@getEditLayer')->whereNumber('id');
+    Route::post('creators/layer/edit/{id}', 'CharacterCreatorController@postEditLayer')->whereNumber('id');
+    Route::post('creators/layeroption/{optionId}/layers/sort', 'CharacterCreatorController@postSortLayers')->whereNumber('optionId');
+
     // FEATURES (TRAITS)
     Route::get('trait-categories', 'FeatureController@getIndex');
     Route::get('trait-categories/create', 'FeatureController@getCreateFeatureCategory');

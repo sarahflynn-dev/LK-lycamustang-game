@@ -11,6 +11,7 @@
         My Characters
         @if ($isOpen && (!$limit || $characters->count() < $limit))
             <a href="{{ url('characters/create') }}" class="btn btn-primary float-right"><i class="fas fa-plus"></i> Create Character</a>
+            <a href="{{ url('character-creator') }}" class="btn btn-outline-primary float-right mr-2"><i class="fas fa-palette"></i> Character Creator</a>
         @endif
     </h1>
 

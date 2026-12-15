@@ -47,12 +47,23 @@
             {!! Form::label('image', $character->image_hash ? 'New Picture (Optional)' : 'Picture') !!} {!! add_help('PNG, JPG, GIF or WebP, up to 4MB. Use a PNG or WebP with a transparent background if you want a scene to show behind your Character. It must be your own, or used with the artist\'s permission.') !!}
             <div class="custom-file">
                 {!! Form::label('image', 'Choose file...', ['class' => 'custom-file-label']) !!}
-                {!! Form::file('image', ['class' => 'custom-file-input', 'accept' => 'image/png,image/jpeg,image/gif,image/webp'] + ($character->image_hash ? [] : ['required'])) !!}
+                {!! Form::file('image', ['class' => 'custom-file-input', 'accept' => 'image/png,image/jpeg,image/gif,image/webp'] + ($character->image_hash || $creatorResult ? [] : ['required'])) !!}
             </div>
+            @if ($creatorResults->count())
+                <div class="mt-2">
+                    {!! Form::label('creator_result_id', 'Or use a picture from the Character Creator', ['class' => 'small mb-1']) !!}
+                    {!! Form::select('creator_result_id', ['' => 'None'] + $creatorResults->mapWithKeys(fn ($r) => [$r->id => $r->label])->all(), old('creator_result_id', $creatorResult?->id), ['class' => 'form-control form-control-sm', 'id' => 'creator_result_id']) !!}
+                    <div class="creator-result-preview mt-2 {{ old('creator_result_id', $creatorResult?->id) ? '' : 'hide' }}">
+                        @foreach ($creatorResults as $result)
+                            <img src="{{ $result->imageUrl }}" data-id="{{ $result->id }}" data-credit="{{ $result->creator?->artist_credit }}" class="creator-result-thumb {{ old('creator_result_id', $creatorResult?->id) == $result->id ? '' : 'hide' }}" alt="Character Creator picture">
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
         <div class="col-md-6 form-group">
             {!! Form::label('artist', 'Artist') !!} {!! add_help('Who made the picture. If you did, enter your own name.') !!}
-            {!! Form::text('artist', null, ['class' => 'form-control', 'maxlength' => 100, 'required']) !!}
+            {!! Form::text('artist', $character->id ? null : old('artist', $creatorResult?->creator?->artist_credit), ['class' => 'form-control', 'maxlength' => 100, 'required']) !!}
         </div>
     </div>
     <div class="form-group">
@@ -86,4 +97,23 @@
         {!! Form::submit('Delete Character', ['class' => 'btn btn-outline-danger btn-sm']) !!}
         {!! Form::close() !!}
     @endif
+@endsection
+
+@section('scripts')
+    @parent
+    <script>
+        // Character Creator extension: choosing a saved picture stands in for an upload
+        $('#creator_result_id').on('change', function() {
+            var id = $(this).val();
+            $('.creator-result-thumb').addClass('hide').filter('[data-id="' + id + '"]').removeClass('hide');
+            $('.creator-result-preview').toggleClass('hide', !id);
+            @if (!$character->image_hash)
+                $('input[name=image]').prop('required', !id);
+            @endif
+            var credit = $('.creator-result-thumb[data-id="' + id + '"]').data('credit');
+            if (id && credit && !$('input[name=artist]').val()) {
+                $('input[name=artist]').val(credit);
+            }
+        });
+    </script>
 @endsection

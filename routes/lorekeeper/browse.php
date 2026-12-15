@@ -195,3 +195,10 @@ Route::group(['prefix' => __('showcase.showcases')], function () {
     Route::get(__('showcase.showcase').'-index', 'ShowcaseController@getIndex');
     Route::get(__('showcase.showcase').'/{id}', 'ShowcaseController@getShowcase')->whereNumber('id');
 });
+
+// Character Creator extension
+Route::group(['prefix' => 'character-creator'], function () {
+    Route::get('/', 'CharacterCreatorController@getIndex');
+    Route::get('{id}', 'CharacterCreatorController@getCreator')->whereNumber('id');
+    Route::get('{id}.{slug}', 'CharacterCreatorController@getCreator')->whereNumber('id');
+});
