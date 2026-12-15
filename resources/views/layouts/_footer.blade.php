@@ -3,10 +3,12 @@
         <div class="col-lg-4 mb-4">
             <img src="{{ asset('images/lycalogo.svg') }}" class="footer-logo" alt="Lyca Mustang HARPG">
             <p class="mb-0">
-                <strong>The Lyca Mustang HARPG is an art role-playing game based on a fictional equine breed.</strong><br>
+                <strong>The Lyca Mustang HARPG is an art role-playing game based on a fictional equine
+                    breed.</strong><br>
                 Any association to existing breeds, locations, or ARPGs are not intended.<br>
                 STUDIO Z Creative Works LLC<br>
-                <a href="mailto:{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}">{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}</a>
+                <a
+                    href="mailto:{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}">{{ env('CONTACT_ADDRESS', 'support@lycawilds.com') }}</a>
             </p>
         </div>
 
@@ -53,10 +55,12 @@
         </div>
     </div>
     <div class="copyright">
-        &copy; {{ Carbon\Carbon::now()->year }} {{ config('lorekeeper.settings.site_name', 'Lorekeeper') }} &middot; Built on <a href="https://github.com/lk-arpg/lorekeeper">Lorekeeper</a> v{{ config('lorekeeper.settings.version') }}
+        &copy; {{ Carbon\Carbon::now()->year }} {{ config('lorekeeper.settings.site_name', 'Lorekeeper') }} &middot;
+        Built on <a href="https://github.com/lk-arpg/lorekeeper">Lorekeeper</a>
+        v{{ config('lorekeeper.settings.version') }}
     </div>
 </div>
 
 @if (config('lorekeeper.extensions.scroll_to_top'))
-    @include('widgets/_scroll_to_top')
+@include('widgets/_scroll_to_top')
 @endif

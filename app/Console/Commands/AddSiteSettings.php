@@ -63,7 +63,6 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('blacklist_key', 0, 'Optional key to view the blacklist. Enter "0" to not require one.');
 
-        $this->addSiteSetting('design_votes_needed', 3, 'Number of approval votes needed for a design update or Geno submission to be considered as having approval.');
 
         $this->addSiteSetting('admin_user', 1, 'ID of the site\'s admin user.');
 

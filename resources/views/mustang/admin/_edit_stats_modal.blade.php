@@ -5,7 +5,7 @@
         {!! Form::text('name', $mustang->name, ['class' => 'form-control']) !!}
     </div>
 @else
-    @include('mustang.admin._name_fields')
+    @include('mustang.admin._name_fields', ['withHeight' => false])
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">

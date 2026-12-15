@@ -83,7 +83,18 @@
                     {!! Form::label('image', $request->has_image ? 'Choose a new file (optional)...' : 'Choose file...', ['class' => 'custom-file-label']) !!}
                     {!! Form::file('image', ['class' => 'custom-file-input', 'id' => 'mainImage', 'accept' => 'image/png,image/jpeg,image/gif']) !!}
                 </div>
+                <div class="small text-muted mt-1">{{ $request->isRegistration ? 'Any size.' : 'Must be exactly ' . App\Models\Mustang\MustangImage::ART_WIDTH . ' x ' . App\Models\Mustang\MustangImage::ART_HEIGHT . ' pixels, up to 20MB.' }}</div>
             </div>
+            @if ($request->isRegistration)
+                <div class="form-group">
+                    {!! Form::hidden('show_background', 0) !!}
+                    <div class="custom-control custom-checkbox">
+                        {!! Form::checkbox('show_background', 1, old('show_background', $request->show_background), ['class' => 'custom-control-input', 'id' => 'showBackground']) !!}
+                        {!! Form::label('showBackground', 'Show my mustang\'s background behind this artwork', ['class' => 'custom-control-label']) !!}
+                    </div>
+                    <div class="small text-muted">Turn this off if your artwork has its own background.</div>
+                </div>
+            @endif
         @endif
         <p>
             This section is for crediting the {{ $request->isRegistration ? 'artist' : 'image creators' }}. The first box is for their on-site username (if any). The second is for a link to them if they don't have an account on the site.

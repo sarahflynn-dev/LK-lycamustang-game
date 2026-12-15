@@ -14,6 +14,20 @@
     {!! Form::select('rarity_id', $rarities, $image->rarity_id, ['class' => 'form-control']) !!}
 </div>
 
+@if (!$image->mustang->is_geno)
+    <div class="form-group">
+        {!! Form::label('height', 'Height') !!} {!! add_help('In hands. The number after the dot is inches, so 15.3hh is followed by 16.0hh. Only staff can change this.') !!}
+        {!! Form::select('height', App\Models\Mustang\Mustang::heights(), $image->mustang->height, ['class' => 'form-control', 'placeholder' => 'Select Height', 'required']) !!}
+    </div>
+@endif
+
+@if ($image->mustang->canWear)
+    <div class="form-group">
+        {!! Form::label('background_item_id', 'Background') !!} {!! add_help('The background behind the art, the same one the owner can apply from their inventory. None takes it off and gives it back to them. Other choices are backgrounds the owner has spare.') !!}
+        {!! Form::select('background_item_id', $backgrounds, $image->mustang->background()->with('stack')->first()?->stack?->item_id, ['class' => 'form-control', 'placeholder' => 'None']) !!}
+    </div>
+@endif
+
 <div class="form-group">
     {!! Form::label('Traits') !!}
     <div><a href="#" class="btn btn-primary mb-2" id="add-feature">Add Trait</a></div>

@@ -72,7 +72,7 @@ class MustangImageController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postNewImage(Request $request, MustangManager $service, $slug) {
-        $request->validate(MustangImage::$createRules);
+        $request->validate(MustangImage::$createRules, MustangImage::artSizeMessages());
         $data = $request->only(['image', 'artist_url', 'artist_id', 'designer_url', 'designer_id', 'species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'is_valid', 'is_visible']);
         $this->mustang = Mustang::where('slug', $slug)->first();
         if (!$this->mustang) {
@@ -107,7 +107,27 @@ class MustangImageController extends Controller {
             'specieses' => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'  => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'  => Feature::getDropdownItems(1),
+            'backgrounds' => $this->backgroundOptions($image->mustang),
         ]);
+    }
+
+    /**
+     * The backgrounds staff can put behind a mustang's art in Edit Traits: the one applied now, and the owner's spares.
+     *
+     * @param \App\Models\Mustang\Mustang $mustang
+     *
+     * @return array
+     */
+    private function backgroundOptions($mustang) {
+        if (!$mustang->canWear) {
+            return [];
+        }
+        $options = $mustang->user ? $mustang->getSpareBackgrounds()->all() : [];
+        if ($item = $mustang->background()->with('stack.item')->first()?->stack?->item) {
+            $options = [$item->id => $item->name.' (applied now)'] + $options;
+        }
+
+        return $options;
     }
 
     /**
@@ -119,11 +139,15 @@ class MustangImageController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postEditImageFeatures(Request $request, MustangManager $service, $id) {
-        $data = $request->only(['species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data']);
         $image = MustangImage::find($id);
         if (!$image) {
             abort(404);
         }
+        // Height is edited here for mustangs; Genos have none
+        if (!$image->mustang->is_geno) {
+            $request->validate(\App\Models\Mustang\Mustang::heightRules());
+        }
+        $data = $request->only(['species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'background_item_id', 'height']);
         if ($service->updateImageFeatures($data, $image, Auth::user())) {
             flash('Mustang traits edited successfully.')->success();
         } else {
@@ -249,12 +273,14 @@ class MustangImageController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postImageReupload(Request $request, MustangManager $service, $id) {
-        $request->validate(['image' => 'required|'.MustangImage::$createRules['image']]);
-        $data = $request->only(['image']);
         $image = MustangImage::find($id);
         if (!$image) {
             abort(404);
         }
+        // Registration artwork can be any size; every other image must be exactly the artwork size
+        $isRegistration = $image->mustang && $image->mustang->registration_image_id == $image->id;
+        $request->validate(['image' => 'required|mimes:jpeg,jpg,gif,png,webp|max:20480'.($isRegistration ? '' : '|'.MustangImage::artSizeRule())], MustangImage::artSizeMessages());
+        $data = $request->only(['image']);
         if ($service->reuploadImage($data, $image, Auth::user())) {
             flash('Image uploaded successfully.')->success();
         } else {
@@ -275,7 +301,7 @@ class MustangImageController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postImageSettings(Request $request, MustangManager $service, $id) {
-        $data = $request->only(['is_valid', 'is_visible']);
+        $data = $request->only(['is_valid', 'is_visible', 'show_background']);
         $image = MustangImage::find($id);
         if (!$image) {
             abort(404);

@@ -8,8 +8,18 @@
         @foreach ($artTabs as $key => $art)
             <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" id="{{ $artKey }}-{{ $key }}" role="tabpanel" aria-labelledby="{{ $artKey }}-{{ $key }}-tab">
                 <a href="{{ $art['url'] }}" data-lightbox="{{ $artKey }}" data-title="{{ $mustang->fullName }}: {{ $art['label'] }}" @isset($art['external']) rel="noopener noreferrer" @endisset>
-                    <img src="{{ $art['url'] }}" class="image {{ $imageClass ?? '' }}" {!! $mustang->backdrop !!} alt="{{ $mustang->fullName }}: {{ $art['label'] }}"
+                    @if (!empty($art['layers']))
+                        <span class="art-stack">
+                    @endif
+                    <img src="{{ $art['url'] }}" class="image {{ $imageClass ?? '' }}" {!! $art['backdrop'] ?? '' !!} alt="{{ $mustang->fullName }}: {{ $art['label'] }}"
                         @isset($art['external']) referrerpolicy="no-referrer" loading="lazy" onerror="lwArtFailed(this)" @endisset />
+                    @if (!empty($art['layers']))
+                        {{-- Equipped tack, drawn over the base artwork in the owner's order --}}
+                        @foreach ($art['layers'] as $layer)
+                            <img src="{{ $layer }}" class="art-layer" alt="" aria-hidden="true" />
+                        @endforeach
+                        </span>
+                    @endif
                 </a>
                 @if ($art['credit'])
                     <div class="small text-muted mt-1">Art by {!! $art['credit'] !!}</div>

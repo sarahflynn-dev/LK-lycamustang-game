@@ -39,11 +39,24 @@
                 <div>
                     {!! $mustang->registered_name ? e($mustang->registered_name) : '<span class="text-muted">Not registered yet</span>' !!}
                     @if ($mustang->user_id == Auth::user()->id)
-                        <a href="{{ $mustang->url . '/approval' }}" class="ml-1">{{ $mustang->registered_name ? 'Change through Registration' : 'Register' }}</a>
+                        <a href="{{ $mustang->url . '/approval' }}" class="ml-1">{{ $mustang->registered_name ? 'Update Registration' : 'Register' }}</a>
                     @endif
                 </div>
             </div>
         </div>
+        @if (Auth::user()->hasPower('manage_mustangs'))
+            {{-- Staff only: the mustang's number and code (its ID and page address) --}}
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {!! Form::label('number', 'Number') !!} {!! add_help('Staff only. Helps identify the mustang, such as 002.') !!}
+                    {!! Form::text('number', format_masterlist_number($mustang->number, config('lorekeeper.settings.mustang_number_digits')), ['class' => 'form-control', 'required']) !!}
+                </div>
+                <div class="col-md-6 form-group">
+                    {!! Form::label('slug', 'Mustang Code') !!} {!! add_help('Staff only. The ID shown on the mustang, such as G-002. It must be unique, and is also the page address, so old links to this mustang will stop working if you change it.') !!}
+                    {!! Form::text('slug', $mustang->slug, ['class' => 'form-control', 'required']) !!}
+                </div>
+            </div>
+        @endif
         @if (config('lorekeeper.extensions.mustang_TH_profile_link'))
             <div class="form-group">
                 {!! Form::label('link', 'Profile Link') !!}
@@ -62,7 +75,7 @@
                 <p class="small text-muted">Shown on your mustang's page in its own tab, which opens first unless the mustang has registration art. The masterlist always shows the base artwork.</p>
                 <div class="form-group">
                     {!! Form::label('custom_art_type', 'Custom Art') !!}
-                    {!! Form::select('custom_art_type', ['none' => 'None', 'gallery' => 'A piece from the Gallery', 'link' => 'An image link'], $artType, ['class' => 'form-control', 'id' => 'customArtType']) !!}
+                    {!! Form::select('custom_art_type', ['none' => 'None', 'gallery' => 'Gallery', 'link' => 'Custom Link'], $artType, ['class' => 'form-control', 'id' => 'customArtType']) !!}
                 </div>
                 <div class="form-group custom-art-option" data-type="gallery">
                     @if ($artChoices->count())

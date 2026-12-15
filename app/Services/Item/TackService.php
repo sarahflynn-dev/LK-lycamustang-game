@@ -5,6 +5,9 @@ namespace App\Services\Item;
 use App\Models\Equipment;
 use App\Services\EquipmentManager;
 use App\Services\Service;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 
 class TackService extends Service {
     /*
@@ -37,7 +40,8 @@ class TackService extends Service {
     }
 
     /**
-     * Saves the sizes the item is made in.
+     * Saves the sizes the item is made in, and the tack's artwork if one is uploaded.
+     * The artwork is drawn over a mustang's base artwork when equipped, so it must be the same size.
      *
      * @param \App\Models\Item\ItemTag $tag
      * @param array                    $data
@@ -51,7 +55,32 @@ class TackService extends Service {
 
             return false;
         }
-        $tag->update(['data' => json_encode(['sizes' => $sizes])]);
+        $tagData = ['sizes' => $sizes];
+        $old = $tag->data['image'] ?? null;
+        $image = $data['tack_image'] ?? null;
+        $remove = !empty($data['remove_tack_image']);
+        if ($image) {
+            $validator = Validator::make(['image' => $image], ['image' => 'file|mimes:png,webp|max:20480|'.\App\Models\Mustang\MustangImage::artSizeRule()], [
+                'image.mimes' => 'Tack artwork must be a PNG or WebP, so the mustang shows through.',
+            ] + \App\Models\Mustang\MustangImage::artSizeMessages());
+            if ($validator->fails()) {
+                $this->setError('error', $validator->errors()->first());
+
+                return false;
+            }
+            $directory = 'images/data/tack';
+            File::ensureDirectoryExists(public_path($directory));
+            $name = $tag->item_id.'-tack-'.randomString(10).'.'.$image->extension();
+            $image->move(public_path($directory), $name);
+            $tagData['image'] = $directory.'/'.$name;
+        } elseif ($old && !$remove) {
+            $tagData['image'] = $old;
+        }
+        $tag->update(['data' => json_encode($tagData)]);
+        // The old file goes once the new one is saved, or when the artwork is removed
+        if ($old && ($image || $remove)) {
+            DB::afterCommit(fn () => File::delete(public_path($old)));
+        }
 
         return true;
     }

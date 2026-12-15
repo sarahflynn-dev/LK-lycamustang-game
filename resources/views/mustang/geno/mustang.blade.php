@@ -16,7 +16,7 @@
                 <img src="{{ $mustang->image->imageUrl }}" class="image" alt="{{ $mustang->fullName }}" />
             </a>
         </div>
-        @include('mustang._image_info', ['image' => $mustang->image])
+        @include('mustang._image_info', ['image' => $mustang->image, 'showStats' => true])
     </div>
 
     {{-- Info --}}
@@ -24,10 +24,10 @@
         <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs">
                 <li class="nav-item">
-                    <a class="nav-link active" id="statsTab" data-toggle="tab" href="#stats" role="tab">Stats</a>
+                    <a class="nav-link active" id="notesTab" data-toggle="tab" href="#notes" role="tab">Description</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="notesTab" data-toggle="tab" href="#notes" role="tab">Description</a>
+                    <a class="nav-link" id="statsTab" data-toggle="tab" href="#stats" role="tab">Stats</a>
                 </li>
                 @if ($mustang->lineageRestriction < 2)
                     <li class="nav-item">
@@ -42,11 +42,11 @@
             </ul>
         </div>
         <div class="card-body tab-content">
-            <div class="tab-pane fade show active" id="stats">
-                @include('mustang._tab_stats', ['mustang' => $mustang])
-            </div>
-            <div class="tab-pane fade" id="notes">
+            <div class="tab-pane fade show active" id="notes">
                 @include('mustang._tab_notes', ['mustang' => $mustang])
+            </div>
+            <div class="tab-pane fade" id="stats">
+                @include('mustang._tab_stats', ['mustang' => $mustang])
             </div>
             @if ($mustang->lineageRestriction < 2)
                 <div class="tab-pane fade" id="lineage">

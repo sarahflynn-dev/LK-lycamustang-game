@@ -137,7 +137,12 @@ class DesignController extends Controller {
         if ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs')) {
             abort(404);
         }
-        $request->validate(MustangDesignUpdate::$imageRules + ['registered_name' => 'nullable|string|max:100']);
+        // A Geno's approved design becomes its base artwork, so it must be exactly the artwork size. Registration artwork can be any size
+        $request->validate(
+            MustangDesignUpdate::$imageRules + ['registered_name' => 'nullable|string|max:100']
+            + ($r->isRegistration ? [] : ['image' => 'nullable|mimes:jpeg,jpg,gif,png|max:20480|'.\App\Models\Mustang\MustangImage::artSizeRule()]),
+            \App\Models\Mustang\MustangImage::artSizeMessages()
+        );
 
         $useAdmin = ($r->status != 'Draft' || $r->user_id != Auth::user()->id) && Auth::user()->hasPower('manage_mustangs');
         if ($service->saveRequestImage($request->all(), $r, $useAdmin)) {

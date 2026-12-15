@@ -5,8 +5,6 @@
         <div class="sidebar-item"><a href="{{ $mustang->url }}" class="{{ set_active('mustang/' . $mustang->slug) }}">Information</a></div>
         <div class="sidebar-item"><a href="{{ $mustang->url . '/profile' }}" class="{{ set_active('mustang/' . $mustang->slug . '/profile') }}">Profile</a></div>
         <div class="sidebar-item"><a href="{{ $mustang->url . '/gallery' }}" class="{{ set_active('mustang/' . $mustang->slug . '/gallery') }}">Gallery</a></div>
-        <div class="sidebar-item"><a href="{{ $mustang->url . '/inventory' }}" class="{{ set_active('mustang/' . $mustang->slug . '/inventory') }}">Inventory</a></div>
-        <div class="sidebar-item"><a href="{{ $mustang->url . '/bank' }}" class="{{ set_active('mustang/' . $mustang->slug . '/bank') }}">Bank</a></div>
         @if ($mustang->lineageRestriction < 2)
             <div class="sidebar-item"><a href="{{ $mustang->url . '/lineage' }}" class="{{ set_active('mustang/' . $mustang->slug . '/lineage') }}">Lineage</a></div>
         @endif

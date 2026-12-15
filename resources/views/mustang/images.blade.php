@@ -26,7 +26,7 @@
                             <a href="{{ $image->canViewFull(Auth::check() ? Auth::user() : null) && file_exists(public_path($image->imageDirectory . '/' . $image->fullsizeFileName)) ? $image->fullsizeUrl : $image->imageUrl }}" data-lightbox="entry"
                                 data-title="{{ $mustang->fullName }} [#{{ $image->id }}] {{ $image->canViewFull(Auth::check() ? Auth::user() : null) && file_exists(public_path($image->imageDirectory . '/' . $image->fullsizeFileName)) ? ' : Full-size Image' : '' }}">
                                 <img src="{{ $image->canViewFull(Auth::check() ? Auth::user() : null) && file_exists(public_path($image->imageDirectory . '/' . $image->fullsizeFileName)) ? $image->fullsizeUrl : $image->imageUrl }}" class="image"
-                                    {!! $mustang->backdrop !!} alt="{{ $image->mustang->fullName }}" />
+                                    {!! $image->backdrop !!} alt="{{ $image->mustang->fullName }}" />
                             </a>
                         </div>
                         @if ($image->canViewFull(Auth::check() ? Auth::user() : null) && file_exists(public_path($image->imageDirectory . '/' . $image->fullsizeFileName)))
@@ -50,7 +50,11 @@
         @foreach ($mustang->images($user)->get() as $image)
             <li class="col-md-3 col-6 text-center nav-item sort-item" data-id="{{ $image->id }}">
                 <a id="thumbnail-{{ $image->id }}" data-toggle="tab" href="#image-{{ $image->id }}" role="tab" class="{{ $image->id == $mustang->mustang_image_id ? 'active' : '' }}"><img src="{{ $image->thumbnailUrl }}"
-                        class="img-thumbnail mustang-thumb" {!! $mustang->backdrop !!} alt="Thumbnail for {{ $image->mustang->fullName }}" /></a>
+                        class="img-thumbnail mustang-thumb" {!! $image->backdrop !!} alt="Thumbnail for {{ $image->mustang->fullName }}" /></a>
+                @if ($canManage)
+                    {{-- Staff can swap the art on any image at any time; no design update needed --}}
+                    <a href="#" class="btn btn-outline-info btn-sm reupload-image thumb-reupload" data-id="{{ $image->id }}"><i class="fas fa-upload"></i> Re-upload</a>
+                @endif
             </li>
         @endforeach
     </ul>

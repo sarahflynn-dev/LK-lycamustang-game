@@ -38,13 +38,13 @@ return [
     ],
 
     'mustang_background' => [
-        'name'             => 'Mustang Background',
+        'name'             => 'Background (Mustang)',
         'text_color'       => '#ffffff',
         'background_color' => '#4f6b3a',
     ],
 
     'handler_background' => [
-        'name'             => 'Handler Background',
+        'name'             => 'Background (Handler)',
         'text_color'       => '#ffffff',
         'background_color' => '#3f6478',
     ],

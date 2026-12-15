@@ -141,6 +141,10 @@ class DesignUpdateManager extends Service {
                 }
                 $imageData['has_image'] = true;
             }
+            // Registration artwork: whether the mustang's background shows behind it
+            if (!$isAdmin && $request->isRegistration && array_key_exists('show_background', $data)) {
+                $imageData['show_background'] = (bool) $data['show_background'];
+            }
             $request->fill($imageData)->save();
 
             $request->designers()->delete();
@@ -154,10 +158,13 @@ class DesignUpdateManager extends Service {
                     throw new \Exception('One or more designers or artists is invalid.');
                 }
             }
+            // Each person or link is credited once per role
+            $credited = [];
             foreach (['Designer' => $designerIds, 'Artist' => $artistIds] as $type => $ids) {
                 $urls = $data[strtolower($type).'_url'] ?? [];
                 foreach ($ids as $key => $id) {
-                    if ($id || ($urls[$key] ?? null)) {
+                    if (($id || ($urls[$key] ?? null)) && !in_array($creditKey = $type.'|'.$id.'|'.($urls[$key] ?? ''), $credited)) {
+                        $credited[] = $creditKey;
                         DB::table('mustang_image_creators')->insert([
                             'mustang_image_id'   => $request->id,
                             'type'               => $type,
@@ -819,57 +826,6 @@ class DesignUpdateManager extends Service {
     }
 
     /**
-     * Votes on a mustang design update request.
-     *
-     * @param string              $action
-     * @param MustangDesignUpdate $request
-     * @param User                $user
-     *
-     * @return bool
-     */
-    public function voteRequest($action, $request, $user) {
-        DB::beginTransaction();
-
-        try {
-            if ($request->status != 'Pending') {
-                throw new \Exception('This request cannot be processed.');
-            }
-            if (!config('lorekeeper.extensions.design_update_voting')) {
-                throw new \Exception('This extension is not currently enabled.');
-            }
-
-            switch ($action) {
-                default:
-                    flash('Invalid action.')->error();
-                    break;
-                case 'approve':
-                    $vote = 2;
-                    break;
-                case 'reject':
-                    $vote = 1;
-                    break;
-            }
-
-            $voteData = (isset($request->vote_data) ? collect(json_decode($request->vote_data, true)) : collect([]));
-            $voteData->get($user->id) ? $voteData->pull($user->id) : null;
-            $voteData->put($user->id, $vote);
-            $request->vote_data = $voteData->toJson();
-
-            $request->save();
-
-            if (!$this->logAdminAction($user, 'Voted on Design Update', 'Voted on design update <a href="'.$request->url.'">#'.$request->id.'</a>')) {
-                throw new \Exception('Failed to log admin action.');
-            }
-
-            return $this->commitReturn(true);
-        } catch (\Exception $e) {
-            $this->setError('error', $e->getMessage());
-        }
-
-        return $this->rollbackReturn(false);
-    }
-
-    /**
      * Gives back a registration fee, when staff reject a request or send it back to be edited.
      *
      * @param MustangDesignUpdate $request
@@ -938,6 +894,7 @@ class DesignUpdateManager extends Service {
                 'subtype_id'         => $base->subtype_id,
                 'rarity_id'          => $base->rarity_id,
                 'sort'               => 0,
+                'show_background'    => $request->show_background,
             ]);
             $request->artists()->update(['mustang_type' => 'Mustang', 'mustang_image_id' => $image->id]);
             $request->designers()->delete();

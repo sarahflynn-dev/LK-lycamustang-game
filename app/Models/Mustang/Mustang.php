@@ -82,7 +82,7 @@ class Mustang extends Model {
         'slug'                  => 'required|alpha_dash',
         'description'           => 'nullable',
         'sale_value'            => 'nullable|decimal:0,2',
-        'image'                 => 'required|mimes:jpeg,jpg,gif,png|max:2048',
+        'image'                 => 'required|mimes:jpeg,jpg,gif,png|max:20480|dimensions:width=3840,height=2500',
         'owner_url'             => 'url|nullable',
         'breed'                 => 'nullable|string|max:100',
         'sex'                   => 'nullable|string|max:20',
@@ -125,7 +125,7 @@ class Mustang extends Model {
         'description'           => 'nullable',
         'sale_value'            => 'nullable|decimal:0,2',
         'name'                  => 'required',
-        'image'                 => 'nullable|mimes:jpeg,gif,png|max:2048',
+        'image'                 => 'nullable|mimes:jpeg,jpg,gif,png|max:20480|dimensions:width=3840,height=2500',
         'breed'                 => 'nullable|string|max:100',
         'sex'                   => 'nullable|string|max:20',
         'temperament'           => 'nullable|string|max:20',
@@ -440,19 +440,25 @@ class Mustang extends Model {
         if ($registration && ($registration->is_visible || ($user && $user->hasPower('manage_mustangs')))) {
             $tabs['registration'] = [
                 'label'  => 'Registration',
-                'url'    => $registration->viewUrl($user),
-                'credit' => $registration->artists->map(fn ($artist) => $artist->displayLink())->implode(', '),
+                'url'      => $registration->viewUrl($user),
+                'credit'   => $registration->artists->map(fn ($artist) => $artist->displayLink())->implode(', '),
+                // Behind registration art unless the owner turned it off when registering
+                'backdrop' => $registration->backdrop,
             ];
         }
         if ($custom = $this->profile?->customArt) {
-            $tabs['custom'] = ['label' => 'Custom Art'] + $custom;
+            // Linked artwork replaces the art completely, so the background doesn't go behind it
+            $tabs['custom'] = ['label' => 'Custom Art', 'backdrop' => null] + $custom;
         }
         if ($this->image) {
             $tabs['base'] = [
                 'label'  => 'Base Artwork',
                 'url'    => $this->image->viewUrl($user),
                 'credit' => $this->image->artists->map(fn ($artist) => $artist->displayLink())->implode(', '),
-                'full'   => $this->image->viewUrl($user) != $this->image->imageUrl,
+                'full'     => $this->image->viewUrl($user) != $this->image->imageUrl,
+                'backdrop' => $this->backdrop,
+                // Equipped tack is drawn over the base artwork only. The top of the owner's list is drawn in front
+                'layers'   => $this->canWear ? $this->equipment()->with('stack.item.tags')->get()->map(fn ($equipment) => $equipment->stack?->item?->tackImageUrl)->filter()->reverse()->values()->all() : [],
             ];
         }
 

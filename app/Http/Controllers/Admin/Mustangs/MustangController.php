@@ -6,6 +6,7 @@ use App\Facades\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\Feature\Feature;
 use App\Models\Mustang\Mustang;
+use App\Models\Mustang\MustangImage;
 use App\Models\Mustang\MustangCategory;
 use App\Models\Mustang\MustangLineage;
 use App\Models\Mustang\MustangTransfer;
@@ -98,7 +99,7 @@ class MustangController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postCreateMustang(Request $request, MustangManager $service) {
-        $request->validate(Mustang::$createRules + Mustang::nameRules() + Mustang::heightRules() + LineageController::rules());
+        $request->validate(Mustang::$createRules + Mustang::nameRules() + Mustang::heightRules() + LineageController::rules(), MustangImage::artSizeMessages());
         $data = $request->only([
             'name', 'registered_name', 'height',
             'user_id', 'owner_url', 'mustang_category_id', 'number', 'slug',
@@ -132,7 +133,7 @@ class MustangController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postCreateGeno(Request $request, MustangManager $service) {
-        $request->validate(Mustang::$genoRules + LineageController::rules());
+        $request->validate(Mustang::$genoRules + LineageController::rules(), MustangImage::artSizeMessages());
         $data = $request->only([
             'user_id', 'owner_url', 'name',
             'description', 'is_visible', 'is_giftable', 'is_tradeable', 'is_sellable',
@@ -212,9 +213,9 @@ class MustangController extends Controller {
         if (!$this->mustang) {
             abort(404);
         }
-        $request->validate(Mustang::$updateRules + Mustang::nameRules($this->mustang->id) + Mustang::heightRules());
+        $request->validate(Mustang::$updateRules + Mustang::nameRules($this->mustang->id));
         $data = $request->only([
-            'name', 'registered_name', 'height',
+            'name', 'registered_name',
             'mustang_category_id', 'number', 'slug',
             'is_giftable', 'is_tradeable', 'is_sellable', 'sale_value',
             'transferrable_at',

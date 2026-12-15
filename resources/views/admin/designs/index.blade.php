@@ -61,11 +61,6 @@
                 <div class="col-2 col-md-2">
                     <div class="logs-table-cell">Submitted</div>
                 </div>
-                @if (config('lorekeeper.extensions.design_update_voting'))
-                    <div class="col-2 col-md-2">
-                        <div class="logs-table-cell">Votes</div>
-                    </div>
-                @endif
                 <div class="col-4 col-md-2">
                     <div class="logs-table-cell">Status</div>
                 </div>
@@ -74,20 +69,6 @@
         <div class="logs-table-body">
             @foreach ($requests as $r)
                 <div class="logs-table-row">
-                    @if (config('lorekeeper.extensions.design_update_voting'))
-                        <?php
-                        $rejectSum = 0;
-                        $approveSum = 0;
-                        foreach ($r->voteData as $voter => $vote) {
-                            if ($vote == 1) {
-                                $rejectSum += 1;
-                            }
-                            if ($vote == 2) {
-                                $approveSum += 1;
-                            }
-                        }
-                        ?>
-                    @endif
                     <div class="row flex-wrap">
                         <div class="col-md-3">
                             <div class="logs-table-cell">{!! $r->mustang ? $r->mustang->displayName : 'Deleted Mustang [#' . $r->mustang_id . ']' !!}</div>
@@ -98,16 +79,6 @@
                         <div class="col-2 col-md-2">
                             <div class="logs-table-cell">{!! $r->submitted_at ? pretty_date($r->submitted_at) : '---' !!}</div>
                         </div>
-                        @if (config('lorekeeper.extensions.design_update_voting'))
-                            <div class="col-2 col-md-2">
-                                <div class="logs-table-cell">
-                                    <strong>
-                                        <span class="text-danger">{{ $rejectSum }}/{{ Settings::get('design_votes_needed') }}</span> :
-                                        <span class="text-success">{{ $approveSum }}/{{ Settings::get('design_votes_needed') }}</span>
-                                    </strong>
-                                </div>
-                            </div>
-                        @endif
                         <div class="col-4 col-md-1">
                             <div class="logs-table-cell"><span class="btn btn-{{ $r->status == 'Pending' ? 'secondary' : ($r->status == 'Approved' ? 'success' : 'danger') }} btn-sm py-0 px-1">{{ $r->status }}</span></div>
                         </div>

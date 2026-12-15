@@ -22,7 +22,7 @@ class MustangImage extends Model {
         'extension', 'use_cropper', 'hash', 'fullsize_hash', 'fullsize_extension', 'sort',
         'x0', 'x1', 'y0', 'y1',
         'description', 'parsed_description',
-        'is_valid',
+        'is_valid', 'show_background',
     ];
 
     /**
@@ -47,8 +47,38 @@ class MustangImage extends Model {
     public static $createRules = [
         'species_id' => 'required',
         'rarity_id'  => 'required',
-        'image'      => 'required|mimes:jpeg,jpg,gif,png,webp|max:2048',
+        'image'      => 'required|mimes:jpeg,jpg,gif,png,webp|max:20480|dimensions:width=3840,height=2500',
     ];
+
+    /**
+     * The exact size base artwork, Geno designs and mustang backgrounds must be, in pixels.
+     * Registration and linked artwork can be any size.
+     */
+    public const ART_WIDTH = 3840;
+    public const ART_HEIGHT = 2500;
+
+    /**
+     * The rule that checks an upload is exactly the artwork size.
+     *
+     * @return string
+     */
+    public static function artSizeRule() {
+        return 'dimensions:width='.self::ART_WIDTH.',height='.self::ART_HEIGHT;
+    }
+
+    /**
+     * The messages shown when an upload is the wrong size or too large.
+     *
+     * @param string $field
+     *
+     * @return array
+     */
+    public static function artSizeMessages($field = 'image') {
+        return [
+            $field.'.dimensions' => 'The artwork must be exactly '.self::ART_WIDTH.' x '.self::ART_HEIGHT.' pixels.',
+            $field.'.max'        => 'The artwork can\'t be larger than 20MB.',
+        ];
+    }
 
     /**
      * Validation rules for image updating.
@@ -61,7 +91,7 @@ class MustangImage extends Model {
         'species_id'   => 'required',
         'rarity_id'    => 'required',
         'description'  => 'nullable',
-        'image'        => 'mimes:jpeg,jpg,gif,png,webp|max:2048',
+        'image'        => 'mimes:jpeg,jpg,gif,png,webp|max:20480',
     ];
 
     /**********************************************************************************************
@@ -200,7 +230,7 @@ class MustangImage extends Model {
      * @return string
      */
     public function getImageUrlAttribute() {
-        return asset($this->imageDirectory.'/'.$this->imageFileName);
+        return asset($this->imageDirectory.'/'.$this->imageFileName).$this->versionTag;
     }
 
     /**
@@ -219,7 +249,7 @@ class MustangImage extends Model {
      * @return string
      */
     public function getFullsizeUrlAttribute() {
-        return asset($this->imageDirectory.'/'.$this->fullsizeFileName);
+        return asset($this->imageDirectory.'/'.$this->fullsizeFileName).$this->versionTag;
     }
 
     /**
@@ -268,11 +298,30 @@ class MustangImage extends Model {
     }
 
     /**
+     * Gets the backdrop attribute for this image: the mustang's background, or none.
+     *
+     * @return string|null
+     */
+    public function getBackdropAttribute() {
+        // The mustang's background goes behind this image, unless the owner turned it off when registering it
+        return $this->show_background ? $this->mustang?->backdrop : null;
+    }
+
+    /**
      * Gets the URL of the model's thumbnail image.
      *
      * @return string
      */
     public function getThumbnailUrlAttribute() {
-        return asset($this->imageDirectory.'/'.$this->thumbnailFileName);
+        return asset($this->imageDirectory.'/'.$this->thumbnailFileName).$this->versionTag;
+    }
+
+    /**
+     * A tag that changes when the image is re-uploaded under the same file name, so browsers fetch the new one.
+     *
+     * @return string
+     */
+    public function getVersionTagAttribute() {
+        return $this->updated_at ? '?v='.$this->updated_at->timestamp : '';
     }
 }

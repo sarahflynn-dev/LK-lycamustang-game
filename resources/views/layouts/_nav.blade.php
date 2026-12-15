@@ -82,7 +82,17 @@
                             <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Sightings & Missions
                         </a>
                         <a class="dropdown-item" href="{{ url('world') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-global-search"></i>World Encyclopedia
+                            <i class="hgi hgi-stroke hgi-rounded hgi-global-search"></i>Encyclopedia
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{{ url('/world/traits') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Traits
+                        </a>
+                        <a class="dropdown-item" href="{{ url('world') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Items
+                        </a>
+                        <a class="dropdown-item" href="{{ url('world') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Equipment
                         </a>
                     </div>
                 </li>

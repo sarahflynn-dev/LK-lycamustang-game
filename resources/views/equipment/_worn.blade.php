@@ -15,7 +15,7 @@
     <div class="{{ $inTab ? '' : 'card mb-3' }}" id="equipment">
         <div class="{{ $inTab ? '' : 'card-body' }}">
             @if (!$inTab)
-                <h4>Tack &amp; Apparel</h4>
+                <h4>Tack &amp; Equipment</h4>
             @endif
             @if ($slots !== null && $canManage)
                 <p class="mb-2">{{ $worn->count() }} of {{ $slots }} slots used.</p>

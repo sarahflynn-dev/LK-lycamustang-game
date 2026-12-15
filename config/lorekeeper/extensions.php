@@ -34,9 +34,6 @@ return [
     // Mustang TH Profile Link - Juni
     'mustang_TH_profile_link' => 1,
 
-    // Design Update Voting - Mercury
-    'design_update_voting' => 1,
-
     // Item Entry Expansion - Mercury
     'item_entry_expansion' => [
         'extra_fields'    => 1,

@@ -44,24 +44,21 @@ class MustangManager extends Service {
         $result = str_pad('', $digits, '0'); // A default value, in case
         $number = 0;
 
-        // First check if the number needs to be the overall next
-        // or next in category, and retrieve the highest number
+        // Give the lowest number not in use, overall or within the category, so numbers
+        // freed up by deleted mustangs are used again before new ones
+        $query = null;
         if (config('lorekeeper.settings.mustang_pull_number') == 'all') {
-            $mustang = Mustang::geno(0)->orderBy('number', 'DESC')->first();
-            if ($mustang) {
-                $number = ltrim($mustang->number, 0);
-            }
-            if (!strlen($number)) {
-                $number = '0';
-            }
+            $query = Mustang::geno(0);
         } elseif (config('lorekeeper.settings.mustang_pull_number') == 'category' && $categoryId) {
-            $mustang = Mustang::geno(0)->where('mustang_category_id', $categoryId)->orderBy('number', 'DESC')->first();
-            if ($mustang) {
-                $number = ltrim($mustang->number, 0);
+            $query = Mustang::geno(0)->where('mustang_category_id', $categoryId);
+        }
+        if ($query) {
+            $used = $query->pluck('number')->map(fn ($n) => (int) ltrim($n, '0'))->flip();
+            $number = 1;
+            while ($used->has($number)) {
+                $number++;
             }
-            if (!strlen($number)) {
-                $number = '0';
-            }
+            $number--;
         }
 
         $result = format_masterlist_number($number + 1, $digits);
@@ -516,6 +513,9 @@ class MustangManager extends Service {
             $old['species'] = $image->species_id ? $image->species->displayName : null;
             $old['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
             $old['rarity'] = $image->rarity_id ? $image->rarity->displayName : null;
+            $old['height'] = $image->mustang->height;
+            $applied = $image->mustang->background()->with('stack.item')->first();
+            $old['background'] = $applied?->stack?->item?->displayName;
 
             // Clear old features
             $image->features()->delete();
@@ -541,7 +541,32 @@ class MustangManager extends Service {
 
             // Mustang also keeps track of these features
             $image->mustang->rarity_id = $image->rarity_id;
+            // Height is set here for mustangs (Genos have none)
+            if (!$image->mustang->is_geno && isset($data['height'])) {
+                $image->mustang->height = $data['height'];
+            }
             $image->mustang->save();
+            $new['height'] = $image->mustang->height;
+
+            // The background behind the art: the same one the owner applies from their inventory.
+            // None takes it off and returns it to the inventory; otherwise one of the owner's spare backgrounds goes on.
+            if (array_key_exists('background_item_id', $data) && $image->mustang->canWear) {
+                $wanted = $data['background_item_id'] ?: null;
+                if ($wanted != $applied?->stack?->item_id) {
+                    $equipment = new EquipmentManager;
+                    if (!$wanted) {
+                        $done = $equipment->unequip($applied, $user);
+                    } elseif (!$image->mustang->user) {
+                        throw new \Exception('Backgrounds come from the owner\'s inventory, so this mustang\'s owner needs an account on the site.');
+                    } else {
+                        $done = $equipment->applyBackgroundItem($image->mustang, $wanted, $image->mustang->user);
+                    }
+                    if (!$done) {
+                        throw new \Exception($equipment->errors()->first('error'));
+                    }
+                }
+            }
+            $new['background'] = $image->mustang->background()->with('stack.item')->first()?->stack?->item?->displayName;
 
             // Add a log for the mustang
             // This logs all the updates made to the mustang
@@ -649,9 +674,11 @@ class MustangManager extends Service {
                 }
             }
 
-            // Attach artists/designers
+            // Attach artists/designers, crediting each person or link once per role
+            $credited = [];
             foreach ($data['designer_id'] as $key => $id) {
-                if ($id || $data['designer_url'][$key]) {
+                if (($id || $data['designer_url'][$key]) && !in_array($creditKey = 'Designer|'.$id.'|'.$data['designer_url'][$key], $credited)) {
+                    $credited[] = $creditKey;
                     DB::table('mustang_image_creators')->insert([
                         'mustang_image_id'   => $image->id,
                         'type'               => 'Designer',
@@ -661,7 +688,8 @@ class MustangManager extends Service {
                 }
             }
             foreach ($data['artist_id'] as $key => $id) {
-                if ($id || $data['artist_url'][$key]) {
+                if (($id || $data['artist_url'][$key]) && !in_array($creditKey = 'Artist|'.$id.'|'.$data['artist_url'][$key], $credited)) {
+                    $credited[] = $creditKey;
                     DB::table('mustang_image_creators')->insert([
                         'mustang_image_id'   => $image->id,
                         'type'               => 'Artist',
@@ -732,6 +760,8 @@ class MustangManager extends Service {
                 $this->processImage($image);
             }
             $this->makeThumbnail($image);
+            // Marks the image as changed, so its links change and browsers show the new file
+            $image->touch();
 
             // Add a log for the mustang
             // This logs all the updates made to the mustang
@@ -823,6 +853,10 @@ class MustangManager extends Service {
 
             $image->is_valid = isset($data['is_valid']);
             $image->is_visible = isset($data['is_visible']);
+            // Only registration artwork can go without the background
+            if ($image->mustang->registration_image_id == $image->id) {
+                $image->show_background = isset($data['show_background']);
+            }
             $image->save();
 
             // Add a log for the mustang
@@ -1134,6 +1168,46 @@ class MustangManager extends Service {
     }
 
     /**
+     * Changes a mustang's number and code (its ID and page address). Staff only.
+     *
+     * @param Mustang $mustang
+     * @param string  $number
+     * @param string  $slug
+     * @param User    $user
+     *
+     * @return bool
+     */
+    public function updateMustangCode($mustang, $number, $slug, $user) {
+        DB::beginTransaction();
+
+        try {
+            if (!$user->hasPower('manage_mustangs')) {
+                throw new \Exception('Only staff can change a mustang\'s number or code.');
+            }
+            if ($number == $mustang->number && $slug == $mustang->slug) {
+                return $this->commitReturn(true);
+            }
+            if (Mustang::where('slug', $slug)->where('id', '!=', $mustang->id)->exists()) {
+                throw new \Exception('Another mustang already has the code '.$slug.'.');
+            }
+            if (!$this->logAdminAction($user, 'Updated Mustang Code', 'Changed mustang '.$mustang->slug.' to <a href="'.url('mustang/'.$slug).'">'.$slug.'</a>')) {
+                throw new \Exception('Failed to log admin action.');
+            }
+            $old = ['number' => $mustang->number, 'slug' => $mustang->slug];
+            $mustang->number = $number;
+            $mustang->slug = $slug;
+            $mustang->save();
+            $this->createLog($user->id, null, null, null, $mustang->id, 'Mustang Updated', 'Number and code changed', 'mustang', true, $old, ['number' => $number, 'slug' => $slug]);
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Updates a mustang's profile.
      *
      * @param array   $data
@@ -1233,8 +1307,10 @@ class MustangManager extends Service {
         DB::beginTransaction();
 
         try {
-            if (SalesMustang::where('mustang_id', $mustang->id)->exists()) {
-                throw new \Exception('This mustang currently exists in a previous sale post and cannot be deleted.');
+            // Entries left behind by sale posts that were deleted don't count, and are cleared
+            SalesMustang::where('mustang_id', $mustang->id)->whereDoesntHave('sales')->delete();
+            if ($listing = SalesMustang::where('mustang_id', $mustang->id)->with('sales')->first()) {
+                throw new \Exception('This mustang is listed in the sale post "'.$listing->sales->title.'". Remove it from that post, or delete the post, before deleting the mustang.');
             }
             if ($mustang->user_id) {
                 $mustang->user->settings->save();
@@ -1879,9 +1955,11 @@ class MustangManager extends Service {
                 }
             }
 
-            // Attach artists/designers
+            // Attach artists/designers, crediting each person or link once per role
+            $credited = [];
             foreach ($data['designer_id'] as $key => $id) {
-                if ($id || $data['designer_url'][$key]) {
+                if (($id || $data['designer_url'][$key]) && !in_array($creditKey = 'Designer|'.$id.'|'.$data['designer_url'][$key], $credited)) {
+                    $credited[] = $creditKey;
                     DB::table('mustang_image_creators')->insert([
                         'mustang_image_id'   => $image->id,
                         'type'               => 'Designer',
@@ -1891,7 +1969,8 @@ class MustangManager extends Service {
                 }
             }
             foreach ($data['artist_id'] as $key => $id) {
-                if ($id || $data['artist_url'][$key]) {
+                if (($id || $data['artist_url'][$key]) && !in_array($creditKey = 'Artist|'.$id.'|'.$data['artist_url'][$key], $credited)) {
+                    $credited[] = $creditKey;
                     DB::table('mustang_image_creators')->insert([
                         'mustang_image_id'   => $image->id,
                         'type'               => 'Artist',

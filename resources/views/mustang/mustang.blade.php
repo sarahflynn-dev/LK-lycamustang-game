@@ -25,7 +25,7 @@
         <div class="col-md-7">
             @include('mustang._art_tabs', ['mustang' => $mustang])
         </div>
-        @include('mustang._image_info', ['image' => $mustang->image])
+        @include('mustang._image_info', ['image' => $mustang->image, 'showStats' => true])
     </div>
 
     {{-- Info --}}
@@ -33,14 +33,27 @@
         <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs">
                 <li class="nav-item">
-                    <a class="nav-link active" id="statsTab" data-toggle="tab" href="#stats" role="tab">Stats</a>
+                    <a class="nav-link active" id="notesTab" data-toggle="tab" href="#notes" role="tab">Description</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="notesTab" data-toggle="tab" href="#notes" role="tab">Description</a>
+                    <a class="nav-link" id="statsTab" data-toggle="tab" href="#stats" role="tab">Stats</a>
                 </li>
                 @if ($mustang->lineageRestriction < 2)
                     <li class="nav-item">
                         <a class="nav-link" id="lineageTab" data-toggle="tab" href="#lineage" role="tab">Lineage</a>
+                    </li>
+                @endif
+                @if ($mustang->lineageRestriction < 1)
+                    <li class="nav-item">
+                        <a class="nav-link" id="childrenTab" data-toggle="tab" href="#children" role="tab">Children</a>
+                    </li>
+                @endif
+                @if (!$mustang->is_geno)
+                    <li class="nav-item">
+                        <a class="nav-link" id="backgroundTab" data-toggle="tab" href="#background" role="tab">Background</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="tackTab" data-toggle="tab" href="#tack" role="tab">Tack &amp; Equipment</a>
                     </li>
                 @endif
                 @if (Auth::check() && Auth::user()->hasPower('manage_mustangs'))
@@ -51,15 +64,36 @@
             </ul>
         </div>
         <div class="card-body tab-content">
-            <div class="tab-pane fade show active" id="stats">
-                @include('mustang._tab_stats', ['mustang' => $mustang])
-            </div>
-            <div class="tab-pane fade" id="notes">
+            <div class="tab-pane fade show active" id="notes">
                 @include('mustang._tab_notes', ['mustang' => $mustang])
+            </div>
+            <div class="tab-pane fade" id="stats">
+                @include('mustang._tab_stats', ['mustang' => $mustang])
             </div>
             @if ($mustang->lineageRestriction < 2)
                 <div class="tab-pane fade" id="lineage">
                     @include('mustang._tab_lineage')
+                </div>
+            @endif
+            @if ($mustang->lineageRestriction < 1)
+                <div class="tab-pane fade" id="children">
+                    @include('mustang._tab_children', ['mustang' => $mustang])
+                </div>
+            @endif
+            @if (!$mustang->is_geno)
+                {{-- The background behind the art, which the owner applies from their inventory --}}
+                <div class="tab-pane fade" id="background">
+                    @php
+                        $wearer = $mustang;
+                        $applied = $mustang->background()->with('stack.item')->first();
+                        $isOwner = Auth::check() && Auth::user()->id == $mustang->user_id;
+                        $canManage = $isOwner || (Auth::check() && Auth::user()->hasPower('manage_mustangs'));
+                    @endphp
+                    @include('equipment._background_body')
+                </div>
+                {{-- What the mustang is wearing --}}
+                <div class="tab-pane fade" id="tack">
+                    @include('equipment._worn', ['wearer' => $mustang, 'inTab' => true])
                 </div>
             @endif
             @if (Auth::check() && Auth::user()->hasPower('manage_mustangs'))
@@ -82,10 +116,6 @@
         </div>
     </div>
 
-    @if (!$mustang->is_geno)
-        @include('equipment._background', ['wearer' => $mustang])
-        @include('equipment._worn', ['wearer' => $mustang])
-    @endif
 @endsection
 
 @section('scripts')

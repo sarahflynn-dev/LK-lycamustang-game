@@ -58,10 +58,10 @@ class MustangBackgroundService extends Service {
             return (bool) $old;
         }
 
-        $validator = Validator::make(['image' => $image], ['image' => 'file|mimes:png,jpg,jpeg,webp|max:8192'], [
+        // Backgrounds sit behind the mustang's artwork, so they must be exactly the same size
+        $validator = Validator::make(['image' => $image], ['image' => 'file|mimes:png,jpg,jpeg,webp|max:20480|'.\App\Models\Mustang\MustangImage::artSizeRule()], [
             'image.mimes' => 'The artwork must be a PNG, JPG or WebP.',
-            'image.max'   => 'The artwork can\'t be larger than 8MB.',
-        ]);
+        ] + \App\Models\Mustang\MustangImage::artSizeMessages());
         if ($validator->fails()) {
             $this->setError('error', $validator->errors()->first());
 

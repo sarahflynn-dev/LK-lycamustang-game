@@ -181,11 +181,28 @@ class MustangController extends Controller {
         // The Registered Title is chosen through Registration, so only the name is edited here
         $request->validate(MustangProfile::$rules + ($this->mustang->is_geno ? [] : ['name' => Mustang::nameRules()['name']]), MustangProfile::$messages);
 
+        // Staff can also change the mustang's number and code here
+        $changeCode = $isMod && !$this->mustang->is_geno && $request->has('slug');
+        if ($changeCode) {
+            $request->validate(['number' => 'required', 'slug' => 'required|alpha_dash']);
+            if (!$service->updateMustangCode($this->mustang, $request->get('number'), $request->get('slug'), Auth::user())) {
+                foreach ($service->errors()->getMessages()['error'] as $error) {
+                    flash($error)->error();
+                }
+
+                return redirect()->back()->withInput();
+            }
+        }
+
         if ($service->updateMustangProfile($request->only([
             'name', 'link', 'text', 'is_gift_art_allowed', 'is_gift_writing_allowed', 'is_trading', 'alert_user',
             'custom_art_type', 'custom_gallery_submission_id', 'custom_art_url', 'custom_art_credit',
         ]), $this->mustang, Auth::user(), !$isOwner)) {
             flash('Profile edited successfully.')->success();
+            // The page address follows the code, so go to the new one if it changed
+            if ($changeCode) {
+                return redirect()->to($this->mustang->fresh()->url.'/profile/edit');
+            }
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();

@@ -421,6 +421,17 @@ class Item extends Model {
     }
 
     /**
+     * Gets the tack's artwork, drawn over a mustang's base artwork when equipped, if it has any.
+     *
+     * @return string|null
+     */
+    public function getTackImageUrlAttribute() {
+        $image = $this->tags->where('tag', 'tack')->where('is_active', 1)->first()?->data['image'] ?? null;
+
+        return $image ? asset($image) : null;
+    }
+
+    /**
      * Gets who the item fits, if it is tack or apparel, as keys from the equipment config.
      *
      * @return array

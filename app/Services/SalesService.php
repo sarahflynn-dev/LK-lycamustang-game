@@ -134,6 +134,8 @@ class SalesService extends Service {
         DB::beginTransaction();
 
         try {
+            // Remove the post's mustang entries too, so those mustangs no longer count as listed for sale
+            SalesMustang::where('sales_id', $sales->id)->delete();
             $sales->delete();
 
             return $this->commitReturn(true);
