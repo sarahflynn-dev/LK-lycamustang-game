@@ -444,4 +444,11 @@ return [
         'message' => 'Your claim on <strong>{sighting_name}</strong> was not finalized, so the mustang has returned to the wild. (<a href="{url}">View Sighting</a>)',
         'url'     => 'sightings/{sighting_id}',
     ],
+
+    // BIRTHDAY_REWARDED (Birthday Rewards extension)
+    1105 => [
+        'name'    => 'Happy Birthday to You',
+        'message' => 'It\'s your birthday this month, {user_name}! A gift has been left in your inventory. (<a href="{url}">View Inventory</a>)',
+        'url'     => 'inventory',
+    ],
 ];

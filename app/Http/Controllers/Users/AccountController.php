@@ -174,6 +174,7 @@ class AccountController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postBirthday(Request $request, UserService $service) {
+        $request->validate(['birthday_setting' => 'required|in:0,1,2,3,4,5']);
         if ($service->updateBirthdayVisibilitySetting($request->input('birthday_setting'), Auth::user())) {
             flash('Setting updated successfully.')->success();
         } else {
