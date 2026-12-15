@@ -1,4 +1,4 @@
-# Starts Lyca Wilds (PHP) for local development:
+# Starts Lyca Mustang (PHP) for local development:
 #   - a private MariaDB on 127.0.0.1:3307 (data in storage\localdb), separate from any other MySQL on this PC
 #   - the site on http://localhost:8001
 # The first run also installs dependencies, writes .env and creates the tables.

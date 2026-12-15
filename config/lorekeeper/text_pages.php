@@ -33,7 +33,7 @@ return [
         'title' => 'Credits',
         'text'  => 'This page will contain credits for code, art, ect that has been used on your site!',
     ],
-    // Linked from the Lyca Wilds footer.
+    // Linked from the Lyca Mustang footer.
     'getting-started' => [
         'title' => 'Getting Started',
         'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',

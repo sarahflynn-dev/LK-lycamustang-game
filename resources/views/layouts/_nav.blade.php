@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark site-shell" id="headerNav">
     <div class="container-fluid">
         <a class="navbar-brand" href="{{ url('/') }}" aria-label="{{ config('lorekeeper.settings.site_name', 'Lorekeeper') }}">
-            <i class="fas fa-leaf"></i><span class="navbar-wordmark" aria-hidden="true">Lyca Wilds</span>
+            <i class="fas fa-leaf"></i><span class="navbar-wordmark" aria-hidden="true">Lyca Mustang</span>
         </a>
         {{-- Game time, in New York time (EST, or EDT in summer). site.js keeps it current. --}}
         @php $navNow = Carbon\Carbon::now('America/New_York'); @endphp

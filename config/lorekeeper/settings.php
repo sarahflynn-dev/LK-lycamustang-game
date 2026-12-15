@@ -36,7 +36,7 @@ return [
     | site wherever the name needs to be displayed.
     |
     */
-    'site_name'                                         => 'Lyca Wilds',
+    'site_name'                                         => 'Lyca Mustang',
 
     /*
     |--------------------------------------------------------------------------

@@ -85,7 +85,7 @@
     <link href="{{ asset('css/croppie.css') }}" rel="stylesheet">
     <link href="{{ asset('css/selectize.bootstrap4.css') }}" rel="stylesheet">
 
-    {{-- Lyca Wilds theme. Kept apart from custom.css, which the admin panel's Site CSS upload replaces. --}}
+    {{-- Lyca Mustang theme. Kept apart from custom.css, which the admin panel's Site CSS upload replaces. --}}
     <link href="{{ asset('css/lycawilds.css?v=' . filemtime(public_path('css/lycawilds.css'))) }}" rel="stylesheet">
 
     @if (Request::is('story', 'story/*', 'admin/story/*'))
