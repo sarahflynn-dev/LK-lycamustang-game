@@ -3,8 +3,22 @@
 @if ($stack->first()->user_id == $user->id && config('lorekeeper.equipment.backgrounds.' . $tag->tag) == $fits[0])
     @php
         $wearers = array_filter([
-            'My Mustangs' => in_array('mustang', $fits) ? App\Models\Mustang\Mustang::geno(0)->where('user_id', $user->id)->orderBy('sort', 'DESC')->get()->mapWithKeys(fn($mustang) => ['mustang-' . $mustang->id => $mustang->fullName])->all() : [],
-            'My Characters' => in_array('character', $fits) ? App\Models\Character\Character::where('user_id', $user->id)->orderByDesc('sort')->orderByDesc('id')->get()->mapWithKeys(fn($character) => ['character-' . $character->id => $character->name])->all() : [],
+            'My Mustangs' => in_array('mustang', $fits)
+                ? App\Models\Mustang\Mustang::geno(0)
+                    ->where('user_id', $user->id)
+                    ->orderBy('sort', 'DESC')
+                    ->get()
+                    ->mapWithKeys(fn($mustang) => ['mustang-' . $mustang->id => $mustang->fullName])
+                    ->all()
+                : [],
+            'My Characters' => in_array('character', $fits)
+                ? App\Models\Character\Character::where('user_id', $user->id)
+                    ->orderByDesc('sort')
+                    ->orderByDesc('id')
+                    ->get()
+                    ->mapWithKeys(fn($character) => ['character-' . $character->id => $character->name])
+                    ->all()
+                : [],
         ]);
         $fitNames = implode(' and ', array_map(fn($fit) => config('lorekeeper.equipment.wearers.' . $fit . '.name'), $fits));
     @endphp

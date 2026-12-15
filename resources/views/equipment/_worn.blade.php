@@ -1,7 +1,10 @@
 {{-- What a mustang or character is wearing. $wearer is either one. Set $inTab to leave out the card and heading --}}
 @php
     $inTab ??= false;
-    $worn = $wearer->equipment()->with('stack.item')->get();
+    $worn = $wearer
+        ->equipment()
+        ->with('stack.item')
+        ->get();
     $isOwner = Auth::check() && Auth::user()->id == $wearer->user_id;
     $canManage = $isOwner || (Auth::check() && Auth::user()->hasPower('manage_mustangs'));
     $wearerUrl = 'equipment/' . $wearer::wearerType() . '/' . $wearer->id;
@@ -68,10 +71,16 @@
                 @if ($slots !== null && $wearer->nextSlotPrice !== null && ($currency = $wearer::slotCurrency()))
                     @php
                         $price = $wearer->nextSlotPrice;
-                        $balance = (int) App\Models\User\UserCurrency::where('user_id', $wearer->user_id)->where('currency_id', $currency->id)->value('quantity');
+                        $balance = (int) App\Models\User\UserCurrency::where('user_id', $wearer->user_id)
+                            ->where('currency_id', $currency->id)
+                            ->value('quantity');
                     @endphp
                     <hr />
-                    {!! Form::open(['url' => $wearerUrl . '/buy-slot', 'class' => 'equipment-add align-items-center justify-content-between', 'onsubmit' => 'return confirm(' . json_encode('Buy slot ' . ($slots + 1) . ' for ' . $price . ' ' . $currency->name . '?') . ')']) !!}
+                    {!! Form::open([
+                        'url' => $wearerUrl . '/buy-slot',
+                        'class' => 'equipment-add align-items-center justify-content-between',
+                        'onsubmit' => 'return confirm(' . json_encode('Buy slot ' . ($slots + 1) . ' for ' . $price . ' ' . $currency->name . '?') . ')',
+                    ]) !!}
                     {!! Form::hidden('price', $price) !!}
                     <div>
                         Slot {{ $slots + 1 }} costs <strong>{!! $currency->display($price) !!}</strong>.

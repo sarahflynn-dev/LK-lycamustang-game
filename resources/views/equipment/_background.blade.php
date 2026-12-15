@@ -1,6 +1,9 @@
 {{-- The background behind a mustang's or character's art. $wearer is either one --}}
 @php
-    $applied = $wearer->background()->with('stack.item')->first();
+    $applied = $wearer
+        ->background()
+        ->with('stack.item')
+        ->first();
     $isOwner = Auth::check() && Auth::user()->id == $wearer->user_id;
     $canManage = $isOwner || (Auth::check() && Auth::user()->hasPower('manage_mustangs'));
 @endphp

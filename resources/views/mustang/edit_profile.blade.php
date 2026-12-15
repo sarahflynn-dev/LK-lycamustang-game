@@ -67,7 +67,12 @@
                 <div class="form-group custom-art-option" data-type="gallery">
                     @if ($artChoices->count())
                         {!! Form::label('custom_gallery_submission_id', 'Gallery Piece') !!} {!! add_help('Accepted Gallery pictures that feature this mustang. The artist is credited from the piece.') !!}
-                        {!! Form::select('custom_gallery_submission_id', $artChoices->mapWithKeys(fn ($piece) => [$piece->id => $piece->title . ' by ' . strip_tags($piece->credits)])->all(), old('custom_gallery_submission_id', $mustang->profile->custom_gallery_submission_id), ['class' => 'form-control', 'placeholder' => 'Choose a piece']) !!}
+                        {!! Form::select(
+                            'custom_gallery_submission_id',
+                            $artChoices->mapWithKeys(fn($piece) => [$piece->id => $piece->title . ' by ' . strip_tags($piece->credits)])->all(),
+                            old('custom_gallery_submission_id', $mustang->profile->custom_gallery_submission_id),
+                            ['class' => 'form-control', 'placeholder' => 'Choose a piece'],
+                        ) !!}
                     @else
                         <p class="text-muted mb-0">There are no Gallery pictures featuring this mustang yet. Once one is accepted, you can choose it here.</p>
                     @endif
@@ -101,9 +106,7 @@
                     {!! Form::select('is_gift_art_allowed', [0 => 'No', 1 => 'Yes', 2 => 'Ask First'], $mustang->is_gift_art_allowed, ['class' => 'form-control user-select']) !!}
                 </div>
                 <div class="col-md form-group">
-                    {!! Form::label('is_gift_writing_allowed', 'Allow Gift Writing', ['class' => 'form-check-label mb-3']) !!} {!! add_help(
-                        'This will place the mustang on the list of mustangs that can be written about for gift writing. This does not have any other functionality, but allow users looking for mustangs to write about to find your mustang easily.',
-                    ) !!}
+                    {!! Form::label('is_gift_writing_allowed', 'Allow Gift Writing', ['class' => 'form-check-label mb-3']) !!} {!! add_help('This will place the mustang on the list of mustangs that can be written about for gift writing. This does not have any other functionality, but allow users looking for mustangs to write about to find your mustang easily.') !!}
                     {!! Form::select('is_gift_writing_allowed', [0 => 'No', 1 => 'Yes', 2 => 'Ask First'], $mustang->is_gift_writing_allowed, ['class' => 'form-control user-select']) !!}
                 </div>
             </div>

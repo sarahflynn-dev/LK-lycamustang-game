@@ -9,7 +9,8 @@
 
     <h1>Mission Categories</h1>
 
-    <p>This is a list of mission categories that will be used to classify missions on the missions page. Creating mission categories is entirely optional, but recommended if you need to sort missions for mod work division, for example. The submission approval
+    <p>This is a list of mission categories that will be used to classify missions on the missions page. Creating mission categories is entirely optional, but recommended if you need to sort missions for mod work division, for example. The submission
+        approval
         queue page can be sorted by mission category.</p>
     <p>The sorting order reflects the order in which the mission categories will be displayed on the missions page.</p>
 

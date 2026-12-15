@@ -3,7 +3,12 @@
         <p>This will submit the {{ $request->isRegistration ? 'registration' : 'design approval request' }}. While the request is in the queue, <u>you will not be able to edit it</u>. </p>
         @php
             [$feeCurrency, $fee] = $request->isRegistration ? $request->mustang->registrationFee : [null, 0];
-            $balance = $fee && $feeCurrency ? (int) App\Models\User\UserCurrency::where('user_id', $request->user_id)->where('currency_id', $feeCurrency->id)->value('quantity') : 0;
+            $balance =
+                $fee && $feeCurrency
+                    ? (int) App\Models\User\UserCurrency::where('user_id', $request->user_id)
+                        ->where('currency_id', $feeCurrency->id)
+                        ->value('quantity')
+                    : 0;
         @endphp
         @if ($fee > 0 && $feeCurrency)
             <div class="alert alert-info">

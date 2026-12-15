@@ -5,7 +5,7 @@
 @endsection
 
 @section('design-content')
-    {!! breadcrumbs(['Design Approvals' => 'designs', 'Request (#' . $request->id . ')' => 'designs/' . $request->id, ($request->isRegistration ? 'Artwork' : 'Masterlist Image') => 'designs/' . $request->id . '/image']) !!}
+    {!! breadcrumbs(['Design Approvals' => 'designs', 'Request (#' . $request->id . ')' => 'designs/' . $request->id, $request->isRegistration ? 'Artwork' : 'Masterlist Image' => 'designs/' . $request->id . '/image']) !!}
 
     @include('mustang.design._header', ['request' => $request])
 

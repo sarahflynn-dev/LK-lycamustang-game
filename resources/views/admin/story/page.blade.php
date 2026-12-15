@@ -40,9 +40,15 @@
                 @endphp
                 <div class="form-group">
                     <label for="sprite-{{ $position }}">{{ $label }}</label>
-                    <select name="sprites[{{ $position }}][sprite_id]" id="sprite-{{ $position }}" class="story-picker" data-options="sprites" data-value="{{ old('sprites.' . $position . '.sprite_id', $sprite?->sprite_id) }}" placeholder="Nobody"></select>
+                    <select name="sprites[{{ $position }}][sprite_id]" id="sprite-{{ $position }}" class="story-picker" data-options="sprites" data-value="{{ old('sprites.' . $position . '.sprite_id', $sprite?->sprite_id) }}"
+                        placeholder="Nobody"></select>
                     <div class="d-flex align-items-center story-actions mt-2">
-                        {!! Form::select('sprites[' . $position . '][animation]', config('lorekeeper.story.animations'), $sprite?->animation, ['class' => 'form-control', 'placeholder' => 'No animation', 'aria-label' => $label . ' animation', 'data-animation' => $position]) !!}
+                        {!! Form::select('sprites[' . $position . '][animation]', config('lorekeeper.story.animations'), $sprite?->animation, [
+                            'class' => 'form-control',
+                            'placeholder' => 'No animation',
+                            'aria-label' => $label . ' animation',
+                            'data-animation' => $position,
+                        ]) !!}
                         <div class="custom-control custom-checkbox flex-shrink-0">
                             {!! Form::checkbox('sprites[' . $position . '][is_flipped]', 1, $sprite?->is_flipped, ['class' => 'custom-control-input', 'id' => 'flip-' . $position, 'data-flip' => $position]) !!}
                             <label class="custom-control-label" for="flip-{{ $position }}">Flip</label>

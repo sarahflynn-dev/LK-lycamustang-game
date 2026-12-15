@@ -137,7 +137,7 @@
                             <a class="fas fa-arrows-alt-v handle mr-3" href="#" aria-label="Drag to reorder"></a>
                             <a href="{{ $ending->adminUrl }}">{{ $ending->name }}</a>
                         </td>
-                        <td>{{ $ending->rewards->filter(fn($reward) => $reward->reward)->map(fn($reward) => $reward->quantity . ' ' . $reward->reward->name)->implode(', ') ?: 'No rewards' }}</td>
+                        <td>{{ $ending->rewards->filter(fn($reward) => $reward->reward)->map(fn($reward) => $reward->quantity . ' ' . $reward->reward->name)->implode(', ') ?:'No rewards' }}</td>
                         <td class="text-right"><a class="btn btn-sm btn-primary" href="{{ $ending->adminUrl }}">Edit</a></td>
                     </tr>
                 @endforeach

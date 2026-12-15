@@ -24,8 +24,8 @@
         <ul class="nav nav-pills justify-content-center mt-2 mustang-art-tabs" role="tablist">
             @foreach ($artTabs as $key => $art)
                 <li class="nav-item">
-                    <a class="nav-link {{ $loop->first ? 'active' : '' }}" id="{{ $artKey }}-{{ $key }}-tab" data-toggle="tab" href="#{{ $artKey }}-{{ $key }}" role="tab" aria-controls="{{ $artKey }}-{{ $key }}"
-                        aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $art['label'] }}</a>
+                    <a class="nav-link {{ $loop->first ? 'active' : '' }}" id="{{ $artKey }}-{{ $key }}-tab" data-toggle="tab" href="#{{ $artKey }}-{{ $key }}" role="tab"
+                        aria-controls="{{ $artKey }}-{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}">{{ $art['label'] }}</a>
                 </li>
             @endforeach
         </ul>

@@ -7,7 +7,8 @@
 @section('world-content')
     {!! breadcrumbs(['Encyclopedia' => 'world', 'Genetics' => 'world/genetics']) !!}
     <h1>Genetics</h1>
-    <p>Every Lyca Mustang has a genotype: the genes it carries. Its phenotype is how those genes look. Each gene is written as a pair, with one copy from each parent. An <strong>n</strong> means there's no copy on that side, so nCr is one copy of Cream and CrCr is two.</p>
+    <p>Every Lyca Mustang has a genotype: the genes it carries. Its phenotype is how those genes look. Each gene is written as a pair, with one copy from each parent. An <strong>n</strong> means there's no copy on that side, so nCr is one copy of Cream
+        and CrCr is two.</p>
 
     <div class="card mb-4">
         <div class="card-body">

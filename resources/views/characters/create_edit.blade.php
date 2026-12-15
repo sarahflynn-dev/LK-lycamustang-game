@@ -78,7 +78,11 @@
 
     @if ($character->id)
         <hr />
-        {!! Form::open(['url' => 'characters/delete/' . $character->id, 'class' => 'text-right', 'onsubmit' => "return confirm('Delete this character? This can\\'t be undone. Anything it\\'s wearing goes back to the inventory, but bought apparel slots are lost.')"]) !!}
+        {!! Form::open([
+            'url' => 'characters/delete/' . $character->id,
+            'class' => 'text-right',
+            'onsubmit' => "return confirm('Delete this character? This can\\'t be undone. Anything it\\'s wearing goes back to the inventory, but bought apparel slots are lost.')",
+        ]) !!}
         {!! Form::submit('Delete Character', ['class' => 'btn btn-outline-danger btn-sm']) !!}
         {!! Form::close() !!}
     @endif

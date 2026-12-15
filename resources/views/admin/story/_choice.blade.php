@@ -47,7 +47,8 @@
                 @foreach ($storyline->points as $point)
                     <div class="col-6 col-md-3 form-group">
                         <label for="choice-{{ $key }}-point-{{ $point->id }}">{{ $point->name }} +/-</label>
-                        <input type="number" name="choices[{{ $key }}][points][{{ $point->id }}]" id="choice-{{ $key }}-point-{{ $point->id }}" value="{{ $choice->points[$point->id] ?? '' }}" placeholder="0" class="form-control">
+                        <input type="number" name="choices[{{ $key }}][points][{{ $point->id }}]" id="choice-{{ $key }}-point-{{ $point->id }}" value="{{ $choice->points[$point->id] ?? '' }}" placeholder="0"
+                            class="form-control">
                     </div>
                 @endforeach
             </div>

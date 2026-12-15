@@ -57,8 +57,16 @@
             $rewardMissionId = $submission->mission_id ?? (old('mission_id') ?? Request::get('mission_id'));
         @endphp
         @include('home._character_reward', [
-            'mission' => is_numeric($rewardMissionId) ? App\Models\Mission\Mission::active()->staffOnly(Auth::user())->find($rewardMissionId) : null,
-            'selected' => array_values(array_filter((array) old('character_ids', $submission->id ? $submission->characters()->pluck('character_id')->all() : []))),
+            'mission' => is_numeric($rewardMissionId)
+                ? App\Models\Mission\Mission::active()->staffOnly(Auth::user())->find($rewardMissionId)
+                : null,
+            'selected' => array_values(
+                array_filter(
+                    (array) old(
+                        'character_ids',
+                        $submission->id
+                            ? $submission->characters()->pluck('character_id')->all()
+                            : []))),
         ])
     </div>
 @endif
