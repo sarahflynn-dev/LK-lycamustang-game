@@ -63,7 +63,6 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('blacklist_key', 0, 'Optional key to view the blacklist. Enter "0" to not require one.');
 
-
         $this->addSiteSetting('admin_user', 1, 'ID of the site\'s admin user.');
 
         $this->addSiteSetting('gallery_submissions_open', 1, '0: Gallery submissions closed, 1: Gallery submissions open.');

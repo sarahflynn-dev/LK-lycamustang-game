@@ -102,32 +102,13 @@ class MustangImageController extends Controller {
         $image = MustangImage::find($id);
 
         return view('mustang.admin._edit_features_modal', [
-            'image'     => $image,
-            'rarities'  => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'specieses' => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'subtypes'  => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'features'  => Feature::getDropdownItems(1),
+            'image'       => $image,
+            'rarities'    => ['0' => 'Select Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'specieses'   => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'subtypes'    => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'features'    => Feature::getDropdownItems(1),
             'backgrounds' => $this->backgroundOptions($image->mustang),
         ]);
-    }
-
-    /**
-     * The backgrounds staff can put behind a mustang's art in Edit Traits: the one applied now, and the owner's spares.
-     *
-     * @param \App\Models\Mustang\Mustang $mustang
-     *
-     * @return array
-     */
-    private function backgroundOptions($mustang) {
-        if (!$mustang->canWear) {
-            return [];
-        }
-        $options = $mustang->user ? $mustang->getSpareBackgrounds()->all() : [];
-        if ($item = $mustang->background()->with('stack.item')->first()?->stack?->item) {
-            $options = [$item->id => $item->name.' (applied now)'] + $options;
-        }
-
-        return $options;
     }
 
     /**
@@ -145,7 +126,7 @@ class MustangImageController extends Controller {
         }
         // Height is edited here for mustangs; Genos have none
         if (!$image->mustang->is_geno) {
-            $request->validate(\App\Models\Mustang\Mustang::heightRules());
+            $request->validate(Mustang::heightRules());
         }
         $data = $request->only(['species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'background_item_id', 'height']);
         if ($service->updateImageFeatures($data, $image, Auth::user())) {
@@ -416,5 +397,24 @@ class MustangImageController extends Controller {
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * The backgrounds staff can put behind a mustang's art in Edit Traits: the one applied now, and the owner's spares.
+     *
+     * @param Mustang $mustang
+     *
+     * @return array
+     */
+    private function backgroundOptions($mustang) {
+        if (!$mustang->canWear) {
+            return [];
+        }
+        $options = $mustang->user ? $mustang->getSpareBackgrounds()->all() : [];
+        if ($item = $mustang->background()->with('stack.item')->first()?->stack?->item) {
+            $options = [$item->id => $item->name.' (applied now)'] + $options;
+        }
+
+        return $options;
     }
 }

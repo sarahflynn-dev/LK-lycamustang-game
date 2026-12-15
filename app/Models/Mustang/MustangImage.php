@@ -51,11 +51,18 @@ class MustangImage extends Model {
     ];
 
     /**
-     * The exact size base artwork, Geno designs and mustang backgrounds must be, in pixels.
-     * Registration and linked artwork can be any size.
+     * Validation rules for image updating.
+     *
+     * @var array
      */
-    public const ART_WIDTH = 3840;
-    public const ART_HEIGHT = 2500;
+    public static $updateRules = [
+        'mustang_id'   => 'required',
+        'user_id'      => 'required',
+        'species_id'   => 'required',
+        'rarity_id'    => 'required',
+        'description'  => 'nullable',
+        'image'        => 'mimes:jpeg,jpg,gif,png,webp|max:20480',
+    ];
 
     /**
      * The rule that checks an upload is exactly the artwork size.
@@ -79,20 +86,6 @@ class MustangImage extends Model {
             $field.'.max'        => 'The artwork can\'t be larger than 20MB.',
         ];
     }
-
-    /**
-     * Validation rules for image updating.
-     *
-     * @var array
-     */
-    public static $updateRules = [
-        'mustang_id'   => 'required',
-        'user_id'      => 'required',
-        'species_id'   => 'required',
-        'rarity_id'    => 'required',
-        'description'  => 'nullable',
-        'image'        => 'mimes:jpeg,jpg,gif,png,webp|max:20480',
-    ];
 
     /**********************************************************************************************
 
@@ -324,4 +317,11 @@ class MustangImage extends Model {
     public function getVersionTagAttribute() {
         return $this->updated_at ? '?v='.$this->updated_at->timestamp : '';
     }
+
+    /**
+     * The exact size base artwork, Geno designs and mustang backgrounds must be, in pixels.
+     * Registration and linked artwork can be any size.
+     */
+    public const ART_WIDTH = 3840;
+    public const ART_HEIGHT = 2500;
 }

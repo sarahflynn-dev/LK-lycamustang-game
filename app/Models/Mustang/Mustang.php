@@ -439,7 +439,7 @@ class Mustang extends Model {
         $registration = $this->registrationImage;
         if ($registration && ($registration->is_visible || ($user && $user->hasPower('manage_mustangs')))) {
             $tabs['registration'] = [
-                'label'  => 'Registration',
+                'label'    => 'Registration',
                 'url'      => $registration->viewUrl($user),
                 'credit'   => $registration->artists->map(fn ($artist) => $artist->displayLink())->implode(', '),
                 // Behind registration art unless the owner turned it off when registering
@@ -452,9 +452,9 @@ class Mustang extends Model {
         }
         if ($this->image) {
             $tabs['base'] = [
-                'label'  => 'Base Artwork',
-                'url'    => $this->image->viewUrl($user),
-                'credit' => $this->image->artists->map(fn ($artist) => $artist->displayLink())->implode(', '),
+                'label'    => 'Base Artwork',
+                'url'      => $this->image->viewUrl($user),
+                'credit'   => $this->image->artists->map(fn ($artist) => $artist->displayLink())->implode(', '),
                 'full'     => $this->image->viewUrl($user) != $this->image->imageUrl,
                 'backdrop' => $this->backdrop,
                 // Equipped tack is drawn over the base artwork only. The top of the owner's list is drawn in front
