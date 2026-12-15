@@ -1888,9 +1888,9 @@ class MustangManager extends Service {
         try {
             if ($isGeno) {
                 // Bred Genos are numbered (e.g. L-004); other Genos aren't
-                $data['mustang_category_id'] = $data['mustang_category_id'] ?? null;
-                $data['number'] = $data['number'] ?? null;
-                $data['slug'] = $data['slug'] ?? null;
+                $data['mustang_category_id'] ??= null;
+                $data['number'] ??= null;
+                $data['slug'] ??= null;
                 $data['species_id'] = isset($data['species_id']) && $data['species_id'] ? $data['species_id'] : null;
                 $data['subtype_id'] = isset($data['subtype_id']) && $data['subtype_id'] ? $data['subtype_id'] : null;
                 $data['rarity_id'] = isset($data['rarity_id']) && $data['rarity_id'] ? $data['rarity_id'] : null;

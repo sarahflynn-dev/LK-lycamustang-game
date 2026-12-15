@@ -12,16 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class BreedingManager extends Service {
     /**
-     * The chance a foal is Wild, by how many of its parents are Wild. Temperament isn't a gene.
-     */
-    public const WILD_CHANCE = [2 => 75, 1 => 50, 0 => 25];
-
-    /**
-     * The code of the category bred Genos are numbered in: Lineaged.
-     */
-    public const CATEGORY_CODE = 'L';
-
-    /**
      * How many breedings a horse has left this month.
      *
      * @param Mustang $mustang
@@ -163,24 +153,24 @@ class BreedingManager extends Service {
                 $number = (int) Mustang::withTrashed()->where('mustang_category_id', $category->id)->max('number') + 1;
                 $geno = $manager->createMustang([
                     'mustang_category_id' => $category->id,
-                    'number'           => $number,
-                    'slug'             => str_replace(['{category}', '{number}', '{year}'], [$category->code, str_pad($number, 3, '0', STR_PAD_LEFT), date('Y')], config('lorekeeper.settings.mustang_codes')),
-                    'species_id'       => $speciesId,
-                    'subtype_id'       => $builds ? $builds[random_int(0, count($builds) - 1)] : null,
-                    'user_id'          => $user->id,
-                    'name'             => 'Geno',
-                    'description'      => null,
-                    'breed'            => config('lorekeeper.genetics.breed'),
-                    'sex'              => random_int(0, 1) ? 'Stallion' : 'Mare',
-                    'temperament'      => random_int(1, 100) <= self::WILD_CHANCE[$wildParents] ? 'Wild' : 'Domestic',
-                    'genotype'         => Genetics::write($genes),
-                    'phenotype'        => null,
-                    'anomaly'          => $anomalies ? mb_substr(implode(', ', $anomalies), 0, 50) : null,
-                    'transferrable_at' => null,
-                    'is_sellable'      => true,
-                    'is_tradeable'     => true,
-                    'is_giftable'      => true,
-                    'is_visible'       => true,
+                    'number'              => $number,
+                    'slug'                => str_replace(['{category}', '{number}', '{year}'], [$category->code, str_pad($number, 3, '0', STR_PAD_LEFT), date('Y')], config('lorekeeper.settings.mustang_codes')),
+                    'species_id'          => $speciesId,
+                    'subtype_id'          => $builds ? $builds[random_int(0, count($builds) - 1)] : null,
+                    'user_id'             => $user->id,
+                    'name'                => 'Geno',
+                    'description'         => null,
+                    'breed'               => config('lorekeeper.genetics.breed'),
+                    'sex'                 => random_int(0, 1) ? 'Stallion' : 'Mare',
+                    'temperament'         => random_int(1, 100) <= self::WILD_CHANCE[$wildParents] ? 'Wild' : 'Domestic',
+                    'genotype'            => Genetics::write($genes),
+                    'phenotype'           => null,
+                    'anomaly'             => $anomalies ? mb_substr(implode(', ', $anomalies), 0, 50) : null,
+                    'transferrable_at'    => null,
+                    'is_sellable'         => true,
+                    'is_tradeable'        => true,
+                    'is_giftable'         => true,
+                    'is_visible'          => true,
                     // The default Geno image, as when a Geno item is used
                     'use_cropper'      => 0,
                     'x0'               => null, 'x1' => null, 'y0' => null, 'y1' => null,
@@ -351,6 +341,15 @@ class BreedingManager extends Service {
 
         return $genes;
     }
+    /**
+     * The chance a foal is Wild, by how many of its parents are Wild. Temperament isn't a gene.
+     */
+    public const WILD_CHANCE = [2 => 75, 1 => 50, 0 => 25];
+
+    /**
+     * The code of the category bred Genos are numbered in: Lineaged.
+     */
+    public const CATEGORY_CODE = 'L';
     /*
     |--------------------------------------------------------------------------
     | Breeding Manager

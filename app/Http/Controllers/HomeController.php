@@ -48,31 +48,6 @@ class HomeController extends Controller {
     }
 
     /**
-     * Everything the logged-in dashboard shows: counts, what needs an answer, top items and the wallet.
-     *
-     * @param \App\Models\User\User $user
-     *
-     * @return array
-     */
-    private function dashboard($user) {
-        $currency = $user->getCurrencies()->first();
-
-        return [
-            'mustangs'   => $user->mustangs()->count(),
-            'genos'      => $user->genos()->count(),
-            'characters' => Character::where('user_id', $user->id)->count(),
-            // Transfers sent to the user that they haven't answered, and trades waiting on them
-            'transfers'  => MustangTransfer::where('recipient_id', $user->id)->where('status', 'Pending')->count(),
-            'trades'     => Trade::where('recipient_id', $user->id)->where('status', 'Open')->count(),
-            // The items they hold most of
-            'items'      => UserItem::with('item')->where('user_id', $user->id)->where('count', '>', 0)->whereNull('deleted_at')
-                ->whereHas('item')->orderBy('count', 'DESC')->take(5)->get(),
-            'currency'   => $currency,
-            'logs'       => $currency ? $user->getCurrencyLogs(3) : collect(),
-        ];
-    }
-
-    /**
      * Shows the account linking page.
      *
      * @return \Illuminate\Contracts\Support\Renderable
@@ -190,6 +165,31 @@ class HomeController extends Controller {
 
         // Step 1: display a login birthday
         return view('auth.blocked');
+    }
+
+    /**
+     * Everything the logged-in dashboard shows: counts, what needs an answer, top items and the wallet.
+     *
+     * @param \App\Models\User\User $user
+     *
+     * @return array
+     */
+    private function dashboard($user) {
+        $currency = $user->getCurrencies()->first();
+
+        return [
+            'mustangs'   => $user->mustangs()->count(),
+            'genos'      => $user->genos()->count(),
+            'characters' => Character::where('user_id', $user->id)->count(),
+            // Transfers sent to the user that they haven't answered, and trades waiting on them
+            'transfers'  => MustangTransfer::where('recipient_id', $user->id)->where('status', 'Pending')->count(),
+            'trades'     => Trade::where('recipient_id', $user->id)->where('status', 'Open')->count(),
+            // The items they hold most of
+            'items'      => UserItem::with('item')->where('user_id', $user->id)->where('count', '>', 0)->whereNull('deleted_at')
+                ->whereHas('item')->orderBy('count', 'DESC')->take(5)->get(),
+            'currency'   => $currency,
+            'logs'       => $currency ? $user->getCurrencyLogs(3) : collect(),
+        ];
     }
 
     private function checkProvider($provider, $user) {

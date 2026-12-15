@@ -21,11 +21,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
 
 class Mustang extends Model {
-    /**
-     * How many claims can edit a Geno. After that, it needs a design.
-     */
-    public const GENO_EDITS = 3;
-
     use SoftDeletes, WearsEquipment;
 
     /**
@@ -413,7 +408,7 @@ class Mustang extends Model {
      * @return int
      */
     public function getGenoEditsUsedAttribute() {
-        return \App\Models\Submission\Submission::where('geno_id', $this->id)->whereIn('status', ['Pending', 'Approved'])->count();
+        return Submission::where('geno_id', $this->id)->whereIn('status', ['Pending', 'Approved'])->count();
     }
 
     /**
@@ -719,4 +714,8 @@ class Mustang extends Model {
             }
         }
     }
+    /**
+     * How many claims can edit a Geno. After that, it needs a design.
+     */
+    public const GENO_EDITS = 3;
 }
