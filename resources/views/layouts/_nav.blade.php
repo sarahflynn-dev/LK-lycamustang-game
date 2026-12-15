@@ -31,6 +31,9 @@
                             <a class="dropdown-item" href="{{ url('shops') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-store-01"></i>Stores
                             </a>
+                            <a class="dropdown-item" href="{{ url(__('dailies.dailies')) }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-gift"></i>{{ ucfirst(__('dailies.dailies')) }}
+                            </a>
 
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="{{ url('raffles') }}">

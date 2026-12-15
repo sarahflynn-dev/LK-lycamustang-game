@@ -263,6 +263,11 @@ Route::group(['prefix' => 'shops'], function () {
     Route::get('history', 'ShopController@getPurchaseHistory');
 });
 
+// Dailies extension
+Route::group(['prefix' => __('dailies.dailies')], function () {
+    Route::post('{id}', 'DailyController@postRoll')->whereNumber('id');
+});
+
 /**************************************************************************************************
     Comments
 **************************************************************************************************/

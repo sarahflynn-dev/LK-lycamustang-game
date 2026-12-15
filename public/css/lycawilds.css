@@ -951,3 +951,19 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 
 /* A divider line between groups of links in an admin sidebar section (['divider' => true] in config/lorekeeper/admin_sidebar.php) */
 .admin-sidebar .sidebar-divider { border-top: 1px solid rgba(255, 239, 214, .18); margin: .35rem .75rem .35rem 0; }
+
+/* ===== DAILIES (Dailies extension) ===== */
+.daily-step{border:1px solid rgba(125,111,103,.3);border-radius:.6rem;overflow:hidden;background:#fffaf3;text-align:center}
+.daily-step-head{padding:.3rem .5rem;font-weight:700;background:var(--lw-rust,#b4532a);color:#fff8ef}
+.daily-step.locked{background:#f1ebe4;color:#7d6f67}
+.daily-step.locked .daily-step-head{background:#7d6f67}
+.daily-step-body{padding:.5rem;font-size:.85rem}
+.daily-reward+.daily-reward{margin-top:.5rem}
+.daily-reward img{max-width:64px;width:100%;display:block;margin:0 auto .25rem}
+.daily-image-button{background:transparent;border:0;padding:0}
+.daily-image-button:disabled{opacity:.5;filter:grayscale(.6)}
+.daily-wheel-wrap{background-size:cover;background-position:center;border-radius:.75rem;padding:1rem 0}
+.daily-wheel-stopper img{height:40px;margin-bottom:-6px;position:relative;z-index:1}
+#dailyWheel{display:block;margin:0 auto;max-width:100%}
+#dailyWheel.can-spin{cursor:pointer}
+#dailyWheel.disabled{cursor:default}

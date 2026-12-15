@@ -250,6 +250,10 @@ return [
                 'url'  => 'admin/data/shops',
             ],
             [
+                'name' => 'Dailies',
+                'url'  => 'admin/data/dailies',
+            ],
+            [
                 'name' => 'Currency',
                 'url'  => 'admin/data/currencies',
             ],
