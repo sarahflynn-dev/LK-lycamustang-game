@@ -9,36 +9,6 @@ use App\Models\User\UserItem;
 use Illuminate\Support\Facades\DB;
 
 class BreedingManager extends Service {
-    /*
-    |--------------------------------------------------------------------------
-    | Breeding Manager
-    |--------------------------------------------------------------------------
-    |
-    | Breeds a user's stallion and mare at their Facility, and grants the Genos.
-    | Genes are inherited the Mendelian way: each parent passes one random allele
-    | at every locus. Breeding items can guarantee an allele, or change the litter.
-    |
-    */
-
-    /**
-     * Breeding item tags, in the order an item's tag is looked for.
-     * Passing tags name the genes they can pass: a group from config/lorekeeper/genetics.php, or the parents' abnormalities.
-     */
-    public const TAGS = [
-        'passing_basecoat'    => 'dilutes',
-        'passing_modifier'    => 'modifiers',
-        'passing_mutation'    => 'mutations',
-        'passing_abnormality' => 'abnormalities',
-        'twin'                => null,
-        'triplet'             => null,
-        'wildcard'            => null,
-    ];
-
-    /**
-     * Each horse's breedings a month, by temperament. Anything else counts as wild.
-     */
-    public const SLOTS = ['Wild' => 1, 'Domestic' => 5];
-
     /**
      * How many breedings a horse has left this month.
      *
@@ -111,10 +81,10 @@ class BreedingManager extends Service {
     /**
      * Breeds a stallion and mare and grants the Genos.
      *
-     * @param array                 $data  sire_id, dam_id, and items: up to two of [stack_id, gene]
+     * @param array                 $data sire_id, dam_id, and items: up to two of [stack_id, gene]
      * @param \App\Models\User\User $user
      *
-     * @return \Illuminate\Support\Collection|bool the Genos
+     * @return bool|\Illuminate\Support\Collection the Genos
      */
     public function breed($data, $user) {
         DB::beginTransaction();
@@ -250,6 +220,13 @@ class BreedingManager extends Service {
     /**
      * Checks the chosen items: at most two, with different tags, and a gene from a parent for each passing item.
      *
+     * @param mixed $input
+     * @param mixed $user
+     * @param mixed $sire
+     * @param mixed $dam
+     * @param mixed $sireGenes
+     * @param mixed $damGenes
+     *
      * @return array the stacks, and what each one does
      */
     private function readItems($input, $user, $sire, $dam, $sireGenes, $damGenes) {
@@ -348,4 +325,33 @@ class BreedingManager extends Service {
 
         return $genes;
     }
+    /*
+    |--------------------------------------------------------------------------
+    | Breeding Manager
+    |--------------------------------------------------------------------------
+    |
+    | Breeds a user's stallion and mare at their Facility, and grants the Genos.
+    | Genes are inherited the Mendelian way: each parent passes one random allele
+    | at every locus. Breeding items can guarantee an allele, or change the litter.
+    |
+    */
+
+    /**
+     * Breeding item tags, in the order an item's tag is looked for.
+     * Passing tags name the genes they can pass: a group from config/lorekeeper/genetics.php, or the parents' abnormalities.
+     */
+    public const TAGS = [
+        'passing_basecoat'    => 'dilutes',
+        'passing_modifier'    => 'modifiers',
+        'passing_mutation'    => 'mutations',
+        'passing_abnormality' => 'abnormalities',
+        'twin'                => null,
+        'triplet'             => null,
+        'wildcard'            => null,
+    ];
+
+    /**
+     * Each horse's breedings a month, by temperament. Anything else counts as wild.
+     */
+    public const SLOTS = ['Wild' => 1, 'Domestic' => 5];
 }

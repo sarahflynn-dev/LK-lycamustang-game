@@ -21,13 +21,6 @@ class MustangBreeding extends Model {
     protected $fillable = ['user_id', 'sire_id', 'dam_id', 'items', 'geno_ids'];
 
     /**
-     * Breedings are dated, to count each horse's slots for the month.
-     *
-     * @var bool
-     */
-    public $timestamps = true;
-
-    /**
      * The attributes that should be cast.
      *
      * @var array
@@ -36,6 +29,13 @@ class MustangBreeding extends Model {
         'items'    => 'array',
         'geno_ids' => 'array',
     ];
+
+    /**
+     * Breedings are dated, to count each horse's slots for the month.
+     *
+     * @var bool
+     */
+    public $timestamps = true;
 
     /**
      * Get the user who bred them.

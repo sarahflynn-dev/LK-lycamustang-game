@@ -65,8 +65,6 @@ class MustangController extends Controller {
     /**
      * Breeds one of the user's stallions with one of their mares, at their Facility.
      *
-     * @param BreedingManager $service
-     *
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postBreed(Request $request, BreedingManager $service) {
