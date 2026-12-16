@@ -5,9 +5,9 @@ namespace App\Services;
 use App\Facades\Notifications;
 use App\Facades\Settings;
 use App\Helpers\Genetics;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Rarity;
 use App\Models\Sighting\Sighting;
-use App\Models\Gallery\GallerySubmission;
 use App\Models\Sighting\SightingAttempt;
 use App\Models\Sighting\SightingClaim;
 use App\Models\Species\Species;
@@ -426,6 +426,46 @@ class SightingService extends Service {
     }
 
     /**
+     * Takes a caught mustang back from a player who hasn't finalized their claim, and returns it to the feed.
+     *
+     * @param Sighting $sighting
+     * @param User     $user
+     *
+     * @return bool
+     */
+    public function returnToFeed($sighting, $user) {
+        DB::beginTransaction();
+
+        try {
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+            if (!$sighting || $sighting->status != 'caught') {
+                throw new \Exception('This mustang is not waiting to be handed over.');
+            }
+
+            $catcher = $sighting->user;
+            // A claim waiting for approval is closed; its piece stays used
+            $sighting->claims()->where('status', 'pending')->update(['status' => 'rejected', 'staff_id' => $user->id, 'staff_comments' => 'The mustang was returned to the wild.']);
+            $sighting->update(['status' => 'active', 'user_id' => null, 'caught_at' => null, 'released_at' => now()]);
+
+            if ($catcher && $catcher->id != $user->id) {
+                Notifications::create('SIGHTING_RETURNED', $catcher, [
+                    'sighting_id'   => $sighting->id,
+                    'sighting_name' => e($sighting->name),
+                ]);
+            }
+            if (!$this->logAdminAction($user, 'Returned Sighting', 'Returned '.$sighting->displayName.' to the feed')) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Gives a caught mustang to the player who caught it, as a Geno. Runs inside approveClaim's transaction.
      *
      * @param Sighting $sighting
@@ -469,46 +509,6 @@ class SightingService extends Service {
             $sighting->update(['status' => 'claimed', 'mustang_id' => $mustang->id]);
 
             return $this->commitReturn($mustang);
-        } catch (\Exception $e) {
-            $this->setError('error', $e->getMessage());
-        }
-
-        return $this->rollbackReturn(false);
-    }
-
-    /**
-     * Takes a caught mustang back from a player who hasn't finalized their claim, and returns it to the feed.
-     *
-     * @param Sighting $sighting
-     * @param User     $user
-     *
-     * @return bool
-     */
-    public function returnToFeed($sighting, $user) {
-        DB::beginTransaction();
-
-        try {
-            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
-            if (!$sighting || $sighting->status != 'caught') {
-                throw new \Exception('This mustang is not waiting to be handed over.');
-            }
-
-            $catcher = $sighting->user;
-            // A claim waiting for approval is closed; its piece stays used
-            $sighting->claims()->where('status', 'pending')->update(['status' => 'rejected', 'staff_id' => $user->id, 'staff_comments' => 'The mustang was returned to the wild.']);
-            $sighting->update(['status' => 'active', 'user_id' => null, 'caught_at' => null, 'released_at' => now()]);
-
-            if ($catcher && $catcher->id != $user->id) {
-                Notifications::create('SIGHTING_RETURNED', $catcher, [
-                    'sighting_id'   => $sighting->id,
-                    'sighting_name' => e($sighting->name),
-                ]);
-            }
-            if (!$this->logAdminAction($user, 'Returned Sighting', 'Returned '.$sighting->displayName.' to the feed')) {
-                throw new \Exception('Failed to log admin action.');
-            }
-
-            return $this->commitReturn(true);
         } catch (\Exception $e) {
             $this->setError('error', $e->getMessage());
         }

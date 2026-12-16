@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Facades\Settings;
 use App\Helpers\Genetics;
-use App\Models\Gallery\Gallery;
-use App\Models\Sighting\SightingClaim;
 use App\Http\Controllers\Controller;
+use App\Models\Gallery\Gallery;
 use App\Models\Sighting\Sighting;
+use App\Models\Sighting\SightingClaim;
 use App\Services\SightingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
