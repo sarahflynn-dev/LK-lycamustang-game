@@ -81,6 +81,20 @@ class Sighting extends Model {
         return $this->hasMany(SightingAttempt::class, 'sighting_id');
     }
 
+    /**
+     * Get the claims made on the mustang, newest first.
+     */
+    public function claims() {
+        return $this->hasMany(SightingClaim::class, 'sighting_id')->orderByDesc('id');
+    }
+
+    /**
+     * Get the claim waiting for staff approval, if any.
+     */
+    public function pendingClaim() {
+        return $this->hasOne(SightingClaim::class, 'sighting_id')->where('status', 'pending');
+    }
+
     /**********************************************************************************************
 
         SCOPES

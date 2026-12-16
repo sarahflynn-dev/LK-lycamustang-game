@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Facades\Settings;
 use App\Helpers\Genetics;
+use App\Models\Gallery\Gallery;
+use App\Models\Sighting\SightingClaim;
 use App\Http\Controllers\Controller;
 use App\Models\Sighting\Sighting;
 use App\Services\SightingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class SightingController extends Controller {
@@ -25,8 +29,11 @@ class SightingController extends Controller {
 
         return view('admin.sightings.index', [
             'status'    => $status,
-            'sightings' => Sighting::with('user', 'mustang')->where('status', $status)->orderByDesc('id')->paginate(20),
+            'sightings' => Sighting::with('user', 'mustang', 'pendingClaim.submission')->where('status', $status)->orderByDesc('id')->paginate(20),
             'counts'    => Sighting::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'pending'   => SightingClaim::where('status', 'pending')->count(),
+            'galleryId' => (int) Settings::get('sighting_gallery_id'),
+            'galleries' => [0 => 'None (sightings can\'t be claimed)'] + Gallery::sort()->pluck('name', 'id')->all(),
         ]);
     }
 
@@ -129,15 +136,48 @@ class SightingController extends Controller {
     }
 
     /**
-     * Gives a caught mustang to the player who caught it.
-     *
-     * @param int $id
+     * Chooses the gallery whose pieces users link to claim a caught sighting.
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function postHandOver(SightingService $service, $id) {
-        if ($mustang = $service->handOver(Sighting::findOrFail($id), Auth::user())) {
-            flash('Handed over successfully. <a href="'.$mustang->url.'">View the Geno</a>.')->success();
+    public function postGallery(Request $request) {
+        $data = $request->validate([
+            'sighting_gallery_id' => ['required', 'integer', Rule::when((int) $request->input('sighting_gallery_id') !== 0, [Rule::exists('galleries', 'id')])],
+        ]);
+        DB::table('site_settings')->where('key', 'sighting_gallery_id')->update(['value' => (int) $data['sighting_gallery_id']]);
+        flash('Claim art gallery saved.')->success();
+
+        return redirect()->back();
+    }
+
+    /**
+     * Approves a claim, turning the caught mustang into a Geno for the player.
+     *
+     * @param int $id the claim's id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postApproveClaim(SightingService $service, $id) {
+        if ($mustang = $service->approveClaim(SightingClaim::findOrFail($id), Auth::user())) {
+            flash('Claim approved. <a href="'.$mustang->url.'">View the Geno</a>.')->success();
+
+            return redirect()->back();
+        }
+
+        return $this->backWithErrors($service);
+    }
+
+    /**
+     * Rejects a claim, so the player can link a different piece.
+     *
+     * @param int $id the claim's id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postRejectClaim(Request $request, SightingService $service, $id) {
+        $data = $request->validate(['staff_comments' => 'nullable|string|max:500']);
+        if ($service->rejectClaim(SightingClaim::findOrFail($id), $data['staff_comments'] ?? null, Auth::user())) {
+            flash('Claim rejected. The player can link a different piece.')->success();
 
             return redirect()->back();
         }

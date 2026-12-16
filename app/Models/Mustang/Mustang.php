@@ -127,7 +127,8 @@ class Mustang extends Model {
         'description'           => 'nullable',
         'sale_value'            => 'nullable|decimal:0,2',
         'name'                  => 'required',
-        'image'                 => 'nullable|mimes:jpeg,jpg,gif,png|max:20480|dimensions:width=3840,height=2500',
+        // Genos can have any image, or none (a placeholder is used); the artwork size rules are for Mustangs only
+        'image'                 => 'nullable|mimes:jpeg,jpg,gif,png,webp',
         'breed'                 => 'nullable|string|max:100',
         'sex'                   => 'nullable|string|max:20',
         'temperament'           => 'nullable|string|max:20',

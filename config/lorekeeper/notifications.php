@@ -445,6 +445,20 @@ return [
         'url'     => 'sightings/{sighting_id}',
     ],
 
+    // SIGHTING_CLAIM_APPROVED
+    601 => [
+        'name'    => 'Sighting Claim Approved',
+        'message' => 'Your claim on <strong>{sighting_name}</strong> was approved, and the mustang has been added to your Genos. (<a href="{url}">View Sighting</a>)',
+        'url'     => 'sightings/{sighting_id}',
+    ],
+
+    // SIGHTING_CLAIM_REJECTED
+    602 => [
+        'name'    => 'Sighting Claim Rejected',
+        'message' => 'Your claim art for <strong>{sighting_name}</strong> was not accepted{staff_comments}. You can link a different piece to claim it. (<a href="{url}">View Sighting</a>)',
+        'url'     => 'sightings/{sighting_id}',
+    ],
+
     // BIRTHDAY_REWARDED (Birthday Rewards extension)
     1105 => [
         'name'    => 'Happy Birthday to You',

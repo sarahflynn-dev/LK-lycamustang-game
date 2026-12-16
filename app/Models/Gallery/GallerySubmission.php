@@ -280,6 +280,23 @@ class GallerySubmission extends Model {
     }
 
     /**
+     * Scope a query to the pieces a user can link to claim a caught sighting: pieces they submitted to the
+     * gallery chosen on Admin > Sightings, not rejected, and never linked to a claim before (even a rejected
+     * one, or one for a sighting that was since deleted).
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param User                                  $user
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeSightingChoices($query, $user) {
+        return $query->where('gallery_id', (int) Settings::get('sighting_gallery_id'))
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['Pending', 'Accepted'])
+            ->whereNotIn('id', \App\Models\Sighting\SightingClaim::select('gallery_submission_id'));
+    }
+
+    /**
      * Scope a query to sort submissions oldest first.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query

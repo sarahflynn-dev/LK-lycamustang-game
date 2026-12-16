@@ -60,7 +60,54 @@
                         <p>The mustang is now in your care. Here are the details on your new horse:</p>
                         @include('sightings._details')
                         @if ($sighting->status == 'caught')
-                            <p class="mb-0 mt-3">To finalize your claim, upload your claim art or literature to the <a href="{{ url('gallery') }}">gallery</a>. Staff will then add the horse to your Genos.</p>
+                            @php
+                                $pendingClaim = $claims->firstWhere('status', 'pending');
+                                $lastRejected = $claims->firstWhere('status', 'rejected');
+                            @endphp
+                            <h4 class="mt-4">Claim Your Mustang</h4>
+                            @if ($pendingClaim)
+                                <p class="mb-0">Your claim art,
+                                    @if ($pendingClaim->submission)
+                                        <a href="{{ $pendingClaim->submission->url }}">{{ $pendingClaim->submission->title }}</a>,
+                                    @endif
+                                    is waiting for staff approval. Once it's approved, the mustang is added to your Genos.
+                                </p>
+                            @else
+                                @if ($lastRejected)
+                                    <div class="alert alert-warning">
+                                        Your last claim art{{ $lastRejected->submission ? ', ' . $lastRejected->submission->title . ',' : '' }} wasn't accepted{{ $lastRejected->staff_comments ? ': ' . $lastRejected->staff_comments : '.' }}
+                                        Link a different piece to try again.
+                                    </div>
+                                @endif
+                                @if (!$claimGallery)
+                                    <p class="mb-0">Staff haven't chosen a gallery for claim art yet, so you can't claim this mustang right now. Check back soon!</p>
+                                @elseif ($claimChoices->isEmpty())
+                                    <p class="mb-0">To claim this mustang, submit your claim art or literature to the <a href="{{ $claimGallery->url }}">{{ $claimGallery->name }}</a> gallery, then come back here to link it.
+                                        Each piece can only be used for one claim.</p>
+                                @else
+                                    {!! Form::open(['url' => 'sightings/' . $sighting->id . '/claim']) !!}
+                                    <p class="small text-muted mb-2">Choose the piece you submitted to the <a href="{{ $claimGallery->url }}">{{ $claimGallery->name }}</a> gallery for this mustang. Staff will review it.
+                                        Each piece can only be used for one claim, ever, even if the claim isn't accepted.</p>
+                                    <div class="facility-art-choices mb-3">
+                                        @foreach ($claimChoices as $piece)
+                                            <label class="facility-art-choice">
+                                                <input type="radio" name="gallery_submission_id" value="{{ $piece->id }}" required />
+                                                <span class="facility-art-card">
+                                                    @if ($piece->hash)
+                                                        <img src="{{ $piece->thumbnailUrl }}" alt="{{ $piece->title }}" />
+                                                    @endif
+                                                    <span class="facility-art-title">{{ $piece->title }}</span>
+                                                    @if ($piece->status == 'Pending')
+                                                        <span class="small text-muted d-block">Pending in gallery</span>
+                                                    @endif
+                                                </span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    {!! Form::submit('Submit Claim', ['class' => 'btn btn-primary']) !!}
+                                    {!! Form::close() !!}
+                                @endif
+                            @endif
                         @elseif ($sighting->mustang)
                             <p class="mb-0 mt-3">Your claim is finalized. <a href="{{ $sighting->mustang->url }}">View your horse</a>.</p>
                         @endif

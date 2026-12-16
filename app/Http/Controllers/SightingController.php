@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\Settings;
+use App\Models\Gallery\Gallery;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Sighting\Sighting;
 use App\Models\Sighting\SightingAttempt;
 use App\Services\SightingService;
@@ -37,8 +40,12 @@ class SightingController extends Controller {
         }
 
         $attempt = $service->getActiveAttempt($user);
+        $claimGallery = $sighting->status == 'caught' && $sighting->user_id == $user->id ? Gallery::find((int) Settings::get('sighting_gallery_id')) : null;
 
         return view('sightings.sighting', [
+            'claimGallery' => $claimGallery,
+            'claimChoices' => $claimGallery ? GallerySubmission::sightingChoices($user)->orderByDesc('created_at')->get() : collect(),
+            'claims'       => $sighting->user_id == $user->id ? $sighting->claims()->with('submission')->where('user_id', $user->id)->get() : collect(),
             'sighting'     => $sighting,
             'attempt'      => $attempt && $attempt->sighting_id == $sighting->id ? $attempt : null,
             'otherAttempt' => $attempt && $attempt->sighting_id != $sighting->id ? $attempt : null,
@@ -77,6 +84,25 @@ class SightingController extends Controller {
             $level = ['pass' => 'success', 'caught' => 'success', 'fail' => 'danger', 'lost' => 'warning'][$result];
             $message = $result == 'caught' && Auth::user()->isWildHerd ? 'caught_herd' : $result;
             flash(config('lorekeeper.sightings.messages.'.$message), $level);
+        } else {
+            $this->flashErrors($service);
+        }
+
+        return redirect()->to('sightings/'.$id);
+    }
+
+    /**
+     * Links a gallery piece as claim art for a caught mustang.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postClaim(Request $request, SightingService $service, $id) {
+        $data = $request->validate(['gallery_submission_id' => 'required|integer']);
+
+        if ($service->submitClaim(Sighting::findOrFail($id), $data['gallery_submission_id'], Auth::user())) {
+            flash('Claim submitted. Staff will review your art, and once it\'s approved the mustang is added to your Genos.')->success();
         } else {
             $this->flashErrors($service);
         }

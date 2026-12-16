@@ -62,6 +62,7 @@ Route::group(['prefix' => 'sightings'], function () {
     Route::post('{id}/start', 'SightingController@postStart')->whereNumber('id');
     Route::post('{id}/choose', 'SightingController@postChoose')->whereNumber('id');
     Route::post('{id}/give-up', 'SightingController@postGiveUp')->whereNumber('id');
+    Route::post('{id}/claim', 'SightingController@postClaim')->whereNumber('id');
 });
 
 Route::group(['prefix' => 'story'], function () {

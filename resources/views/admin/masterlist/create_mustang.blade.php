@@ -146,7 +146,13 @@
                 {!! Form::label('image', 'Choose file...', ['class' => 'custom-file-label']) !!}
                 {!! Form::file('image', ['class' => 'custom-file-input', 'id' => 'mainImage']) !!}
             </div>
-            <div class="small text-muted mt-1">Must be exactly {{ App\Models\Mustang\MustangImage::ART_WIDTH }} x {{ App\Models\Mustang\MustangImage::ART_HEIGHT }} pixels, up to 20MB.</div>
+            <div class="small text-muted mt-1">
+                @if ($isGeno)
+                    Optional, any size.
+                @else
+                    Must be exactly {{ App\Models\Mustang\MustangImage::ART_WIDTH }} x {{ App\Models\Mustang\MustangImage::ART_HEIGHT }} pixels, up to 20MB.
+                @endif
+            </div>
         </div>
         <p class="alert alert-info">
             This section is for crediting the image creators. The first box is for the designer or artist's on-site username (if any). The second is for a link to the designer or artist if they don't have an account on the site.

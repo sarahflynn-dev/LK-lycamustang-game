@@ -387,7 +387,9 @@ Route::group(['prefix' => 'sightings', 'middleware' => 'power:manage_mustangs'],
     Route::post('edit/{id}', 'SightingController@postCreateEdit')->whereNumber('id');
     Route::post('delete/{id}', 'SightingController@postDelete')->whereNumber('id');
     Route::post('release/{id?}', 'SightingController@postRelease')->whereNumber('id');
-    Route::post('hand-over/{id}', 'SightingController@postHandOver')->whereNumber('id');
+    Route::post('gallery', 'SightingController@postGallery');
+    Route::post('claims/{id}/approve', 'SightingController@postApproveClaim')->whereNumber('id');
+    Route::post('claims/{id}/reject', 'SightingController@postRejectClaim')->whereNumber('id');
     Route::post('return/{id}', 'SightingController@postReturn')->whereNumber('id');
     Route::get('{status?}', 'SightingController@getIndex');
 });

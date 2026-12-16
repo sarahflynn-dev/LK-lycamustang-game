@@ -6,7 +6,9 @@
         {!! Form::file('image', ['class' => 'custom-file-input', 'id' => 'mainImage']) !!}
     </div>
     <div class="small text-muted mt-1">
-        @if ($image->mustang && $image->mustang->registration_image_id == $image->id)
+        @if ($image->mustang && $image->mustang->is_geno)
+            Geno image: any size.
+        @elseif ($image->mustang && $image->mustang->registration_image_id == $image->id)
             Registration artwork: any size, up to 20MB.
         @else
             Must be exactly {{ App\Models\Mustang\MustangImage::ART_WIDTH }} x {{ App\Models\Mustang\MustangImage::ART_HEIGHT }} pixels, up to 20MB.

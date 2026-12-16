@@ -7,7 +7,9 @@ use App\Facades\Settings;
 use App\Helpers\Genetics;
 use App\Models\Rarity;
 use App\Models\Sighting\Sighting;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Sighting\SightingAttempt;
+use App\Models\Sighting\SightingClaim;
 use App\Models\Species\Species;
 use App\Models\User\User;
 use Illuminate\Support\Arr;
@@ -175,6 +177,139 @@ class SightingService extends Service {
 
     /**********************************************************************************************
 
+        CLAIMS
+
+    **********************************************************************************************/
+
+    /**
+     * Links one of the catcher's gallery pieces as claim art, for staff to approve.
+     * A piece can only ever be linked once, even if the claim is rejected or the sighting deleted.
+     *
+     * @param Sighting $sighting
+     * @param int      $submissionId
+     * @param User     $user
+     *
+     * @return bool|SightingClaim
+     */
+    public function submitClaim($sighting, $submissionId, $user) {
+        DB::beginTransaction();
+
+        try {
+            User::where('id', $user->id)->lockForUpdate()->first();
+            $sighting = Sighting::where('id', $sighting->id)->lockForUpdate()->first();
+
+            if (!$sighting || $sighting->status != 'caught' || $sighting->user_id != $user->id) {
+                throw new \Exception('You can only claim a mustang you caught.');
+            }
+            if (!(int) Settings::get('sighting_gallery_id')) {
+                throw new \Exception('Staff haven\'t chosen a gallery for claim art yet, so sightings can\'t be claimed right now.');
+            }
+            if ($sighting->pendingClaim()->exists()) {
+                throw new \Exception('Your claim on this mustang is already waiting for staff approval.');
+            }
+            $submission = GallerySubmission::sightingChoices($user)->where('id', $submissionId)->first();
+            if (!$submission) {
+                throw new \Exception('Choose one of your pieces from the claim art gallery that hasn\'t been used for a claim before.');
+            }
+
+            $claim = SightingClaim::create([
+                'sighting_id'           => $sighting->id,
+                'sighting_name'         => $sighting->name,
+                'user_id'               => $user->id,
+                'gallery_submission_id' => $submission->id,
+            ]);
+
+            return $this->commitReturn($claim);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            $this->setError('error', 'That piece has already been used for a claim.');
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Approves a claim: the caught mustang becomes a Geno owned by the catcher.
+     *
+     * @param SightingClaim $claim
+     * @param User          $staff
+     *
+     * @return \App\Models\Mustang\Mustang|bool
+     */
+    public function approveClaim($claim, $staff) {
+        DB::beginTransaction();
+
+        try {
+            $claim = SightingClaim::where('id', $claim->id)->lockForUpdate()->first();
+            if (!$claim || $claim->status != 'pending' || !$claim->sighting) {
+                throw new \Exception('This claim is not waiting for approval.');
+            }
+
+            $mustang = $this->handOver($claim->sighting, $staff);
+            if (!$mustang) {
+                // handOver has already recorded why
+                return $this->rollbackReturn(false);
+            }
+            $claim->update(['status' => 'approved', 'staff_id' => $staff->id]);
+
+            Notifications::create('SIGHTING_CLAIM_APPROVED', $claim->user, [
+                'sighting_id'   => $claim->sighting_id,
+                'sighting_name' => e($claim->sighting_name),
+            ]);
+            if (!$this->logAdminAction($staff, 'Approved Sighting Claim', 'Approved '.$claim->user->displayName.'\'s claim on '.$claim->sighting->displayName)) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn($mustang);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Rejects a claim. The mustang stays caught, so the catcher can link a different piece;
+     * the rejected piece can't be used again.
+     *
+     * @param SightingClaim $claim
+     * @param string|null   $comments
+     * @param User          $staff
+     *
+     * @return bool
+     */
+    public function rejectClaim($claim, $comments, $staff) {
+        DB::beginTransaction();
+
+        try {
+            $claim = SightingClaim::where('id', $claim->id)->lockForUpdate()->first();
+            if (!$claim || $claim->status != 'pending') {
+                throw new \Exception('This claim is not waiting for approval.');
+            }
+
+            $comments = trim(strip_tags((string) $comments)) ?: null;
+            $claim->update(['status' => 'rejected', 'staff_id' => $staff->id, 'staff_comments' => $comments]);
+
+            Notifications::create('SIGHTING_CLAIM_REJECTED', $claim->user, [
+                'sighting_id'    => $claim->sighting_id,
+                'sighting_name'  => e($claim->sighting_name),
+                'staff_comments' => $comments ? ': '.e($comments) : '',
+            ]);
+            if (!$this->logAdminAction($staff, 'Rejected Sighting Claim', 'Rejected '.$claim->user->displayName.'\'s claim on '.e($claim->sighting_name))) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**********************************************************************************************
+
         STAFF
 
     **********************************************************************************************/
@@ -291,14 +426,14 @@ class SightingService extends Service {
     }
 
     /**
-     * Gives a caught mustang to the player who caught it, as a Geno.
+     * Gives a caught mustang to the player who caught it, as a Geno. Runs inside approveClaim's transaction.
      *
      * @param Sighting $sighting
      * @param User     $user
      *
      * @return \App\Models\Mustang\Mustang|bool
      */
-    public function handOver($sighting, $user) {
+    private function handOver($sighting, $user) {
         DB::beginTransaction();
 
         try {
@@ -359,6 +494,8 @@ class SightingService extends Service {
             }
 
             $catcher = $sighting->user;
+            // A claim waiting for approval is closed; its piece stays used
+            $sighting->claims()->where('status', 'pending')->update(['status' => 'rejected', 'staff_id' => $user->id, 'staff_comments' => 'The mustang was returned to the wild.']);
             $sighting->update(['status' => 'active', 'user_id' => null, 'caught_at' => null, 'released_at' => now()]);
 
             if ($catcher && $catcher->id != $user->id) {

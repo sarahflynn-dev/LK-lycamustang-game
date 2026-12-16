@@ -258,9 +258,13 @@ class MustangImageController extends Controller {
         if (!$image) {
             abort(404);
         }
-        // Registration artwork can be any size; every other image must be exactly the artwork size
-        $isRegistration = $image->mustang && $image->mustang->registration_image_id == $image->id;
-        $request->validate(['image' => 'required|mimes:jpeg,jpg,gif,png,webp|max:20480'.($isRegistration ? '' : '|'.MustangImage::artSizeRule())], MustangImage::artSizeMessages());
+        // Registration artwork and Geno images can be any size; every other Mustang image must be exactly the artwork size
+        if ($image->mustang && $image->mustang->is_geno) {
+            $request->validate(['image' => 'required|mimes:jpeg,jpg,gif,png,webp']);
+        } else {
+            $isRegistration = $image->mustang && $image->mustang->registration_image_id == $image->id;
+            $request->validate(['image' => 'required|mimes:jpeg,jpg,gif,png,webp|max:20480'.($isRegistration ? '' : '|'.MustangImage::artSizeRule())], MustangImage::artSizeMessages());
+        }
         $data = $request->only(['image']);
         if ($service->reuploadImage($data, $image, Auth::user())) {
             flash('Image uploaded successfully.')->success();

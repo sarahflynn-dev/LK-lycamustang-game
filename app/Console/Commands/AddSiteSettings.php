@@ -95,6 +95,8 @@ class AddSiteSettings extends Command {
 
         $this->addSiteSetting('sighting_pass_chance', 60, 'Chance (out of 100) of passing each choice when chasing a wild mustang.');
 
+        $this->addSiteSetting('sighting_gallery_id', 0, 'The gallery whose pieces users link to claim a caught sighting. 0: none chosen, so sightings can\'t be claimed. Set it on Admin > Sightings.');
+
         $this->addSiteSetting('sighting_cooldown', 2, 'Number of minutes a player must wait after a failed chase.');
 
         $this->addSiteSetting('is_characters_open', 1, '0: Players cannot create new human characters, 1: Players can create human characters.');
