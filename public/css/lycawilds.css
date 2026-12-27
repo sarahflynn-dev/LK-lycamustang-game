@@ -345,7 +345,9 @@ body { position: relative; }
 
 .alert { border: 1px solid #0200003f; border-radius: var(--lw-radius); padding: .7rem 1.15rem; }
 .alert a { color: inherit; font-weight: 600; text-decoration: underline; }
-.alert-info, .alert-primary { background-color: var(--lw-cream); color: var(--lw-brown); }
+.alert-primary { background-color: var(--lw-cream); color: var(--lw-brown); }
+/* Teal: a tint of #9CD6D2, with text a shade darker than #3A7F84 so it stays easy to read */
+.alert-info { background-color: #d2ecea; border-color: #3a7f8459; color: #21545a; }
 .alert-secondary { background-color: var(--lw-brown); color: var(--lw-cream); }
 .alert-success { background-color: #e4ecd9; color: #34491f; }
 .alert-warning { background-color: #fbe3b5; color: #5c3d05; }
@@ -748,7 +750,7 @@ img[data-backdrop] { background-clip: content-box; background-color: transparent
 .site-status .alert-danger .site-status-icon { color: var(--lw-danger); }
 .site-status .alert-success .site-status-icon { color: var(--lw-success); }
 .site-status .alert-warning .site-status-icon { color: #a8670c; }
-.site-status .alert-info .site-status-icon { color: var(--lw-rust); }
+.site-status .alert-info .site-status-icon { color: #3a7f84; }
 
 /* FLUSH SIDEBAR LAYOUT **************************************************************************/
 
@@ -812,7 +814,11 @@ main.site-flush .page-banner-inner { margin: 0; padding: 32px 44px 110px; }
 .page-banner-aside { align-items: flex-start; display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; }
 @media (max-width: 991px) {
     .page-banner { min-height: 0; }
-    .page-banner-inner { flex-direction: column; gap: 1.25rem; padding: 28px 16px 70px; }
+    main .page-banner { border-radius: 18px; }
+    /* Even space above and below, with the title and buttons or card as two clear groups */
+    .page-banner-inner, main.site-flush .page-banner-inner { flex-direction: column; gap: 1.75rem; padding: 32px 24px; }
+    .page-banner .breadcrumb { margin-bottom: .75rem; }
+    .page-banner-title { margin-bottom: .85rem; }
     .page-banner-aside { justify-content: flex-start; width: 100%; }
 }
 /* Banner buttons: a white pill and a rust pill */
@@ -1059,3 +1065,64 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .recipe-list li{margin-bottom:.15rem}
 .recipe-details{border-top:1px solid rgba(0,0,0,.08);padding-top:.75rem}
 .craft-ingredient .card-body{display:block}
+
+/* PHONES ****************************************************************************************/
+
+/* Text written in the page editor (.parsed-text) often has boxes inside boxes. On a phone each one
+   takes width from the words, so only the outermost box is drawn and the spacing is tightened. */
+@media (max-width: 767.98px) {
+    .has-background main.container-fluid > .row > .main-content { padding: 16px 14px; }
+
+    .parsed-text .container, .parsed-text .container-fluid { max-width: none; padding-left: 0; padding-right: 0; }
+    .parsed-text .card { border-radius: 18px; }
+    .parsed-text .card-body { padding: .85rem 1rem; }
+    .parsed-text .card-header, .parsed-text .card-header:first-child, .parsed-text .card-header:only-child { border-radius: var(--lw-radius-sm); margin: .6rem .6rem 0; padding: .55rem .9rem; }
+    .parsed-text .card-header:only-child { margin-bottom: .6rem; }
+    .parsed-text .card .card { background-color: transparent; border: 0; border-radius: 0; }
+    .parsed-text .card .card > .card-header { margin: 0; }
+    .parsed-text .card .card > .card-body { padding: .75rem 0; }
+    .parsed-text ul, .parsed-text ol { padding-left: 1.25rem; }
+    .parsed-text li { margin-bottom: .3rem; }
+    .parsed-text img, .parsed-text iframe, .parsed-text video { max-width: 100%; }
+    .parsed-text h2 { font-size: 1.5rem; }
+    .parsed-text h3 { font-size: 1.3rem; }
+    .parsed-text h4 { font-size: 1.15rem; }
+    .parsed-text .gene-cards { margin: 0; }
+}
+
+@media (max-width: 575.98px) {
+    /* Picture rows: two to a line, and an odd one out gets a line to itself, uncropped */
+    .parsed-text .d-flex:has(> .img-item), .parsed-text .d-flex:has(> .img-card) { flex-wrap: wrap; gap: 1rem .75rem; margin: 0 !important; }
+    .parsed-text .d-flex > .img-item, .parsed-text .d-flex > .img-card { flex: 1 1 calc(50% - .375rem); margin: 0 !important; }
+    .parsed-text .d-flex > .img-item:last-child:nth-child(odd), .parsed-text .d-flex > .img-card:last-child:nth-child(odd) { flex-basis: 100%; }
+    .parsed-text .d-flex > .img-item:last-child:nth-child(odd) img, .parsed-text .d-flex > .img-card:last-child:nth-child(odd) img { aspect-ratio: auto; }
+
+    /* Rows of small cards (such as a trait's coat colors): compact, so names break between words and not inside them */
+    .parsed-text .d-flex:has(> .card:not(.img-card)) { flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0 !important; }
+    .parsed-text .d-flex > .card:not(.img-card) { flex: 1 1 86px; margin: 0 !important; min-width: 0; }
+    .parsed-text .d-flex > .card:not(.img-card) > .card-header { border-radius: 10px; font-size: 12px; line-height: 1.3; margin: .35rem .35rem 0; overflow-wrap: break-word; padding: .35rem .2rem; }
+    .parsed-text .d-flex > .card:not(.img-card) > .card-body { padding: .5rem; }
+    .parsed-text .d-flex > .card:not(.img-card) > .card-footer { font-size: 12px; padding: .4rem .25rem; }
+
+    /* Search filters above lists: an even grid, rather than boxes of different widths */
+    .form-inline.justify-content-end { gap: .6rem; }
+    .form-inline.justify-content-end > .form-inline { margin-bottom: 0; width: 100%; }
+    .form-inline.justify-content-end > .form-group { flex: 1 1 calc(50% - .3rem); margin: 0 !important; min-width: 0; }
+    .form-inline.justify-content-end > .form-group:has(> label) { flex-basis: 100%; }
+    .form-inline.justify-content-end > .form-group > label { margin-right: 0 !important; }
+    .form-inline.justify-content-end > .form-group > .form-control, .form-inline.justify-content-end > .form-group > .btn, .form-inline.justify-content-end > .form-group > .selectize-control { margin-left: 0 !important; margin-right: 0 !important; width: 100%; }
+    .form-inline.justify-content-end + .form-inline.justify-content-end, .form-inline.justify-content-end + .text-right { margin-top: .6rem; }
+    form > .form-inline.justify-content-end:last-child, form.form-inline.justify-content-end { margin-bottom: 1rem; }
+
+    /* Buttons beside a page title: smaller, so the title keeps its words whole */
+    h1, .h1 { font-size: 2rem; }
+    h1 .btn { font-size: 13px; padding: .35rem .8rem; }
+
+    /* Dashboard banners: buttons share the row, and the card fills it */
+    .page-banner-inner, main.site-flush .page-banner-inner { padding: 28px 20px; }
+    .page-banner-aside > .btn { flex: 1 1 auto; justify-content: center; padding: .6rem 1rem; }
+    .page-banner-aside > .banner-card { max-width: none; width: 100%; }
+
+    /* The notice under the nav bar */
+    .site-status.site-shell .alert { font-size: 13px; line-height: 1.4; padding: .45rem 14px; }
+}
