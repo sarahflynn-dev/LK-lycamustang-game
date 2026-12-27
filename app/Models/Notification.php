@@ -85,6 +85,17 @@ class Notification extends Model {
     }
 
     /**
+     * Get the notification ID from type.
+     *
+     * @param mixed $type
+     *
+     * @return array
+     */
+    public static function getNotificationId($type) {
+        return constant('self::'.$type);
+    }
+
+    /**
      * Gets the icon for the item a notification names, looking each item up once.
      *
      * @param string $name
@@ -95,17 +106,6 @@ class Notification extends Model {
         static $icons = [];
 
         return $icons[$name] ??= Item::where('name', $name)->first()?->nameIcon ?? '';
-    }
-
-    /**
-     * Get the notification ID from type.
-     *
-     * @param mixed $type
-     *
-     * @return array
-     */
-    public static function getNotificationId($type) {
-        return constant('self::'.$type);
     }
     /**********************************************************************************************
 

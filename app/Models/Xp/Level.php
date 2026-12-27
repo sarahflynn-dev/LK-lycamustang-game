@@ -8,13 +8,6 @@ use App\Models\Loot\LootTable;
 use App\Models\Model;
 
 class Level extends Model {
-    /** The kinds of reward a level can give. */
-    public const REWARD_TYPES = [
-        'Item'      => Item::class,
-        'Currency'  => Currency::class,
-        'LootTable' => LootTable::class,
-    ];
-
     /**
      * The attributes that are mass assignable.
      *
@@ -80,4 +73,10 @@ class Level extends Model {
 
         return array_filter($assets) ? createRewardsString($assets) : null;
     }
+    /** The kinds of reward a level can give. */
+    public const REWARD_TYPES = [
+        'Item'      => Item::class,
+        'Currency'  => Currency::class,
+        'LootTable' => LootTable::class,
+    ];
 }

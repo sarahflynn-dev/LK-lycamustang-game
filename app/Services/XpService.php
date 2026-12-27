@@ -8,22 +8,6 @@ use App\Models\Xp\XpOption;
 use Illuminate\Support\Facades\DB;
 
 class XpService extends Service {
-    /*
-    |--------------------------------------------------------------------------
-    | XP Service
-    |--------------------------------------------------------------------------
-    |
-    | Handles the settings on Data > XP & Levels: what each choice on the
-    | gallery form is worth, and the levels. Giving XP is done by XpManager.
-    |
-    */
-
-    /** The most XP a choice or a level can be set to. */
-    public const MAX_XP = 1000000;
-
-    /** The most of one reward a level can give. */
-    public const MAX_REWARD = 100000;
-
     /** What can be picked as a level reward, by type. */
     private $choices;
 
@@ -174,4 +158,19 @@ class XpService extends Service {
 
         return (int) $xp;
     }
+    /*
+    |--------------------------------------------------------------------------
+    | XP Service
+    |--------------------------------------------------------------------------
+    |
+    | Handles the settings on Data > XP & Levels: what each choice on the
+    | gallery form is worth, and the levels. Giving XP is done by XpManager.
+    |
+    */
+
+    /** The most XP a choice or a level can be set to. */
+    public const MAX_XP = 1000000;
+
+    /** The most of one reward a level can give. */
+    public const MAX_REWARD = 100000;
 }

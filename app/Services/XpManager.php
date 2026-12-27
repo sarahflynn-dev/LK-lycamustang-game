@@ -16,27 +16,6 @@ use App\Models\Xp\XpLog;
 use Illuminate\Support\Facades\DB;
 
 class XpManager extends Service {
-    /*
-    |--------------------------------------------------------------------------
-    | XP Manager
-    |--------------------------------------------------------------------------
-    |
-    | Handles the XP mustangs and handlers earn from gallery submissions:
-    | saving what was chosen on the form, holding the items attached to it,
-    | and giving or denying the XP. GalleryManager calls sync() and reject()
-    | inside its own transactions, so they throw instead of returning false.
-    |
-    */
-
-    /** How many item addons a piece can have, counting every copy. */
-    public const MAX_ADDONS = 3;
-
-    /** The item tags for addons, and who each is for. */
-    public const ADDON_TAGS = [
-        'gallery_addon_mustang' => 'mustang',
-        'gallery_addon_handler' => 'handler',
-    ];
-
     /**********************************************************************************************
 
         FORM
@@ -48,7 +27,7 @@ class XpManager extends Service {
      * and staff until the XP has been given or denied.
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      *
      * @return bool
      */
@@ -67,7 +46,7 @@ class XpManager extends Service {
      * Gets what the submission form needs to ask for XP.
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      *
      * @return array
      */
@@ -131,42 +110,6 @@ class XpManager extends Service {
         return Character::where(fn ($query) => $query->visible()->orWhereIn('id', $current));
     }
 
-    /**
-     * Gets the uploader's items that can be attached. Staff editing someone else's piece can keep or move
-     * the items already on it, but not take more from their inventory.
-     *
-     * @param \App\Models\Gallery\GallerySubmission $submission
-     * @param \App\Models\User\User                 $user
-     * @param array                                 $saved
-     *
-     * @return \Illuminate\Support\Collection keyed by stack id: name, xp by character type, and how many can be used
-     */
-    private function addonStacks($submission, $user, $saved) {
-        $held = array_count_values(array_column($saved['addons'] ?? [], 'stack_id'));
-        $savedXp = [];
-        foreach ($saved['addons'] ?? [] as $addon) {
-            $savedXp[$addon['stack_id']][$addon['type']] = $addon['xp'];
-        }
-        $ownerId = $submission->id ? $submission->user_id : $user->id;
-
-        // What each item gives, and to whom
-        $xp = [];
-        foreach (ItemTag::active()->whereIn('tag', array_keys(self::ADDON_TAGS))->get() as $tag) {
-            if (!empty($tag->data['xp'])) {
-                $xp[$tag->item_id][self::ADDON_TAGS[$tag->tag]] = (int) $tag->data['xp'];
-            }
-        }
-
-        return UserItem::with('item')->where('user_id', $ownerId)
-            ->where(fn ($query) => $query->whereIn('item_id', array_keys($xp))->orWhereIn('id', array_keys($held)))
-            ->get()->filter(fn ($stack) => $stack->item)->mapWithKeys(fn ($stack) => [$stack->id => [
-                'item_id' => $stack->item_id,
-                'name'    => $stack->item->name,
-                'xp'      => array_replace($xp[$stack->item_id] ?? [], $savedXp[$stack->id] ?? []),
-                'free'    => ($ownerId == $user->id ? max(0, $stack->availableQuantity) : 0) + ($held[$stack->id] ?? 0),
-            ]])->filter(fn ($stack) => $stack['free'] > 0)->sortBy('name');
-    }
-
     /**********************************************************************************************
 
         SAVING
@@ -179,7 +122,7 @@ class XpManager extends Service {
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
      * @param array                                 $data
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      */
     public function sync($submission, $data, $user) {
         // Locked, so that the XP can't be given while it's being changed
@@ -245,8 +188,8 @@ class XpManager extends Service {
      * Gives the XP for an accepted submission to its characters, and uses up the attached items.
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
-     * @param \App\Models\User\User                 $user
-     * @param bool                                  $notify whether to tell the uploader
+     * @param User                                  $user
+     * @param bool                                  $notify     whether to tell the uploader
      *
      * @return bool
      */
@@ -320,7 +263,7 @@ class XpManager extends Service {
      * Denies the XP for an accepted submission, and returns the attached items. The art stays in the gallery.
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      *
      * @return bool
      */
@@ -354,7 +297,7 @@ class XpManager extends Service {
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
      * @param array                                 $choices    option ids by field id
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      *
      * @return bool
      */
@@ -391,7 +334,7 @@ class XpManager extends Service {
      * Closes the XP of a submission that was rejected, and returns the attached items.
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      */
     public function reject($submission, $user) {
         $row = GalleryXp::where('gallery_submission_id', $submission->id)->where('status', 'Pending')->lockForUpdate()->first();
@@ -399,6 +342,42 @@ class XpManager extends Service {
             $this->release($submission, $row->data['addons']);
             $row->update(['status' => 'Denied', 'staff_id' => $user->id]);
         }
+    }
+
+    /**
+     * Gets the uploader's items that can be attached. Staff editing someone else's piece can keep or move
+     * the items already on it, but not take more from their inventory.
+     *
+     * @param \App\Models\Gallery\GallerySubmission $submission
+     * @param User                                  $user
+     * @param array                                 $saved
+     *
+     * @return \Illuminate\Support\Collection keyed by stack id: name, xp by character type, and how many can be used
+     */
+    private function addonStacks($submission, $user, $saved) {
+        $held = array_count_values(array_column($saved['addons'] ?? [], 'stack_id'));
+        $savedXp = [];
+        foreach ($saved['addons'] ?? [] as $addon) {
+            $savedXp[$addon['stack_id']][$addon['type']] = $addon['xp'];
+        }
+        $ownerId = $submission->id ? $submission->user_id : $user->id;
+
+        // What each item gives, and to whom
+        $xp = [];
+        foreach (ItemTag::active()->whereIn('tag', array_keys(self::ADDON_TAGS))->get() as $tag) {
+            if (!empty($tag->data['xp'])) {
+                $xp[$tag->item_id][self::ADDON_TAGS[$tag->tag]] = (int) $tag->data['xp'];
+            }
+        }
+
+        return UserItem::with('item')->where('user_id', $ownerId)
+            ->where(fn ($query) => $query->whereIn('item_id', array_keys($xp))->orWhereIn('id', array_keys($held)))
+            ->get()->filter(fn ($stack) => $stack->item)->mapWithKeys(fn ($stack) => [$stack->id => [
+                'item_id' => $stack->item_id,
+                'name'    => $stack->item->name,
+                'xp'      => array_replace($xp[$stack->item_id] ?? [], $savedXp[$stack->id] ?? []),
+                'free'    => ($ownerId == $user->id ? max(0, $stack->availableQuantity) : 0) + ($held[$stack->id] ?? 0),
+            ]])->filter(fn ($stack) => $stack['free'] > 0)->sortBy('name');
     }
 
     /**********************************************************************************************
@@ -516,7 +495,7 @@ class XpManager extends Service {
      *
      * @param \App\Models\Gallery\GallerySubmission $submission
      * @param array                                 $data
-     * @param \App\Models\User\User                 $user
+     * @param User                                  $user
      * @param array                                 $saved
      * @param array                                 $characters the ones earning XP
      *
@@ -648,4 +627,24 @@ class XpManager extends Service {
     private function addonDifference($before, $after) {
         return array_filter($before['addons'], fn ($addon) => !in_array($addon, $after['addons']));
     }
+    /*
+    |--------------------------------------------------------------------------
+    | XP Manager
+    |--------------------------------------------------------------------------
+    |
+    | Handles the XP mustangs and handlers earn from gallery submissions:
+    | saving what was chosen on the form, holding the items attached to it,
+    | and giving or denying the XP. GalleryManager calls sync() and reject()
+    | inside its own transactions, so they throw instead of returning false.
+    |
+    */
+
+    /** How many item addons a piece can have, counting every copy. */
+    public const MAX_ADDONS = 3;
+
+    /** The item tags for addons, and who each is for. */
+    public const ADDON_TAGS = [
+        'gallery_addon_mustang' => 'mustang',
+        'gallery_addon_handler' => 'handler',
+    ];
 }
