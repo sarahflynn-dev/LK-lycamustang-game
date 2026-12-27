@@ -24,7 +24,7 @@
                 <hr>
                 <ul>
 
-                    <li><a href="{{ url('info/the-breed') }}">About The Breed</a></li>
+                    <li><a href="{{ url('info/breed') }}">About The Breed</a></li>
                     <li><a href="{{ url('info/catching-mustangs') }}">Catching Mustangs</a></li>
                     <li><a href="{{ url('info/breeding') }}">How To Breed</a></li>
                     <li><a href="{{ url('info/selling') }}">Selling, Stores, Missions</a></li>

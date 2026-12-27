@@ -26,24 +26,24 @@
                 </div>
                 <hr class="mustang-bio-rule" />
             @endif
-            <ul class="nav nav-tabs card-header-tabs">
+            <ul class="nav nav-tabs card-header-tabs icon-tabs">
                 <li class="nav-item">
-                    <a class="nav-link active" id="infoTab-{{ $image->id }}" data-toggle="tab" href="#info-{{ $image->id }}" role="tab">Info</a>
+                    <a class="nav-link active" id="infoTab-{{ $image->id }}" data-toggle="tab" href="#info-{{ $image->id }}" role="tab" title="Info"><i class="hgi hgi-stroke hgi-rounded hgi-info" aria-hidden="true"></i><span class="tab-label">Info</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="notesTab-{{ $image->id }}" data-toggle="tab" href="#notes-{{ $image->id }}" role="tab">Notes</a>
+                    <a class="nav-link" id="notesTab-{{ $image->id }}" data-toggle="tab" href="#notes-{{ $image->id }}" role="tab" title="Notes"><i class="hgi hgi-stroke hgi-rounded hgi-note-01" aria-hidden="true"></i><span class="tab-label">Notes</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="creditsTab-{{ $image->id }}" data-toggle="tab" href="#credits-{{ $image->id }}" role="tab">Credits</a>
+                    <a class="nav-link" id="creditsTab-{{ $image->id }}" data-toggle="tab" href="#credits-{{ $image->id }}" role="tab" title="Credits"><i class="hgi hgi-stroke hgi-rounded hgi-user-pen" aria-hidden="true"></i><span class="tab-label">Credits</span></a>
                 </li>
                 @if (isset($showMention) && $showMention)
                     <li class="nav-item">
-                        <a class="nav-link" id="mentionTab-{{ $image->id }}" data-toggle="tab" href="#mention-{{ $image->id }}" role="tab">Mention</a>
+                        <a class="nav-link" id="mentionTab-{{ $image->id }}" data-toggle="tab" href="#mention-{{ $image->id }}" role="tab" title="Mention"><i class="hgi hgi-stroke hgi-rounded hgi-at" aria-hidden="true"></i><span class="tab-label">Mention</span></a>
                     </li>
                 @endif
                 @if (Auth::check() && Auth::user()->hasPower('manage_mustangs'))
                     <li class="nav-item">
-                        <a class="nav-link" id="settingsTab-{{ $image->id }}" data-toggle="tab" href="#settings-{{ $image->id }}" role="tab"><i class="fas fa-cog"></i></a>
+                        <a class="nav-link" id="settingsTab-{{ $image->id }}" data-toggle="tab" href="#settings-{{ $image->id }}" role="tab" title="Settings" aria-label="Settings"><i class="fas fa-cog"></i></a>
                     </li>
                 @endif
             </ul>
@@ -84,24 +84,11 @@
                     </div>
                 @endif
                 @if (!empty($showStats))
-                    {{-- The background behind the art (applied by the owner, or by staff in Edit Traits), linked to its item page --}}
-                    @php
-                        $bgItem = $image->mustang
-                            ->background()
-                            ->with('stack.item')
-                            ->first()?->stack?->item;
-                    @endphp
                     <div class="row no-gutters">
                         <div class="col-5">
-                            <h5>Background</h5>
+                            <h5>Sex</h5>
                         </div>
-                        <div class="col-7 pl-1">
-                            @if ($bgItem)
-                                <a href="{{ $bgItem->idUrl }}" class="display-item">{{ $bgItem->name }}</a>
-                            @else
-                                <span class="text-muted">None</span>
-                            @endif
-                        </div>
+                        <div class="col-7 pl-1">{!! $image->mustang->sex ? e($image->mustang->sex) : '<span class="text-muted">Unknown</span>' !!}</div>
                     </div>
                 @endif
                 {{-- Rarity is hidden from view. Change false to true to show it again. --}}

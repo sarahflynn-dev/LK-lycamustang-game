@@ -1,5 +1,5 @@
-{{-- A mustang's stats, shown at the top of the Info panel on its page, followed there by Build and Background.
-     Name, registered title, temperament and sex are in the panel's header, and the owner is in a pill at its foot.
+{{-- A mustang's stats, shown at the top of the Info panel on its page, followed there by Build and Sex.
+     Name, registered title, temperament and sex are also in the panel's header, and the owner is in a pill at its foot.
      Category, breed, anomaly and date created are hidden from view. --}}
 @foreach (['Genotype' => $mustang->genotype, 'Phenotype' => $mustang->phenotype] as $label => $value)
     @if ($value)

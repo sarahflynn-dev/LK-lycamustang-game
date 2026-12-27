@@ -178,6 +178,27 @@ class Genetics {
     }
 
     /**
+     * Lists the coat color chart: each dilute with its chestnut, bay and black coats and the genes that make them.
+     *
+     * @return array rows by dilute name, each a list of [coat name, genes]
+     */
+    public static function chart() {
+        $order = array_flip(array_keys(config('lorekeeper.genetics.dilutes')));
+        $rows = [];
+        foreach (config('lorekeeper.genetics.chart') as $label => $genes) {
+            // "Sc_ Och_" on the chart is "Och Sc" in the list of coat names
+            $dilutes = array_map(fn ($gene) => $gene === 'prlprl' ? 'prl' : rtrim($gene, '_'), explode(' ', $genes));
+            usort($dilutes, fn ($a, $b) => $order[$a] <=> $order[$b]);
+            $names = config('lorekeeper.genetics.coats')[implode(' ', $dilutes)];
+            foreach (['ee_', 'E_ A_', 'E_ aa'] as $base => $baseGenes) {
+                $rows[$label][] = [$names[$base], $baseGenes.' '.$genes];
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * Describes how a set of genes looks.
      *
      * @param array $genes pairs of alleles, by locus

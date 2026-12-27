@@ -1066,28 +1066,65 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .recipe-details{border-top:1px solid rgba(0,0,0,.08);padding-top:.75rem}
 .craft-ingredient .card-body{display:block}
 
+/* WRITTEN CONTENT *******************************************************************************/
+
+/* Text from the page editor (.parsed-text): info pages, news, trait descriptions and so on.
+   Cards are one piece, with a dark brown title band running edge to edge across the top. */
+.site-page-content { font-size: 15px; line-height: 1.7; }
+.parsed-text .container, .parsed-text .container-fluid { max-width: none; padding-left: 0; padding-right: 0; }
+
+.parsed-text .card { background-color: var(--lw-cream-soft); border-color: var(--lw-line); border-radius: 18px; overflow: hidden; }
+.parsed-text .card .card { background-color: #fffdf9; border-radius: var(--lw-radius-sm); }
+.parsed-text .card > .card-header,
+.parsed-text .card > .card-header:first-child,
+.parsed-text .card > .card-header:only-child { background-color: var(--lw-brown); border: 0; border-radius: 0; color: var(--lw-cream); font-size: 1.05em; font-weight: 700; line-height: 1.35; margin: 0; padding: .75rem 1.25rem; }
+.parsed-text .card > h1.card-header:first-child, .parsed-text .card > h2.card-header:first-child, .parsed-text .card > h3.card-header:first-child { font-family: var(--lw-font); font-size: 1.35rem; text-transform: none; }
+.parsed-text .card .card > .card-header,
+.parsed-text .card .card > .card-header:first-child { padding: .65rem 1.1rem; }
+.parsed-text .card-header strong { font-weight: inherit; }
+.parsed-text .card-body { padding: 1.1rem 1.25rem; }
+.parsed-text .card .card > .card-body { padding: 1rem 1.1rem; }
+.parsed-text .card-body > :last-child, .parsed-text .card-body > .container > :last-child { margin-bottom: 0; }
+
+/* Even gaps between cards. A line break beside a card is dropped, since the card has its own gap. */
+.parsed-text .card + br, .parsed-text br:has(+ .card) { display: none; }
+.parsed-text .card + .card, .parsed-text .card + br + .card, .parsed-text br + .card { margin-top: 1.1rem; }
+.parsed-text .card + br + h2, .parsed-text .card + br + h3, .parsed-text .card + br + h4, .parsed-text .card + br + p { margin-top: 1.1rem; }
+
+/* Headings and lists */
+.parsed-text h3 { font-size: 1.35rem; }
+.parsed-text h4 { font-size: 1.15rem; }
+.parsed-text .card-body > * + h3, .parsed-text .card-body > * + h4, .parsed-text .card-body > * + h5 { margin-top: 1.25rem; }
+.parsed-text ul:not([class]), .parsed-text ol:not([class]) { padding-left: 1.35rem; }
+.parsed-text ul:not([class]) > li, .parsed-text ol:not([class]) > li { margin-bottom: .45rem; }
+.parsed-text ul:not([class]) > li:last-child, .parsed-text ol:not([class]) > li:last-child, .parsed-text li > p { margin-bottom: 0; }
+.parsed-text li::marker { color: var(--lw-rust); }
+
+/* Picture rows line up with the cards above and below */
+.parsed-text .d-flex:has(> .img-item), .parsed-text .d-flex:has(> .img-card) { gap: 1rem; margin: 1.1rem 0 !important; }
+.parsed-text .d-flex > .img-item, .parsed-text .d-flex > .img-card { margin: 0 !important; }
+.parsed-text .gene-cards { margin: 0; }
+
+/* When a page was made and last changed: small subtext under its content */
+.page-dates { border-top: 1px dashed var(--lw-line); clear: both; color: #6f625b; display: flex; flex-wrap: wrap; font-size: 12px; gap: .25rem 1.25rem; justify-content: space-between; margin: 1.5rem 0; padding-top: .75rem; }
+
 /* PHONES ****************************************************************************************/
 
 /* Text written in the page editor (.parsed-text) often has boxes inside boxes. On a phone each one
-   takes width from the words, so only the outermost box is drawn and the spacing is tightened. */
+   takes width from the words, so the spacing around them is tightened. */
 @media (max-width: 767.98px) {
     .has-background main.container-fluid > .row > .main-content { padding: 16px 14px; }
 
-    .parsed-text .container, .parsed-text .container-fluid { max-width: none; padding-left: 0; padding-right: 0; }
-    .parsed-text .card { border-radius: 18px; }
-    .parsed-text .card-body { padding: .85rem 1rem; }
-    .parsed-text .card-header, .parsed-text .card-header:first-child, .parsed-text .card-header:only-child { border-radius: var(--lw-radius-sm); margin: .6rem .6rem 0; padding: .55rem .9rem; }
-    .parsed-text .card-header:only-child { margin-bottom: .6rem; }
-    .parsed-text .card .card { background-color: transparent; border: 0; border-radius: 0; }
-    .parsed-text .card .card > .card-header { margin: 0; }
-    .parsed-text .card .card > .card-body { padding: .75rem 0; }
-    .parsed-text ul, .parsed-text ol { padding-left: 1.25rem; }
-    .parsed-text li { margin-bottom: .3rem; }
+    .site-page-content { line-height: 1.6; }
+    .parsed-text .card-body { padding: .85rem .9rem; }
+    .parsed-text .card > .card-header:first-child { padding-left: .9rem; padding-right: .9rem; }
+    .parsed-text .card .card > .card-header:first-child { padding-left: .85rem; padding-right: .85rem; }
+    .parsed-text .card-body:has(> .card, > .container > .card) { padding: .6rem; }
+    .parsed-text .card .card > .card-body { padding: .8rem .85rem; }
     .parsed-text img, .parsed-text iframe, .parsed-text video { max-width: 100%; }
     .parsed-text h2 { font-size: 1.5rem; }
     .parsed-text h3 { font-size: 1.3rem; }
     .parsed-text h4 { font-size: 1.15rem; }
-    .parsed-text .gene-cards { margin: 0; }
 }
 
 @media (max-width: 575.98px) {
@@ -1099,8 +1136,8 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 
     /* Rows of small cards (such as a trait's coat colors): compact, so names break between words and not inside them */
     .parsed-text .d-flex:has(> .card:not(.img-card)) { flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0 !important; }
-    .parsed-text .d-flex > .card:not(.img-card) { flex: 1 1 86px; margin: 0 !important; min-width: 0; }
-    .parsed-text .d-flex > .card:not(.img-card) > .card-header { border-radius: 10px; font-size: 12px; line-height: 1.3; margin: .35rem .35rem 0; overflow-wrap: break-word; padding: .35rem .2rem; }
+    .parsed-text .d-flex > .card:not(.img-card) { flex: 1 1 78px; margin: 0 !important; min-width: 0; }
+    .parsed-text .d-flex > .card.card:not(.img-card) > .card-header:first-child { font-size: 12px; line-height: 1.3; overflow-wrap: break-word; padding: .4rem .2rem; }
     .parsed-text .d-flex > .card:not(.img-card) > .card-body { padding: .5rem; }
     .parsed-text .d-flex > .card:not(.img-card) > .card-footer { font-size: 12px; padding: .4rem .25rem; }
 
@@ -1122,6 +1159,24 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
     .page-banner-inner, main.site-flush .page-banner-inner { padding: 28px 20px; }
     .page-banner-aside > .btn { flex: 1 1 auto; justify-content: center; padding: .6rem 1rem; }
     .page-banner-aside > .banner-card { max-width: none; width: 100%; }
+
+    /* Info cards with tabs (mustangs, Genos, Handlers): a slimmer header, with the tabs on one line where they fit */
+    .card-header:has(> .card-header-tabs) { border-radius: 16px !important; margin: .6rem .6rem 0; padding: .7rem .75rem; }
+    .card-header:has(> .card-header-tabs) + .card-body { padding: .9rem 1.1rem 1.1rem; }
+    .col-md-5 > .mustang-bio { margin-top: .6rem; }
+    .mustang-bio-title { font-size: 1rem; padding: 0 .3rem; }
+    .mustang-bio-traits { font-size: .875rem; }
+    .mustang-bio-rule { margin: .55rem .3rem; }
+    .card-header .card-header-tabs { gap: 2px; }
+    .card-header .card-header-tabs .nav-link { font-size: 13px; padding: .3rem .6rem; }
+
+    /* Tabs that show only their icon: spread evenly on one line. The names stay for screen readers. */
+    .card-header .icon-tabs { flex-wrap: nowrap; }
+    .icon-tabs .nav-item { flex: 1 1 0; min-width: 0; }
+    .card-header .icon-tabs .nav-link { align-items: center; display: flex; font-size: 16px; height: 40px; justify-content: center; margin: 0 auto; max-width: 40px; padding: 0; }
+    .icon-tabs .hgi-stroke, .icon-tabs .hugeicon { margin: 0 !important; }
+    .icon-tabs .hugeicon svg { display: block; }
+    .icon-tabs .tab-label { clip: rect(0, 0, 0, 0); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 
     /* The notice under the nav bar */
     .site-status.site-shell .alert { font-size: 13px; line-height: 1.4; padding: .45rem 14px; }

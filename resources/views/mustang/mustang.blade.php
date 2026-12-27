@@ -31,34 +31,34 @@
     {{-- Info --}}
     <div class="card mustang-bio mb-3">
         <div class="card-header">
-            <ul class="nav nav-tabs card-header-tabs">
+            <ul class="nav nav-tabs card-header-tabs icon-tabs">
                 <li class="nav-item">
-                    <a class="nav-link active" id="notesTab" data-toggle="tab" href="#notes" role="tab">Description</a>
+                    <a class="nav-link active" id="notesTab" data-toggle="tab" href="#notes" role="tab" title="Description"><i class="hgi hgi-stroke hgi-rounded hgi-newspaper" aria-hidden="true"></i><span class="tab-label">Description</span></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" id="statsTab" data-toggle="tab" href="#stats" role="tab">Stats</a>
+                    <a class="nav-link" id="statsTab" data-toggle="tab" href="#stats" role="tab" title="Stats"><i class="hgi hgi-stroke hgi-rounded hgi-chart" aria-hidden="true"></i><span class="tab-label">Stats</span></a>
                 </li>
                 @if ($mustang->lineageRestriction < 2)
                     <li class="nav-item">
-                        <a class="nav-link" id="lineageTab" data-toggle="tab" href="#lineage" role="tab">Lineage</a>
+                        <a class="nav-link" id="lineageTab" data-toggle="tab" href="#lineage" role="tab" title="Lineage"><i class="hgi hgi-stroke hgi-rounded hgi-horse" aria-hidden="true"></i><span class="tab-label">Lineage</span></a>
                     </li>
                 @endif
                 @if ($mustang->lineageRestriction < 1)
                     <li class="nav-item">
-                        <a class="nav-link" id="childrenTab" data-toggle="tab" href="#children" role="tab">Children</a>
+                        <a class="nav-link" id="childrenTab" data-toggle="tab" href="#children" role="tab" title="Children"><i class="hgi hgi-stroke hgi-rounded hgi-baby-bed-02" aria-hidden="true"></i><span class="tab-label">Children</span></a>
                     </li>
                 @endif
                 @if (!$mustang->is_geno)
                     <li class="nav-item">
-                        <a class="nav-link" id="backgroundTab" data-toggle="tab" href="#background" role="tab">Background</a>
+                        <a class="nav-link" id="backgroundTab" data-toggle="tab" href="#background" role="tab" title="Background"><i class="hgi hgi-stroke hgi-rounded hgi-image-03" aria-hidden="true"></i><span class="tab-label">Background</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="tackTab" data-toggle="tab" href="#tack" role="tab">Tack &amp; Equipment</a>
+                        <a class="nav-link" id="tackTab" data-toggle="tab" href="#tack" role="tab" title="Tack &amp; Equipment"><x-hugeicon name="saddle" /><span class="tab-label">Tack &amp; Equipment</span></a>
                     </li>
                 @endif
                 @if (Auth::check() && Auth::user()->hasPower('manage_mustangs'))
                     <li class="nav-item">
-                        <a class="nav-link" id="settingsTab" data-toggle="tab" href="#settings-{{ $mustang->slug }}" role="tab"><i class="fas fa-cog"></i></a>
+                        <a class="nav-link" id="settingsTab" data-toggle="tab" href="#settings-{{ $mustang->slug }}" role="tab" title="Settings" aria-label="Settings"><i class="fas fa-cog"></i></a>
                     </li>
                 @endif
             </ul>

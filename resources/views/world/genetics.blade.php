@@ -7,12 +7,11 @@
 @section('world-content')
     {!! breadcrumbs(['Encyclopedia' => 'world', 'Genetics' => 'world/genetics']) !!}
     <h1>Genetics</h1>
-    <p>Every Lyca Mustang has a genotype: the genes it carries. Its phenotype is how those genes look. Each gene is written as a pair, with one copy from each parent. An <strong>n</strong> means there's no copy on that side, so nCr is one copy of Cream
-        and CrCr is two.</p>
+    <p>Here is a simple guide to alleles/loci/genotypes. Use the input box below to translate any genotype into a readable pheno.</p>
 
     <div class="card mb-4">
         <div class="card-body">
-            <h3>Read a Genotype</h3>
+            <h3>Geno Translator</h3>
             {!! Form::open(['url' => 'world/genetics', 'method' => 'GET']) !!}
             <div class="input-group">
                 {!! Form::text('genotype', $genotype, ['class' => 'form-control', 'placeholder' => 'Ee Aa nCr nT', 'aria-label' => 'Genotype', 'maxlength' => 500]) !!}
@@ -37,7 +36,7 @@
     </div>
 
     <h2>Coat Colors</h2>
-    <p>The base coat comes from the first two genes: Chestnut is ee, Bay is E with A, and Black is E with aa. Dilutes then change it. Pearl needs two copies to show, unless it's paired with Cream.</p>
+    <p>The base coat comes from the first two genes: Chestnut is ee, Bay is E with A, and Black is E with aa. Dilutes then change it. Pearl needs two copies to show, unless it's paired with Cream. In the chart, _ means the second copy can be anything.</p>
     <div class="table-responsive mb-4">
         <table class="table table-striped genetics-chart">
             <thead>
@@ -49,16 +48,14 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (config('lorekeeper.genetics.coats') as $key => $names)
+                @foreach (App\Helpers\Genetics::chart() as $dilute => $coats)
                     <tr>
-                        <td>
-                            <strong>{{ $key ? implode(' ', array_map(fn($dilute) => config('lorekeeper.genetics.dilutes.' . $dilute), explode(' ', $key))) : 'None' }}</strong>
-                            @if ($key)
-                                <div class="text-muted">{{ preg_replace('/(?<!Cr)prl/', 'prlprl', $key) }}</div>
-                            @endif
-                        </td>
-                        @foreach ($names as $name)
-                            <td>{{ $name }}</td>
+                        <td><strong>{{ $dilute }}</strong></td>
+                        @foreach ($coats as [$name, $genes])
+                            <td>
+                                {{ $name }}
+                                <div class="text-muted">{{ $genes }}</div>
+                            </td>
                         @endforeach
                     </tr>
                 @endforeach
