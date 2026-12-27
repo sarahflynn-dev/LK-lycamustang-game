@@ -4,18 +4,21 @@
     // Icons in place of the Phenotype / Genotype / Build labels (My Genos)
     $iconLabels = $iconLabels ?? false;
     $labelIcons = ['Phenotype' => 'fa-pencil-alt', 'Genotype' => 'fa-dna', 'Build' => 'fa-horse'];
-    // The sex shows as a symbol in the header's right corner: mars for a Stallion, the female symbol for a Mare
+    // The sex shows as a symbol at the start of the header: mars for a Stallion, the female symbol for a Mare
     $sexIcon = ['Stallion' => 'hgi-mars', 'Mare' => 'hgi-female-symbol'][$geno->sex] ?? null;
     // The brackets hold the temperament (and the sex only if it has no symbol)
     $genoTraits = trim($geno->temperament . ($sexIcon ? '' : ' ' . $geno->sex));
     $editsLeft = $geno->genoEditsLeft;
     $tabId = 'geno-' . $geno->id;
-    $editsPill = '<span class="badge badge-pill geno-edits ' . ($editsLeft ? 'badge-success' : 'badge-secondary') . '" title="Claims left that can edit this Geno">Edits: [' . $editsLeft . '/' . \App\Models\Mustang\Mustang::GENO_EDITS . ']</span>';
+    $editsPill = '<span class="badge badge-pill geno-edits ' . ($editsLeft ? 'badge-success' : 'badge-secondary') . '" title="Edits left: claims that can still edit this Geno"><i class="geno-edits-icon" aria-hidden="true"></i><span class="sr-only">Edits left:</span><span class="geno-edits-count">' . $editsLeft . '/' . \App\Models\Mustang\Mustang::GENO_EDITS . '</span></span>';
 @endphp
-<div class="card mustang-bio geno-card w-100">
+<div class="card mustang-bio geno-card {{ $iconLabels ? 'geno-card-compact' : '' }} w-100">
     <div class="card-header">
-        {{-- The ID and traits on the left, the sex symbol in the right corner --}}
+        {{-- The sex symbol, then the ID and traits, with the edits left in the right corner --}}
         <div class="mustang-bio-title geno-title">
+            @if ($sexIcon)
+                <i class="hgi hgi-stroke hgi-rounded {{ $sexIcon }} geno-sex-icon" title="{{ $geno->sex }}" role="img" aria-label="{{ $geno->sex }}"></i>
+            @endif
             <span class="geno-title-text">
                 @if (!$geno->is_visible)
                     <i class="fas fa-eye-slash" title="Hidden"></i>
@@ -29,16 +32,11 @@
                     <span class="mustang-bio-traits">({{ $genoTraits }})</span>
                 @endif
             </span>
-            @if ($sexIcon)
-                <i class="hgi hgi-stroke hgi-rounded {{ $sexIcon }} geno-sex-icon" title="{{ $geno->sex }}" role="img" aria-label="{{ $geno->sex }}"></i>
+            {{-- My Genos and the Geno masterlist: the Edits pill is up here, rather than in the card's body --}}
+            @if ($iconLabels)
+                {!! $editsPill !!}
             @endif
         </div>
-        @if ($iconLabels)
-            {{-- My Genos and the Geno masterlist: the Edits pill sits under the title, in the header, between rules --}}
-            <hr class="mustang-bio-rule geno-rule" />
-            <div>{!! $editsPill !!}</div>
-            <hr class="mustang-bio-rule mb-0" />
-        @endif
         @if ($withTabs)
             <hr class="mustang-bio-rule" />
             <ul class="nav nav-tabs card-header-tabs">
@@ -83,10 +81,7 @@
                     </div>
                 </div>
             @endforeach
-            {{-- My Genos and the Geno masterlist: only the owner, centred under a rule --}}
-            @if ($iconLabels)
-                <hr class="mustang-bio-rule geno-rule mb-0" />
-            @endif
+            {{-- My Genos and the Geno masterlist: only the owner, centred at the bottom --}}
             <div class="info-pills {{ $iconLabels ? 'justify-content-center' : '' }}">
                 <div class="info-pill owner-pill">{!! $geno->displayOwner !!}</div>
                 @if (!$iconLabels)

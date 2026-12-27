@@ -42,7 +42,7 @@
                                 </div>
                                 <div>
                                     <a href="#" class="inventory-stack inventory-stack-name">
-                                        <strong>{{ $item->name }}</strong>
+                                        <strong>{!! $item->iconName !!}</strong>
                                     </a>
                                     <div>
                                         <strong>Cost: </strong> {!! $currencies[$item->pivot->currency_id]->display($item->pivot->cost) !!}

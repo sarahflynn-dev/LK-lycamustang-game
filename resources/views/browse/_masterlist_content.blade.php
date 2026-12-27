@@ -179,13 +179,19 @@
     @endforeach
 </div>
 <div id="listView" class="hide">
-    <table class="table table-sm">
+    <table class="table table-sm {{ empty($genoList) ? '' : 'geno-list' }}">
         <thead>
             <tr>
                 <th>Owner</th>
-                <th>Name</th>
-                <th>Rarity</th>
-                <th>Species</th>
+                <th>{{ empty($genoList) ? 'Name' : 'ID' }}</th>
+                {{-- The Geno masterlist shows the phenotype and genotype instead of rarity and species --}}
+                @if (!empty($genoList))
+                    <th>Phenotype</th>
+                    <th>Genotype</th>
+                @else
+                    <th>Rarity</th>
+                    <th>Species</th>
+                @endif
                 <th>Created</th>
             </tr>
         </thead>
@@ -193,14 +199,27 @@
             @foreach ($mustangs as $mustang)
                 <tr>
                     <td>{!! $mustang->displayOwner !!}</td>
-                    <td>
+                    <td class="{{ empty($genoList) ? '' : 'text-nowrap' }}">
                         @if (!$mustang->is_visible)
                             <i class="fas fa-eye-slash"></i>
                         @endif {!! $mustang->displayName !!}
                     </td>
-                    <td>{!! $mustang->image->rarity_id ? $mustang->image->rarity->displayName : 'None' !!}</td>
-                    <td>{!! $mustang->image->species_id ? $mustang->image->species->displayName : 'None' !!}</td>
-                    <td>{!! format_date($mustang->created_at) !!}</td>
+                    @if (!empty($genoList))
+                        @foreach (['Phenotype' => $mustang->phenotype, 'Genotype' => $mustang->genotype] as $label => $value)
+                            {{-- The label only shows on phones, where the table's header is hidden --}}
+                            <td class="geno-list-text" data-label="{{ $label }}">
+                                @if ($value)
+                                    {{ $value }}
+                                @else
+                                    <span class="text-muted">Unknown</span>
+                                @endif
+                            </td>
+                        @endforeach
+                    @else
+                        <td>{!! $mustang->image->rarity_id ? $mustang->image->rarity->displayName : 'None' !!}</td>
+                        <td>{!! $mustang->image->species_id ? $mustang->image->species->displayName : 'None' !!}</td>
+                    @endif
+                    <td class="small text-muted align-middle">{!! format_date($mustang->created_at) !!}</td>
                 </tr>
             @endforeach
         </tbody>

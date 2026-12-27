@@ -187,7 +187,33 @@ class Item extends Model {
      * @return string
      */
     public function getDisplayNameAttribute() {
-        return '<a href="'.$this->url.'" class="display-item">'.$this->name.'</a>';
+        return '<a href="'.$this->url.'" class="display-item">'.$this->nameIcon.$this->name.'</a>';
+    }
+
+    /**
+     * Gets the icon shown before the item's name, from the first of its tags that has one. Kept short, as
+     * display names are also saved in logs.
+     *
+     * @return string
+     */
+    public function getNameIconAttribute() {
+        $tags = $this->tags->pluck('tag');
+        foreach (ItemTagType::types() as $tag => $type) {
+            if ($type['show_on_items'] && $type['icon'] && $tags->contains($tag)) {
+                return ItemTagType::iconHtml($tag);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Gets the item's name with its icon, without a link. This is HTML, so the name is escaped.
+     *
+     * @return string
+     */
+    public function getIconNameAttribute() {
+        return $this->nameIcon.e($this->name);
     }
 
     /**

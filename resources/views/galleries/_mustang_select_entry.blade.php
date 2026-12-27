@@ -9,7 +9,7 @@
     }
 @endphp
 
-<div class="submission-mustang mb-3">
+<div class="submission-mustang submission-character mb-3" data-type="mustang">
     <div class="row">
         <div class="col-md-4">
             <div>
@@ -19,13 +19,14 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-7">
+        <div class="col-10 col-md-7">
             <div class="form-group">
-                {!! Form::select('slug[]', $mustangs, $mustang->mustang ? $mustang->mustang->slug : $mustang->slug, ['class' => 'form-control mustang-code', 'placeholder' => 'Select Mustang']) !!}
+                {!! Form::select('slug[]', $mustangs, $mustang->mustang ? $mustang->mustang->slug : $mustang->slug, ['class' => 'form-control mustang-code character-code', 'placeholder' => 'Select Mustang']) !!}
             </div>
+            @include('galleries._xp_choices', ['type' => 'mustang', 'show' => true, 'chosen' => $chosen ?? []])
         </div>
-        <div class="col-md-1 text-right">
-            <a href="#" class="remove-mustang text-muted"><i class="fas fa-times"></i></a>
+        <div class="col-2 col-md-1 text-right">
+            <a href="#" class="remove-character text-muted" aria-label="Remove mustang"><i class="fas fa-times"></i></a>
         </div>
     </div>
 </div>

@@ -479,4 +479,25 @@ return [
         'message' => 'You have unlocked the recipe <a href="{recipe_url}">{recipe_name}</a>, from <a href="{sender_url}">{sender_name}</a>. (<a href="{url}">View Crafting</a>)',
         'url'     => 'crafting',
     ],
+
+    // GALLERY_XP_AWARDED
+    1109 => [
+        'name'    => 'Gallery XP Given',
+        'message' => 'Your gallery submission <strong>{submission_title}</strong> earned <strong>{xp} XP</strong> for its mustangs and handlers. (<a href="{url}">View Submission</a>)',
+        'url'     => 'gallery/view/{submission_id}',
+    ],
+
+    // GALLERY_XP_DENIED
+    1110 => [
+        'name'    => 'Gallery XP Denied',
+        'message' => 'The XP for your gallery submission <strong>{submission_title}</strong> was not approved. The piece stays in the gallery, and any items you attached have been returned. (<a href="{url}">View Details</a>)',
+        'url'     => 'gallery/queue/{submission_id}',
+    ],
+
+    // LEVEL_REWARD
+    1111 => [
+        'name'    => 'Level Reward',
+        'message' => '{character_name} reached <strong>{level_name}</strong>! You received: {rewards}. (<a href="{url}">View Inventory</a>)',
+        'url'     => 'inventory',
+    ],
 ];

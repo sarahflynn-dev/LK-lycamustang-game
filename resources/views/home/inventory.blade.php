@@ -37,7 +37,7 @@
                     @foreach ($categoryItems->chunk(4) as $chunk)
                         <div class="row mb-3">
                             @foreach ($chunk as $stack)
-                                <div class="col-sm-3 col-6 text-center inventory-item" data-id="{{ $stack->first()->pivot->id }}" data-name="{{ $user->name }}'s {{ $stack->first()->name }}">
+                                <div class="col-sm-3 col-6 text-center inventory-item" data-id="{{ $stack->first()->pivot->id }}" data-name="{{ $user->name }}'s {{ $stack->first()->iconName }}">
                                     @if ($stack->first()->has_image)
                                         <div class="mb-1">
                                             <a href="#" class="inventory-stack">
@@ -46,7 +46,7 @@
                                         </div>
                                     @endif
                                     <div>
-                                        <a href="#" class="inventory-stack inventory-stack-name">{{ $stack->first()->name }} x{{ $stack->sum('pivot.count') }}</a>
+                                        <a href="#" class="inventory-stack inventory-stack-name">{!! $stack->first()->iconName !!} x{{ $stack->sum('pivot.count') }}</a>
                                     </div>
                                 </div>
                             @endforeach
@@ -70,8 +70,8 @@
                             @if ($itemtype->first()->has_image)
                                 <img src="{{ $itemtype->first()->imageUrl }}" style="height: 25px;" alt="{{ $itemtype->first()->name }}" />
                             @endif
-                            <a href="{{ $itemtype->first()->idUrl }}">{{ $itemtype->first()->name }}</a>
-                            <ul class="mb-0" data-id="{{ $itemtype->first()->pivot->id }}" data-name="{{ $user->name }}'s {{ $itemtype->first()->name }}">
+                            <a href="{{ $itemtype->first()->idUrl }}">{!! $itemtype->first()->iconName !!}</a>
+                            <ul class="mb-0" data-id="{{ $itemtype->first()->pivot->id }}" data-name="{{ $user->name }}'s {{ $itemtype->first()->iconName }}">
                                 @foreach ($itemtype as $item)
                                     <li>
                                         <a class="inventory-stack" href="#">Stack of x{{ $item->pivot->count }}</a>.

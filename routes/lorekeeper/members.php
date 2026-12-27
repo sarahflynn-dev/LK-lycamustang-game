@@ -194,6 +194,7 @@ Route::group(['prefix' => 'gallery'], function () {
 
     Route::get('submit/{id}', 'GalleryController@getNewGallerySubmission');
     Route::get('submit/mustang/{slug}', 'GalleryController@getMustangInfo');
+    Route::get('submit/handler/{id}', 'GalleryController@getHandlerInfo')->whereNumber('id');
     Route::get('edit/{id}', 'GalleryController@getEditGallerySubmission');
     Route::get('queue/{id}', 'GalleryController@getSubmissionLog');
     Route::post('submit', 'GalleryController@postCreateEditGallerySubmission');

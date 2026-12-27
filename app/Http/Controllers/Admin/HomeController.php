@@ -145,6 +145,7 @@ class HomeController extends Controller {
             if ($galleryRequireApproval) {
                 $add('Gallery submissions', 'Art and writing from members', 'admin/gallery/submissions/pending', GallerySubmission::collaboratorApproved()->where('status', 'Pending'));
             }
+            $add('Gallery XP', 'Accepted art with XP to give', 'admin/gallery/xp/pending', GallerySubmission::awaitingXp());
             if ($galleryCurrencyAwards) {
                 $add('Gallery rewards', 'Accepted gallery submissions to reward', 'admin/gallery/currency/pending', GallerySubmission::requiresAward()->where('is_valued', 0));
             }

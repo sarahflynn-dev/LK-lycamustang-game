@@ -8,6 +8,7 @@ use App\Models\Currency\Currency;
 use App\Models\Gallery\Gallery;
 use App\Models\Gallery\GallerySubmission;
 use App\Services\GalleryManager;
+use App\Services\XpManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -92,6 +93,23 @@ class GalleryController extends Controller {
     }
 
     /**
+     * Shows the accepted submissions whose XP is waiting for staff, or has been given or denied.
+     *
+     * @param string $status
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getXpIndex($status = 'pending') {
+        $submissions = $status == 'pending' ? GallerySubmission::awaitingXp()->sortOldest()
+            : GallerySubmission::where('status', 'Accepted')->whereHas('xp', fn ($query) => $query->where('status', ucfirst($status)))->sortNewest();
+
+        return view('admin.galleries.submissions_xp_index', [
+            'submissions' => $submissions->paginate(10),
+            'status'      => $status,
+        ]);
+    }
+
+    /**
      * Edits gallery submissions.
      *
      * @param App\Services\GalleryManager $service
@@ -111,6 +129,11 @@ class GalleryController extends Controller {
                     flash('Invalid action selected.')->error();
                     break;
                 case 'accept':
+                    // The Effort picked beside the button counts, even if it wasn't saved first
+                    if (!$this->saveStaffXp($request, $id, new XpManager)) {
+                        return redirect()->back();
+                    }
+
                     return $this->postVote($id, $service, $action);
                     break;
                 case 'reject':
@@ -122,10 +145,64 @@ class GalleryController extends Controller {
                 case 'value':
                     return $this->postValue($id, $request->only(['value', 'ineligible']), $service);
                     break;
+                case 'xp':
+                case 'give-xp':
+                case 'deny-xp':
+                    return $this->postXp($request, $id, $action);
+                    break;
             }
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * Saves the staff-only XP choices, or gives or denies the XP of an accepted submission.
+     *
+     * @param int    $id
+     * @param string $action
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function postXp(Request $request, $id, $action) {
+        $service = new XpManager;
+        $submission = GallerySubmission::findOrFail($id);
+
+        if ($action != 'deny-xp' && !$this->saveStaffXp($request, $id, $service)) {
+            return redirect()->back();
+        }
+        if ($action == 'xp') {
+            flash('XP saved successfully.')->success();
+        } elseif ($action == 'give-xp' ? $service->award($submission, Auth::user()) : $service->deny($submission, Auth::user())) {
+            flash($action == 'give-xp' ? 'XP given successfully.' : 'XP denied. Any attached items have been returned.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Saves the staff-only XP choices that were changed on the page, if any. The ones left alone aren't sent on,
+     * so a page that was opened earlier doesn't undo what someone else has saved since.
+     *
+     * @param int $id
+     *
+     * @return bool
+     */
+    private function saveStaffXp(Request $request, $id, XpManager $service) {
+        $was = (array) $request->input('staff_xp_was', []);
+        $changed = array_filter((array) $request->input('staff_xp', []), fn ($choice, $field) => $choice != ($was[$field] ?? null), ARRAY_FILTER_USE_BOTH);
+        if (!$changed || $service->saveStaffChoices(GallerySubmission::findOrFail($id), $changed, Auth::user())) {
+            return true;
+        }
+        foreach ($service->errors()->getMessages()['error'] as $error) {
+            flash($error)->error();
+        }
+
+        return false;
     }
 
     /**

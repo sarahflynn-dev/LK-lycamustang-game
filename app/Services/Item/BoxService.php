@@ -130,7 +130,7 @@ class BoxService extends Service {
                     for ($q = 0; $q < $data['quantities'][$key]; $q++) {
                         // Distribute user rewards
                         if (!$rewards = fillUserAssets(parseAssetData($stack->item->tag('box')->data), $user, $user, 'Box Rewards', [
-                            'data' => 'Received rewards from opening '.$stack->item->name,
+                            'data' => 'Received rewards from opening '.$stack->item->iconName,
                         ])) {
                             throw new \Exception('Failed to open box.');
                         }

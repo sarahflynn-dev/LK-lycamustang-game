@@ -8,6 +8,7 @@ use App\Models\Currency\Currency;
 use App\Models\Gallery\Gallery;
 use App\Models\Gallery\GalleryCollaborator;
 use App\Models\Gallery\GalleryFavorite;
+use App\Models\Gallery\GalleryHandler;
 use App\Models\Gallery\GalleryMustang;
 use App\Models\Gallery\GallerySubmission;
 use App\Models\Mission\Mission;
@@ -168,6 +169,10 @@ class GalleryManager extends Service {
                 ]);
             }
 
+            // Attach any handlers, then save the XP chosen for them all
+            $this->attachHandlers($submission, $data);
+            (new XpManager)->sync($submission, $data, $user);
+
             if (!$submission->collaborators->count() && (!Settings::get('gallery_submissions_require_approval') || (Settings::get('gallery_submissions_require_approval') && $submission->gallery->votes_required == 0))) {
                 $this->acceptSubmission($submission);
             }
@@ -194,7 +199,7 @@ class GalleryManager extends Service {
 
         try {
             // Check that the user can edit the submission
-            if (!$submission->user_id == $user->id && !$user->hasPower('manage_submissions')) {
+            if ($submission->user_id != $user->id && !$user->hasPower('manage_submissions')) {
                 throw new \Exception("You can't edit this submission.");
             }
 
@@ -289,6 +294,10 @@ class GalleryManager extends Service {
                     'gallery_submission_id' => $submission->id,
                 ]);
             }
+
+            // Handlers are replaced the same way, then the XP is updated to match
+            $this->attachHandlers($submission, $data);
+            (new XpManager)->sync($submission, $data, $user);
 
             // Check that the selected mission exists and can be submitted to
             if (isset($data['mission_id'])) {
@@ -460,10 +469,21 @@ class GalleryManager extends Service {
 
             // Process the submission if the required number of votes has been reached
             if ($action == 'reject' && $submission->getVoteData()['reject'] >= $submission->gallery->votes_required) {
-                $this->rejectSubmission($submission, $user);
+                if (!$this->rejectSubmission($submission, $user)) {
+                    throw new \Exception('The submission could not be rejected.');
+                }
             }
             if ($action == 'accept' && $submission->getVoteData()['approve'] >= $submission->gallery->votes_required) {
-                $this->acceptSubmission($submission);
+                if (!$this->acceptSubmission($submission)) {
+                    throw new \Exception('The submission could not be accepted.');
+                }
+                // Staff have looked at it, so its XP is given too
+                if ($submission->xp()->where('status', 'Pending')->exists()) {
+                    $xpManager = new XpManager;
+                    if (!$xpManager->award($submission, $user, false)) {
+                        throw new \Exception($xpManager->errors()->first());
+                    }
+                }
             }
 
             if (!$this->logAdminAction($user, 'Voted on Gallery Submission', 'Voted on gallery submission '.$submission->displayName)) {
@@ -774,6 +794,7 @@ class GalleryManager extends Service {
             }
 
             $submission->update(['status' => 'Rejected']);
+            (new XpManager)->reject($submission, $user);
 
             Notifications::create('GALLERY_SUBMISSION_REJECTED', $submission->user, [
                 'submission_title' => $submission->title,
@@ -821,6 +842,27 @@ class GalleryManager extends Service {
         }
 
         return $id;
+    }
+
+    /**
+     * Sets the handlers in a piece.
+     *
+     * @param GallerySubmission $submission
+     * @param array             $data
+     */
+    private function attachHandlers($submission, $data) {
+        $ids = array_filter((array) ($data['handler_id'] ?? []));
+        $handlers = (new XpManager)->handlers($submission)->whereIn('id', $ids)->get();
+        if (count($handlers) != count($ids)) {
+            throw new \Exception('One or more of the selected handlers does not exist, or you have entered a duplicate.');
+        }
+        $submission->handlers()->delete();
+        foreach ($handlers as $handler) {
+            GalleryHandler::create([
+                'character_id'          => $handler->id,
+                'gallery_submission_id' => $submission->id,
+            ]);
+        }
     }
 
     private function populateData($data) {

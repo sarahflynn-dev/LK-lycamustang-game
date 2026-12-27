@@ -86,7 +86,7 @@
                                 @if ($stock->item->imageUrl)
                                     <img class="small-icon mr-1" src="{{ $stock->item->imageUrl }}" alt="">
                                 @endif
-                                {{ $stock->item->name }} <span class="text-muted">×{{ $stock->quantity }}</span>
+                                {!! $stock->item->iconName !!} <span class="text-muted">×{{ $stock->quantity }}</span>
                                 @if (!empty($stock->data['notes']))
                                     <i class="fas fa-sticky-note text-muted ml-1" data-toggle="tooltip" title="{{ $stock->data['notes'] }}"></i>
                                 @endif

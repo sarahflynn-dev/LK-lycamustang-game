@@ -45,7 +45,7 @@
                         <div class="row mb-3">
                             @foreach ($chunk as $itemId => $stack)
                                 <div class="col-sm-3 col-6 text-center inventory-item" data-id="{{ $stack->first()->pivot->id }}"
-                                    data-name="{!! $stack->first()->category->can_name && $stack->first()->pivot->stack_name ? htmlentities($stack->first()->pivot->stack_name) . ' [' : null !!}{{ $mustang->name ? $mustang->name : $mustang->slug }}'s {{ $stack->first()->name }}{!! $stack->first()->category->can_name && $stack->first()->pivot->stack_name ? ']' : null !!}">
+                                    data-name="{!! $stack->first()->category->can_name && $stack->first()->pivot->stack_name ? htmlentities($stack->first()->pivot->stack_name) . ' [' : null !!}{{ $mustang->name ? $mustang->name : $mustang->slug }}'s {{ $stack->first()->iconName }}{!! $stack->first()->category->can_name && $stack->first()->pivot->stack_name ? ']' : null !!}">
                                     <div class="mb-1">
                                         <a href="#" class="inventory-stack">
                                             <img src="{{ $stack->first()->imageUrl }}" alt="{{ $stack->first()->name }}" />
@@ -53,7 +53,7 @@
                                     </div>
                                     <div class="{{ $stack->first()->category->can_name ? 'text-muted' : '' }}">
                                         <a href="#" class="inventory-stack inventory-stack-name">
-                                            {{ $stack->first()->name }} x{{ $stack->sum('pivot.count') }}
+                                            {!! $stack->first()->iconName !!} x{{ $stack->sum('pivot.count') }}
                                         </a>
                                     </div>
                                     @if ($stack->first()->category->can_name && $stack->first()->pivot->stack_name)
@@ -85,10 +85,10 @@
                             @if ($itemtype->first()->has_image)
                                 <img src="{{ $itemtype->first()->imageUrl }}" style="height: 25px;" alt="{{ $itemtype->first()->name }}" />
                             @endif
-                            <a href="{{ $itemtype->first()->idUrl }}">{{ $itemtype->first()->name }}</a>
+                            <a href="{{ $itemtype->first()->idUrl }}">{!! $itemtype->first()->iconName !!}</a>
                             <ul class="mb-0">
                                 @foreach ($itemtype as $item)
-                                    <div data-id="{{ $item->pivot->id }}" data-name="{!! $item->category->can_name && $item->pivot->stack_name ? htmlentities($item->pivot->stack_name) . ' [' : null !!}{{ $mustang->name ? $mustang->name : $mustang->slug }}'s {{ $item->name }}{!! $item->category->can_name && $item->pivot->stack_name ? ']' : null !!}">
+                                    <div data-id="{{ $item->pivot->id }}" data-name="{!! $item->category->can_name && $item->pivot->stack_name ? htmlentities($item->pivot->stack_name) . ' [' : null !!}{{ $mustang->name ? $mustang->name : $mustang->slug }}'s {{ $item->iconName }}{!! $item->category->can_name && $item->pivot->stack_name ? ']' : null !!}">
                                         <li>
                                             <a class="inventory-stack" href="#">
                                                 Stack of x{{ $item->pivot->count }}.

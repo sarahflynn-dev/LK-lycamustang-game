@@ -8,7 +8,7 @@
                             @if (isset($stack->first()->item->imageUrl))
                                 <a class="inventory-stack"><img src="{{ $stack->first()->item->imageUrl }}" class="mw-100" alt="{{ $stack->first()->item->name }}" /></a>
                             @else
-                                {{ $stack->first()->item->name }}
+                                {!! $stack->first()->item->iconName !!}
                             @endif
                             x{{ $stack->sum('quantity') }}
                         </div>

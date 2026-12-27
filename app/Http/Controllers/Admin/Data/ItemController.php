@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
 use App\Models\Item\Item;
 use App\Models\Item\ItemCategory;
+use App\Models\Item\ItemTag;
+use App\Models\Item\ItemTagType;
 use App\Models\Mission\Mission;
 use App\Models\Shop\Shop;
 use App\Models\Shop\ShopStock;
@@ -410,5 +412,37 @@ class ItemController extends Controller {
         }
 
         return redirect()->to('admin/data/items/edit/'.$item->id);
+    }
+
+    /**
+     * Shows how every kind of item tag looks, in one form.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getItemTagTypes() {
+        return view('admin.items.item_tags', [
+            'types'  => ItemTagType::types(),
+            'counts' => ItemTag::selectRaw('tag, count(*) as total')->groupBy('tag')->pluck('total', 'tag'),
+        ]);
+    }
+
+    /**
+     * Saves how every kind of item tag looks.
+     *
+     * @param App\Services\ItemService $service
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postItemTagTypes(Request $request, ItemService $service) {
+        if ($service->updateItemTagTypes((array) $request->input('tags', []), Auth::user())) {
+            flash('Item tags saved successfully.')->success();
+
+            return redirect()->to('admin/data/item-tags');
+        }
+        foreach ($service->errors()->getMessages()['error'] as $error) {
+            flash($error)->error();
+        }
+
+        return redirect()->to('admin/data/item-tags')->withInput();
     }
 }

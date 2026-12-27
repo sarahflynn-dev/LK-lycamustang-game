@@ -195,8 +195,25 @@
                                 @foreach ($chunk as $mustang)
                                     <div class="col-md">
                                         @include('galleries._mustang', ['mustang' => $mustang->mustang])
+                                        @include('galleries._xp_earned', ['type' => 'mustang', 'id' => $mustang->mustang_id])
                                     </div>
                                 @endforeach
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+            @php $handlers = \App\Models\Character\Character::visible(Auth::user())->whereIn('id', $submission->handlers->pluck('character_id'))->orderBy('name')->get(); @endphp
+            @if ($handlers->count())
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Handlers</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach ($handlers as $handler)
+                            <div class="clearfix mb-2">
+                                @include('galleries._handler', ['handler' => $handler])
+                                @include('galleries._xp_earned', ['type' => 'handler', 'id' => $handler->id])
                             </div>
                         @endforeach
                     </div>

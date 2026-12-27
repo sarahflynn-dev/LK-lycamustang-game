@@ -24,7 +24,7 @@
     {!! Form::close() !!}
 
     @if ($item)
-        <h3>{{ $item->name }}</h3>
+        <h3>{!! $item->iconName !!}</h3>
 
         <p>There are currently {{ $userItems->pluck('count')->sum() + $mustangItems->pluck('count')->sum() }} of this item owned by users and mustangs.</p>
 

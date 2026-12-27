@@ -62,7 +62,7 @@
                                         @endif
                                     </div>
                                     <div>
-                                        <a href="{{ $item->idUrl ?? $item->url }}" class="inventory-stack-name"><strong>{{ $item->name }}</strong></a>
+                                        <a href="{{ $item->idUrl ?? $item->url }}" class="inventory-stack-name"><strong>{!! $item->iconName !!}</strong></a>
                                         @if ($item->pivot->quantity > 1)
                                             <div class="text-muted small">×{{ $item->pivot->quantity }}</div>
                                         @endif

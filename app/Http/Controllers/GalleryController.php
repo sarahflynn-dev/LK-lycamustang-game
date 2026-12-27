@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Facades\Settings;
+use App\Models\Character\Character;
 use App\Models\Currency\Currency;
 use App\Models\Gallery\Gallery;
 use App\Models\Gallery\GallerySubmission;
@@ -10,6 +11,7 @@ use App\Models\Mission\Mission;
 use App\Models\Mustang\Mustang;
 use App\Models\User\User;
 use App\Services\GalleryManager;
+use App\Services\XpManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -309,6 +311,7 @@ class GalleryController extends Controller {
             'galleryPage'  => true,
             'sideGallery'  => $gallery,
             'mustangs'     => $mustangs,
+            'xpForm'       => (new XpManager)->formData(new GallerySubmission, Auth::user()),
         ]));
     }
 
@@ -354,6 +357,7 @@ class GalleryController extends Controller {
             'galleryPage'     => true,
             'sideGallery'     => $submission->gallery,
             'mustangs'        => $mustangs,
+            'xpForm'          => (new XpManager)->formData($submission, Auth::user()),
         ]);
     }
 
@@ -369,6 +373,19 @@ class GalleryController extends Controller {
 
         return view('galleries._mustang', [
             'mustang' => $mustang,
+        ]);
+    }
+
+    /**
+     * Shows handler information.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getHandlerInfo($id) {
+        return view('galleries._handler', [
+            'handler' => Character::visible(Auth::user())->find($id),
         ]);
     }
 
@@ -397,7 +414,7 @@ class GalleryController extends Controller {
      */
     public function postCreateEditGallerySubmission(Request $request, GalleryManager $service, $id = null) {
         $id ? $request->validate(GallerySubmission::$updateRules) : $request->validate(GallerySubmission::$createRules);
-        $data = $request->only(['image', 'text', 'title', 'description', 'slug', 'collaborator_id', 'collaborator_data', 'participant_id', 'participant_type', 'gallery_id', 'alert_user', 'mission_id', 'location_id', 'content_warning']);
+        $data = $request->only(['image', 'text', 'title', 'description', 'slug', 'collaborator_id', 'collaborator_data', 'participant_id', 'participant_type', 'gallery_id', 'alert_user', 'mission_id', 'location_id', 'content_warning', 'xp_form', 'handler_id', 'mustang_xp', 'handler_xp', 'piece_xp', 'addon_stack', 'addon_target']);
 
         if (!$id && Settings::get('gallery_submissions_reward_currency')) {
             $currencyFormData = $request->only(collect(config('lorekeeper.group_currency_form'))->keys()->toArray());
@@ -415,6 +432,8 @@ class GalleryController extends Controller {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();
             }
+
+            return redirect()->back()->withInput();
         }
 
         return redirect()->back();

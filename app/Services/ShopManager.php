@@ -82,7 +82,7 @@ class ShopManager extends Service {
                 if ($mustang->user_id != $user->id) {
                     throw new \Exception('That mustang does not belong to you.');
                 }
-                if (!(new CurrencyManager)->debitCurrency($mustang, null, 'Shop Purchase', 'Purchased '.$shopStock->item->name.' from '.$shop->name, $shopStock->currency, $total_cost)) {
+                if (!(new CurrencyManager)->debitCurrency($mustang, null, 'Shop Purchase', 'Purchased '.$shopStock->item->iconName.' from '.$shop->name, $shopStock->currency, $total_cost)) {
                     throw new \Exception('Not enough currency to make this purchase.');
                 }
             } else {
@@ -93,7 +93,7 @@ class ShopManager extends Service {
                 if (!$shopStock->use_user_bank || !$shopStock->currency->is_user_owned) {
                     throw new \Exception('You cannot use your user bank to pay for this item.');
                 }
-                if ($shopStock->cost > 0 && !(new CurrencyManager)->debitCurrency($user, null, 'Shop Purchase', 'Purchased '.$shopStock->item->name.' from '.$shop->name, $shopStock->currency, $total_cost)) {
+                if ($shopStock->cost > 0 && !(new CurrencyManager)->debitCurrency($user, null, 'Shop Purchase', 'Purchased '.$shopStock->item->iconName.' from '.$shop->name, $shopStock->currency, $total_cost)) {
                     throw new \Exception('Not enough currency to make this purchase.');
                 }
             }

@@ -23,7 +23,7 @@
     {!! Form::close() !!}
 
     @if ($item)
-        <h3>{{ $item->name }}</h3>
+        <h3>{!! $item->iconName !!}</h3>
 
         <p>You currently have {{ $userItems->pluck('count')->sum() + $mustangItems->pluck('count')->sum() + $showcaseItems->sum('quantity') }} of this item between your and your mustangs' inventories and your {{ __('showcase.showcases') }}.</p>
 

@@ -26,7 +26,7 @@
                         </div>
                         <div class="col-6 text-left text-success">
                             {{ $submission->getVoteData()['approve'] }}/{{ $submission->gallery->votes_required }}
-                            {!! Form::open(['url' => 'admin/gallery/edit/' . $submission->id . '/accept', 'id' => 'voteApproveForm']) !!}
+                            {!! Form::open(['url' => 'admin/gallery/edit/' . $submission->id . '/accept', 'id' => 'voteApproveForm-' . $submission->id]) !!}
                             <button class="btn {{ ($submission->getVoteData()['raw']->get(Auth::user()->id)['vote'] ?? 0) == 2 ? 'btn-success' : 'btn-outline-success' }}" style="min-width:40px;" data-action="approve"><i
                                     class="fas fa-check"></i></button>
                             {!! Form::close() !!}
@@ -43,5 +43,8 @@
                 @endif
             </div>
         </div>
+        @if ($submission->xp)
+            @include('galleries._xp_review')
+        @endif
     </div>
 </div>

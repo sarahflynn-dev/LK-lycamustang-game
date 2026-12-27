@@ -14,6 +14,12 @@
 @if (!$mustang->is_geno)
     <div class="row no-gutters">
         <div class="col-5">
+            <h5>Level</h5>
+        </div>
+        <div class="col-7 pl-1">@include('widgets._xp_progress', ['character' => $mustang])</div>
+    </div>
+    <div class="row no-gutters">
+        <div class="col-5">
             <h5>Height</h5>
         </div>
         <div class="col-7 pl-1">

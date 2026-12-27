@@ -14,6 +14,7 @@
                 ->where('status', 'Pending')
                 ->count();
         }
+        $sidebarQueueCount += App\Models\Gallery\GallerySubmission::awaitingXp()->count();
         if (Settings::get('gallery_submissions_reward_currency')) {
             $sidebarQueueCount += App\Models\Gallery\GallerySubmission::requiresAward()
                 ->where('is_valued', 0)

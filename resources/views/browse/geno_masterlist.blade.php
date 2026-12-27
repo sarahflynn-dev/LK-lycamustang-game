@@ -12,7 +12,7 @@
     {!! breadcrumbs(['Geno Masterlist' => 'genos']) !!}
     <h1>Geno Masterlist</h1>
 
-    @include('browse._masterlist_content', ['mustangs' => $slots])
+    @include('browse._masterlist_content', ['mustangs' => $slots, 'genoList' => true])
 @endsection
 
 @section('scripts')

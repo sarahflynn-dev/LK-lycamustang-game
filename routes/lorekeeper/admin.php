@@ -179,6 +179,13 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     Route::get('items/tag/{id}', 'ItemController@getAddItemTag');
     Route::post('items/tag/{id}', 'ItemController@postAddItemTag');
 
+    Route::get('item-tags', 'ItemController@getItemTagTypes');
+    Route::post('item-tags', 'ItemController@postItemTagTypes');
+
+    // XP & LEVELS
+    Route::get('xp', 'XpController@getIndex');
+    Route::post('xp', 'XpController@postIndex');
+
     // SHOPS
     Route::get('shops', 'ShopController@getIndex');
     Route::get('shops/create', 'ShopController@getCreateShop');
@@ -587,7 +594,9 @@ Route::group(['prefix' => 'gallery', 'middleware' => 'power:manage_submissions']
     Route::get('/submissions/{status}', 'GalleryController@getSubmissionIndex')->where('status', 'pending|accepted|rejected');
     Route::get('/currency', 'GalleryController@getCurrencyIndex');
     Route::get('/currency/{status}', 'GalleryController@getCurrencyIndex')->where('status', 'pending|valued');
-    Route::post('edit/{id}/{action}', 'GalleryController@postEditSubmission')->where('action', 'accept|reject|comment|move|value');
+    Route::get('/xp', 'GalleryController@getXpIndex');
+    Route::get('/xp/{status}', 'GalleryController@getXpIndex')->where('status', 'pending|awarded|denied');
+    Route::post('edit/{id}/{action}', 'GalleryController@postEditSubmission')->where('action', 'accept|reject|comment|move|value|xp|give-xp|deny-xp');
 });
 
 // REPORTS

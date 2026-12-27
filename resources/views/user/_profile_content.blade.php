@@ -146,7 +146,7 @@
                                 @if ($item->imageUrl)
                                     <img src="{{ $item->imageUrl }}" data-toggle="tooltip" title="{{ $item->name }}" alt="{{ $item->name }}" />
                                 @else
-                                    <p>{{ $item->name }}</p>
+                                    <p>{!! $item->iconName !!}</p>
                                 @endif
                             </div>
                         @endforeach

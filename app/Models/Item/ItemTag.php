@@ -3,7 +3,6 @@
 namespace App\Models\Item;
 
 use App\Models\Model;
-use Illuminate\Support\Facades\Config;
 
 class ItemTag extends Model {
     /**
@@ -71,17 +70,12 @@ class ItemTag extends Model {
     **********************************************************************************************/
 
     /**
-     * Displays the tag name formatted according to its colours as defined in the config file.
+     * Displays the tag name formatted according to its colours as set on the Item Tags page.
      *
      * @return string
      */
     public function getDisplayTagAttribute() {
-        $tag = config('lorekeeper.item_tags.'.$this->tag);
-        if ($tag) {
-            return '<span class="badge" style="color: '.$tag['text_color'].';background-color: '.$tag['background_color'].';">'.$tag['name'].'</span>';
-        }
-
-        return null;
+        return ItemTagType::badge($this->tag);
     }
 
     /**
@@ -90,7 +84,7 @@ class ItemTag extends Model {
      * @return mixed
      */
     public function getName() {
-        return config('lorekeeper.item_tags.'.$this->tag.'.name');
+        return ItemTagType::types()[$this->tag]['name'] ?? null;
     }
 
     /**

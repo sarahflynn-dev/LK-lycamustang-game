@@ -116,6 +116,20 @@ class GallerySubmission extends Model {
     }
 
     /**
+     * Get the handlers associated with the submission.
+     */
+    public function handlers() {
+        return $this->hasMany(GalleryHandler::class);
+    }
+
+    /**
+     * Get the XP its mustangs and handlers earn, if any was chosen.
+     */
+    public function xp() {
+        return $this->hasOne(GalleryXp::class);
+    }
+
+    /**
      * Get any favorites on the submission.
      */
     public function favorites() {
@@ -222,6 +236,17 @@ class GallerySubmission extends Model {
         }
 
         return $query->where('status', 'Accepted')->whereIn('gallery_id', Gallery::where('currency_enabled', 1)->pluck('id')->toArray());
+    }
+
+    /**
+     * Scope a query to only include accepted submissions whose XP is waiting for staff.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeAwaitingXp($query) {
+        return $query->where('status', 'Accepted')->whereHas('xp', fn ($query) => $query->where('status', 'Pending'));
     }
 
     /**

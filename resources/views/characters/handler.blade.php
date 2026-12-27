@@ -38,6 +38,8 @@
                 </div>
                 <div class="card-body">
                     <dl class="row mb-0 character-details">
+                        <dt class="col-4 col-lg-3">Level</dt>
+                        <dd class="col-8 col-lg-9">@include('widgets._xp_progress')</dd>
                         @foreach (['Age' => $character->age, 'Height' => $character->height, 'Misc' => $character->misc] as $label => $value)
                             <dt class="col-4 col-lg-3">{{ $label }}</dt>
                             <dd class="col-8 col-lg-9">

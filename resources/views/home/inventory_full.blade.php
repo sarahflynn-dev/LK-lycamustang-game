@@ -25,12 +25,12 @@
                         @if ($itemtype->first()->has_image)
                             <img src="{{ $itemtype->first()->imageUrl }}" style="height: 25px;" alt="{{ $itemtype->first()->name }}" />
                         @endif
-                        <a href="{{ $itemtype->first()->idUrl }}">{{ $itemtype->first()->name }}</a>
+                        <a href="{{ $itemtype->first()->idUrl }}">{!! $itemtype->first()->iconName !!}</a>
                         <ul class="mb-0">
                             @foreach ($itemtype as $item)
                                 <li>
                                     @if (isset($item->pivot->user_id))
-                                        <a class="invuser" data-id="{{ $item->pivot->id }}" data-name="{{ $user->name }}'s {{ $item->name }}" href="#">
+                                        <a class="invuser" data-id="{{ $item->pivot->id }}" data-name="{{ $user->name }}'s {{ $item->iconName }}" href="#">
                                             Stack
                                         </a>
                                         of x{{ $item->pivot->count }} in
@@ -56,7 +56,7 @@
                                         $stackName = $itemNames[$item->pivot->id];
                                         $stackNameClean = htmlentities($stackName);
                                         ?>
-                                        <a class="invchar" data-id="{{ $item->pivot->id }}" data-name="{!! $canName && $stackName ? htmlentities($stackNameClean) . ' [' : null !!}{{ $charaname }}'s {{ $item->name }}{!! $canName && $stackName ? ']' : null !!}" href="#">
+                                        <a class="invchar" data-id="{{ $item->pivot->id }}" data-name="{!! $canName && $stackName ? htmlentities($stackNameClean) . ' [' : null !!}{{ $charaname }}'s {{ $item->iconName }}{!! $canName && $stackName ? ']' : null !!}" href="#">
                                             Stack
                                         </a>
                                         of x{{ $item->pivot->count }} in {!! $charavisi !!}

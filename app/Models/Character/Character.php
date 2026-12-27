@@ -6,12 +6,13 @@ use App\Facades\Settings;
 use App\Models\Currency\Currency;
 use App\Models\Model;
 use App\Models\Traits\HasWorldHome;
+use App\Models\Traits\HasXp;
 use App\Models\Traits\Likeable;
 use App\Models\Traits\WearsEquipment;
 use App\Models\User\User;
 
 class Character extends Model {
-    use HasWorldHome, Likeable, WearsEquipment;
+    use HasWorldHome, HasXp, Likeable, WearsEquipment;
 
     /**
      * The attributes that are mass assignable.

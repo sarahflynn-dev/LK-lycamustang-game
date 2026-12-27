@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Item\Item;
 use App\Models\Item\ItemCategory;
 use App\Models\Item\ItemTag;
+use App\Models\Item\ItemTagType;
 use Illuminate\Support\Facades\DB;
 
 class ItemService extends Service {
@@ -362,13 +363,78 @@ class ItemService extends Service {
      * @return array
      */
     public function getItemTags() {
-        $tags = config('lorekeeper.item_tags');
+        $tags = ItemTagType::types();
         $result = [];
         foreach ($tags as $tag => $tagData) {
             $result[$tag] = $tagData['name'];
         }
 
         return $result;
+    }
+
+    /**
+     * Saves how the kinds of item tag look, all at once.
+     *
+     * @param array                 $data
+     * @param \App\Models\User\User $user
+     *
+     * @return bool
+     */
+    public function updateItemTagTypes($data, $user) {
+        DB::beginTransaction();
+
+        try {
+            $changed = [];
+            foreach (ItemTagType::types() as $tag => $type) {
+                if (!isset($data[$tag]) || !is_array($data[$tag])) {
+                    continue;
+                }
+                $input = array_map(fn ($value) => is_scalar($value) ? trim($value) : '', $data[$tag]) + ['name' => '', 'icon' => '', 'text_color' => '', 'background_color' => ''];
+
+                // A pasted <i> tag is cut down to its classes, in the names this site's Font Awesome (5) knows
+                $icon = preg_match('/class\s*=\s*["\']([^"\']*)["\']/i', $input['icon'], $matches) ? $matches[1] : $input['icon'];
+                $icon = trim(preg_replace(['/\bfa-solid\b/', '/\bfa-regular\b/', '/\bfa-brands\b/', '/\s+/'], ['fas', 'far', 'fab', ' '], $icon));
+
+                if ($input['name'] === '' || mb_strlen($input['name']) > 50) {
+                    throw new \Exception('The '.$type['name'].' tag needs a name of up to 50 characters.');
+                }
+                if (strlen($icon) > 100 || !preg_match('/^[A-Za-z0-9_ -]*$/', $icon)) {
+                    throw new \Exception('The icon for '.$input['name'].' isn\'t one this site can use. Enter its classes, such as "fas fa-image".');
+                }
+                foreach (['text_color', 'background_color'] as $color) {
+                    if (!preg_match('/^#[0-9a-f]{6}$/i', $input[$color])) {
+                        throw new \Exception('Please choose the colors for '.$input['name'].' again.');
+                    }
+                }
+
+                $new = [
+                    'name'             => $input['name'],
+                    'text_color'       => strtolower($input['text_color']),
+                    'background_color' => strtolower($input['background_color']),
+                    'icon'             => $icon ?: null,
+                    'show_on_items'    => !empty($input['show_on_items']),
+                ];
+                $old = array_intersect_key($type, $new);
+                $old['show_on_items'] = (bool) $old['show_on_items'];
+                if ($new == $old) {
+                    continue;
+                }
+
+                ItemTagType::updateOrCreate(['tag' => $tag], $new);
+                $changed[] = e($new['name']);
+            }
+
+            if ($changed && !$this->logAdminAction($user, 'Edited Item Tags', 'Edited how these item tags look: '.implode(', ', $changed))) {
+                throw new \Exception('Failed to log admin action.');
+            }
+            ItemTagType::refreshTypes();
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
     }
 
     /**

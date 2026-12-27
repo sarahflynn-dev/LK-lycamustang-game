@@ -53,7 +53,7 @@
                             @else
                                 <i class="fas fa-box-open" aria-hidden="true"></i>
                             @endif
-                            <span class="dashboard-tile-name">{{ $stack->item->name }}</span>
+                            <span class="dashboard-tile-name">{!! $stack->item->iconName !!}</span>
                         </a>
                     @endforeach
                 </div>

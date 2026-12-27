@@ -129,6 +129,10 @@ return [
                 'url'  => 'admin/gallery/currency',
             ],
             [
+                'name' => 'Gallery XP',
+                'url'  => 'admin/gallery/xp',
+            ],
+            [
                 'name' => 'Mission Entries',
                 'url'  => 'admin/submissions',
             ],
@@ -252,6 +256,11 @@ return [
                 'name' => 'Items & Apparel',
                 'url'  => 'admin/data/items',
             ],
+            [
+                'name' => 'Item Tags',
+                'url'  => 'admin/data/item-tags',
+                'sort' => 'Items & Apparel 2',
+            ],
             ['divider' => true],
             [
                 'name' => 'Stores',
@@ -268,6 +277,12 @@ return [
             [
                 'name' => 'Recipes',
                 'url'  => 'admin/data/recipes',
+            ],
+            [
+                'name' => 'XP & Levels',
+                'url'  => 'admin/data/xp',
+                // Right above Currency
+                'sort' => 'Currenc',
             ],
             [
                 'name' => 'Currency',

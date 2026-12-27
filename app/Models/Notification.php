@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Item\Item;
 use App\Models\User\User;
 
 class Notification extends Model {
@@ -72,12 +73,28 @@ class Notification extends Model {
         // Replace any variables in data...
         $data = $this->data;
         if ($data && count($data)) {
+            if (isset($data['item_name'])) {
+                $data['item_name'] = self::itemIcon($data['item_name']).$data['item_name'];
+            }
             foreach ($data as $key => $value) {
                 $message = str_replace('{'.$key.'}', $value, $message);
             }
         }
 
         return $message;
+    }
+
+    /**
+     * Gets the icon for the item a notification names, looking each item up once.
+     *
+     * @param string $name
+     *
+     * @return string
+     */
+    private static function itemIcon($name) {
+        static $icons = [];
+
+        return $icons[$name] ??= Item::where('name', $name)->first()?->nameIcon ?? '';
     }
 
     /**
@@ -163,4 +180,7 @@ class Notification extends Model {
     public const BIRTHDAY_REWARDED = 1105;
     public const RANK_REWARD = 1107;
     public const RECIPE_GRANT = 1108;
+    public const GALLERY_XP_AWARDED = 1109;
+    public const GALLERY_XP_DENIED = 1110;
+    public const LEVEL_REWARD = 1111;
 }

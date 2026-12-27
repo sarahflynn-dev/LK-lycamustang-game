@@ -1,6 +1,6 @@
 {{-- Breeding: only on My Facility, which needs an open Facility --}}
 @php
-    $tagNames = collect(\App\Services\BreedingManager::TAGS)->map(fn($group, $tag) => config('lorekeeper.item_tags.' . $tag . '.name'));
+    $tagNames = collect(\App\Services\BreedingManager::TAGS)->map(fn($group, $tag) => \App\Models\Item\ItemTagType::types()[$tag]['name'] ?? $tag);
     $horseData = $breeding['stallions']->concat($breeding['mares'])->mapWithKeys(
         fn($horse) => [
             $horse->id => [

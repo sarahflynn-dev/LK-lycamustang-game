@@ -127,20 +127,32 @@
                     @endif
                 </p>
                 <div id="mustangs" class="mb-3">
-                    @if ($submission->id)
-                        @foreach ($submission->mustangs as $mustang)
-                            @include('galleries._mustang_select_entry', ['mustang' => $mustang, 'mustangs' => $mustangs])
+                    {{-- After a failed save, what was on the form replaces what's saved --}}
+                    @if (old('_token'))
+                        @foreach (array_filter(array_unique(old('slug') ?? [])) as $key => $slug)
+                            @if ($mustang = \App\Models\Mustang\Mustang::geno(0)->visible()->where('slug', $slug)->first())
+                                @include('galleries._mustang_select_entry', [
+                                    'mustang' => $mustang,
+                                    'mustangs' => $mustangs,
+                                    'chosen' => array_map(fn($list) => $list[$key] ?? null, old('mustang_xp') ?? []),
+                                ])
+                            @endif
                         @endforeach
-                    @endif
-                    @if (old('slug'))
-                        @foreach (array_unique(old('slug')) as $slug)
-                            @include('galleries._mustang_select_entry', ['mustang' => \App\Models\Mustang\Mustang::where('slug', $slug)->first(), 'mustangs' => $mustangs])
+                    @elseif ($submission->id)
+                        @foreach ($submission->mustangs->filter(fn($row) => $row->mustang) as $mustang)
+                            @include('galleries._mustang_select_entry', [
+                                'mustang' => $mustang,
+                                'mustangs' => $mustangs,
+                                'chosen' => collect(collect($xpForm['saved']['characters'] ?? [])->first(fn($character) => $character['type'] == 'mustang' && $character['id'] == $mustang->mustang_id)['choices'] ?? [])->map(fn($choice) => $choice['id'])->all(),
+                            ])
                         @endforeach
                     @endif
                 </div>
                 <div class="text-right mb-3">
                     <a href="#" class="btn btn-outline-info" id="addMustang">Add Mustang</a>
                 </div>
+
+                @include('galleries._xp_form')
             </div>
             @if (!$submission->id || $submission->status == 'Pending')
                 <div class="col-md-4">
@@ -156,7 +168,7 @@
                                     <a href="#" class="btn btn-outline-info" id="add-collaborator">Add Collaborator</a>
                                 </div>
                                 <div id="collaboratorList">
-                                    @if ($submission->id)
+                                    @if ($submission->id && !old('_token'))
                                         @foreach ($submission->collaborators as $collaborator)
                                             <div class="mb-2">
                                                 <div class="d-flex">{!! $collaborator->has_approved ? '<div class="btn btn-success mb-2 mr-2" data-toggle="tooltip" title="Has Approved"><i class="fas fa-check"></i></div>' : '' !!}{!! Form::select('collaborator_id[]', $users, $collaborator->user_id, ['class' => 'form-control mr-2 collaborator-select original', 'placeholder' => 'Select User']) !!}</div>
@@ -202,7 +214,7 @@
                                     <a href="#" class="btn btn-outline-info" id="add-participant">Add Participant</a>
                                 </div>
                                 <div id="participantList">
-                                    @if ($submission->id)
+                                    @if ($submission->id && !old('_token'))
                                         @foreach ($submission->participants as $participant)
                                             <div class="mb-2">
                                                 <div class="d-flex">{!! Form::select('participant_id[]', $users, $participant->user_id, ['class' => 'form-control mr-2 participant-select original', 'placeholder' => 'Select User']) !!}</div>
@@ -286,6 +298,14 @@
             <div class="form-group">
                 {!! Form::checkbox('alert_user', 1, true, ['class' => 'form-check-input', 'data-toggle' => 'toggle', 'data-onstyle' => 'danger']) !!}
                 {!! Form::label('alert_user', 'Notify User', ['class' => 'form-check-label ml-3']) !!} {!! add_help('This will send a notification to the user that either their submission has been edited or moved. It does not send both notifications, preferring the move notification if relevant.') !!}
+            </div>
+        @endif
+
+        @if ($xpForm['canEdit'])
+            <div class="xp-estimate text-right">
+                <div>Estimated XP: <strong id="xpEstimate">0</strong></div>
+                <div id="xpBreakdown"></div>
+                <div id="xpUnfinished" class="text-danger"></div>
             </div>
         @endif
 
