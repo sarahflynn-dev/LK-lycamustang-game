@@ -67,7 +67,7 @@
     <link href="{{ asset('css/lorekeeper.css?v=' . filemtime(public_path('css/lorekeeper.css'))) }}" rel="stylesheet">
 
     {{-- Font Awesome --}}
-    <link href="{{ asset('css/all.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/all.min.css') }}?v=7" rel="stylesheet">
 
     {{-- Hugeicons font, for tags like <i class="hgi hgi-stroke hgi-images"></i>. Loads in the background so pages never wait on their server. --}}
     <link href="https://use.hugeicons.com/font/icons.css" rel="stylesheet" media="print" onload="this.onload=null;this.media='all'">
@@ -204,7 +204,7 @@
                     content_css: [
                         '{{ asset('css/app.css') }}',
                         '{{ asset('css/lorekeeper.css') }}',
-                        '{{ asset('css/all.min.css') }}', // fontawesome
+                        '{{ asset('css/all.min.css') }}?v=7', // fontawesome
                         '{{ asset('css/lycawilds.css') }}',
                     ],
                     spoiler_caption: 'Toggle Spoiler',

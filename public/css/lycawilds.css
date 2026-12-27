@@ -267,7 +267,7 @@ body { position: relative; }
 .sidebar .sidebar-section-header[data-toggle]::after {
     content: '\f054';
     float: right;
-    font-family: 'Font Awesome 5 Free';
+    font-family: 'Font Awesome 7 Free';
     font-size: 11px;
     font-weight: 900;
     line-height: 24px;
@@ -629,33 +629,9 @@ img[data-backdrop] { background-clip: content-box; background-color: transparent
     vertical-align: -0.2em;
 }
 
-/* Font Awesome: the site has version 5, and these let tags copied from their website (version 6 and up) work too */
-.fa-solid, .fa-regular, .fa-brands {
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-font-smoothing: antialiased;
-    display: inline-block;
-    font-family: "Font Awesome 5 Free";
-    font-style: normal;
-    font-variant: normal;
-    line-height: 1;
-    text-rendering: auto;
-}
-.fa-solid { font-weight: 900; }
-.fa-regular { font-weight: 400; }
-.fa-brands { font-family: "Font Awesome 5 Brands"; font-weight: 400; }
-
-.fa-shake { animation: lw-shake 2s linear infinite; }
-@keyframes lw-shake {
-    0%, 40%, 100% { transform: rotate(0deg); }
-    4% { transform: rotate(-15deg); }
-    8%, 24% { transform: rotate(15deg); }
-    12%, 28% { transform: rotate(-18deg); }
-    16%, 32% { transform: rotate(18deg); }
-    20%, 36% { transform: rotate(-12deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-    .fa-shake { animation: none; }
-}
+/* Font Awesome 7 gives every icon the same width. The site's spacing is set for icons as wide as their drawing (fa-fw still fixes the width) */
+:root { --fa-width: auto; }
+.fa-shake { --fa-animation-duration: 2s; }
 
 /* A green glow around an icon. Repeat a drop-shadow to make it stronger. */
 .glow-green { filter: drop-shadow(0 0 2px #61bb79) drop-shadow(0 0 5px #61bb79) drop-shadow(0 0 8px #61bb79); }

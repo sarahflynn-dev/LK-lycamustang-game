@@ -391,9 +391,9 @@ class ItemService extends Service {
                 }
                 $input = array_map(fn ($value) => is_scalar($value) ? trim($value) : '', $data[$tag]) + ['name' => '', 'icon' => '', 'text_color' => '', 'background_color' => ''];
 
-                // A pasted <i> tag is cut down to its classes, in the names this site's Font Awesome (5) knows
+                // A pasted <i> tag is cut down to its classes, as they are the only part that's kept
                 $icon = preg_match('/class\s*=\s*["\']([^"\']*)["\']/i', $input['icon'], $matches) ? $matches[1] : $input['icon'];
-                $icon = trim(preg_replace(['/\bfa-solid\b/', '/\bfa-regular\b/', '/\bfa-brands\b/', '/\s+/'], ['fas', 'far', 'fab', ' '], $icon));
+                $icon = trim(preg_replace('/\s+/', ' ', $icon));
 
                 if ($input['name'] === '' || mb_strlen($input['name']) > 50) {
                     throw new \Exception('The '.$type['name'].' tag needs a name of up to 50 characters.');

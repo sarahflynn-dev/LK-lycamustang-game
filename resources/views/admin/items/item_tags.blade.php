@@ -12,7 +12,7 @@
     <p>These are all the tags that can be added to items. Change as many as you like, then save them all together. This only changes how tags look: what each tag does stays the same, and tags are added to an item from that item's edit page.</p>
 
     <p class="small text-muted">
-        For an icon, enter its Font Awesome or Hugeicons class, or paste its whole <code>&lt;i&gt;</code> tag. Leave it empty for no icon. <strong>On items</strong> also shows the icon before the name of every item with that tag.
+        For an icon, enter its Font Awesome 7 (free) or Hugeicons class, or paste its whole <code>&lt;i&gt;</code> tag. Leave it empty for no icon. <strong>On items</strong> also shows the icon before the name of every item with that tag.
     </p>
 
     {!! Form::open(['url' => 'admin/data/item-tags', 'id' => 'itemTagForm']) !!}
@@ -62,12 +62,12 @@
     <datalist id="itemTagIcons">
         <option value="item-icon-tack">Saddle (solid)</option>
         <option value="fas fa-image">Image</option>
-        <option value="fas fa-tshirt">Shirt</option>
+        <option value="fas fa-shirt">Shirt</option>
         <option value="fas fa-scroll">Scroll</option>
         <option value="fas fa-box-open">Box</option>
         <option value="fas fa-dna">DNA</option>
         <option value="fas fa-star">Star</option>
-        <option value="fas fa-magic">Magic wand</option>
+        <option value="fas fa-wand-magic">Magic wand</option>
     </datalist>
 
     <div class="text-right mb-3">
@@ -80,10 +80,10 @@
     @parent
     <script>
         $(document).ready(function() {
-            // Pasted icons: keep only the classes, in the names this site's Font Awesome knows. ItemService does the same on saving.
+            // Pasted icons: keep only the classes. ItemService does the same on saving.
             function iconClasses(value) {
                 var pasted = value.match(/class\s*=\s*["']([^"']*)["']/i);
-                return (pasted ? pasted[1] : value).replace(/\bfa-solid\b/g, 'fas').replace(/\bfa-regular\b/g, 'far').replace(/\bfa-brands\b/g, 'fab').trim();
+                return (pasted ? pasted[1] : value).trim();
             }
 
             $('#itemTagForm').on('input change', 'input', function() {

@@ -21,7 +21,7 @@
                     content_css: [
                         '{{ asset('css/app.css') }}',
                         '{{ asset('css/lorekeeper.css') }}',
-                        '{{ asset('css/all.min.css') }}', // fontawesome
+                        '{{ asset('css/all.min.css') }}?v=7', // fontawesome
                     ],
                     spoiler_caption: 'Toggle Spoiler',
                     extended_valid_elements: '#i[class],#em[class]',
@@ -71,7 +71,7 @@
                     content_css: [
                         '{{ asset('css/app.css') }}',
                         '{{ asset('css/lorekeeper.css') }}',
-                        '{{ asset('css/all.min.css') }}', // fontawesome
+                        '{{ asset('css/all.min.css') }}?v=7', // fontawesome
                     ],
                     spoiler_caption: 'Toggle Spoiler',
                     extended_valid_elements: '#i[class],#em[class]',

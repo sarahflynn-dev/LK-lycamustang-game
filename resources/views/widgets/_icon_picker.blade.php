@@ -98,7 +98,7 @@
                 $('#iconPickerModal').modal('show');
                 if (!icons) {
                     render();
-                    $.getJSON('{{ asset('js/fa-icons.json') }}', function(data) {
+                    $.getJSON('{{ asset('js/fa-icons.json') }}?v=7', function(data) {
                         icons = data;
                         render();
                     });

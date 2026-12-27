@@ -90,7 +90,7 @@
             content_css: [
                 '{{ asset('css/app.css') }}',
                 '{{ asset('css/lorekeeper.css') }}',
-                '{{ asset('css/all.min.css') }}',
+                '{{ asset('css/all.min.css') }}?v=7',
                 '{{ asset('css/lycawilds.css') }}',
             ],
             target_list: false,
