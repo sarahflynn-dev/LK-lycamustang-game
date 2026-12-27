@@ -7,7 +7,6 @@
 @section('content')
     {!! breadcrumbs(['Story Mode' => 'story']) !!}
     <h1>Story Mode</h1>
-    <p>Your place saves by itself, so you can leave any time. Choices can't be undone until you reach an ending, and then you can play again to find the others.</p>
 
     @if ($storylines->count())
         <div class="story-list">
@@ -36,6 +35,10 @@
             @endforeach
         </div>
     @else
-        <p>There aren't any stories yet. Check back soon!</p>
+        <div class="alert alert-warning story-construction">
+            <i class="hgi hgi-stroke hgi-rounded hgi-construction" aria-hidden="true"></i>
+            <strong><em>Story Mode is still under construction! Check back soon!</em></strong>
+            <i class="hgi hgi-stroke hgi-rounded hgi-construction" aria-hidden="true"></i>
+        </div>
     @endif
 @endsection

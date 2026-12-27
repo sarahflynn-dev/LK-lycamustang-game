@@ -1066,6 +1066,53 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .recipe-details{border-top:1px solid rgba(0,0,0,.08);padding-top:.75rem}
 .craft-ingredient .card-body{display:block}
 
+/* The details under the username on a profile: small muted text, each label beside its value, wrapping as needed */
+.profile-details { color: #6f625b; font-size: 12px; gap: .15rem 1.25rem; line-height: 1.5; }
+.profile-details > .row { align-items: baseline; flex: 0 1 auto; flex-wrap: nowrap; gap: .35rem; max-width: 100%; width: auto; }
+.profile-details > .row > [class*="col-"] { flex: 0 1 auto; max-width: none; padding: 0 !important; width: auto; }
+.profile-details > .row > [class*="col-"]:first-child { flex-shrink: 0; }
+.profile-details h5 { color: inherit; font-size: inherit; font-weight: 700; line-height: inherit; margin: 0; }
+@media (max-width: 767.98px) { .profile-details { justify-content: center; } }
+
+/* The cards on a user's profile (Featured Mustang, Bank, Inventory): the title and its link share the top line,
+   and cards move to a new row rather than getting too narrow */
+.profile-assets { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); margin-left: 0; margin-right: 0; }
+.profile-assets > .card { border-radius: 18px; margin: 0; min-width: 0; }
+.profile-assets .card-body { align-content: start; display: grid; gap: .6rem .5rem; grid-template-columns: minmax(0, 1fr) auto; padding: .9rem 1rem 1rem; text-align: left !important; }
+.profile-assets .card .card-body > .card-title { align-self: baseline; font-size: 1rem; margin: 0; }
+.profile-assets .card-body > .text-right { align-self: baseline; font-size: 12px; grid-column: 2; grid-row: 1; white-space: nowrap; }
+.profile-assets .profile-assets-content { grid-column: 1 / -1; grid-row: 2; margin: 0; min-width: 0; padding: 0; }
+.profile-assets .profile-featured .profile-assets-content:has(img) { text-align: center; }
+.profile-assets .profile-inventory .row { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); margin: 0; }
+.profile-assets .profile-inventory-item { align-items: center; background-color: var(--lw-cream-soft); border: 1px solid var(--lw-line); border-radius: 10px; display: flex; font-size: 12px; justify-content: center; line-height: 1.3; max-width: none; min-height: 60px; padding: .4rem; text-align: center; width: auto; }
+.profile-assets .profile-inventory-item img { max-height: 48px; max-width: 100%; object-fit: contain; }
+.profile-assets .profile-inventory-item p { margin: 0; }
+
+/* Comments: the empty notice and the box for writing one */
+.comments-empty { border-radius: var(--lw-radius-sm); margin-bottom: .5rem; padding: .45rem .9rem; }
+.comment-form.card { border-radius: 18px; }
+.comment-form .card-body { padding: .75rem .9rem .9rem; }
+.comment-form .form-group { margin-bottom: .6rem; }
+.comment-form label { margin-bottom: .35rem; }
+.comment-form .btn { padding: .35rem 1.1rem; }
+
+/* "Mention This User", beside the comments on a profile */
+.mention-card { border-radius: 18px; font-size: 13px; line-height: 1.4; }
+.mention-card > .card-header:first-child { border-radius: 12px; margin: .6rem .6rem 0; padding: .4rem .8rem; }
+.mention-card > .card-header h5 { font-size: 1rem; }
+.mention-card .card-body, .mention-card .card-footer { padding: .6rem .9rem .75rem; }
+.mention-card .card-footer h5 { font-size: 13px; margin-bottom: .25rem; }
+.mention-card .alert { border-radius: 10px; margin: .25rem 0 .6rem; overflow-wrap: anywhere; padding: .3rem .75rem; }
+.mention-card .alert:last-child { margin-bottom: 0; }
+.mention-card hr { margin: .6rem 0; }
+@media (min-width: 768px) {
+    .profile-comments > .col-md-8 { padding-right: 0; }
+}
+
+/* Story Mode: the notice shown until a story is published */
+.story-construction { align-items: center; display: flex; font-size: 1.1rem; gap: .85rem; justify-content: center; line-height: 1.4; margin: 1rem 0; padding: 1.1rem 1.25rem; text-align: center; }
+.story-construction .hgi-stroke { flex: 0 0 auto; font-size: 1.6rem; margin: 0; }
+
 /* WRITTEN CONTENT *******************************************************************************/
 
 /* Text from the page editor (.parsed-text): info pages, news, trait descriptions and so on.

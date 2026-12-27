@@ -27,7 +27,7 @@
         </div>
 
         <!-- User Information -->
-        <div class="row no-gutters">
+        <div class="row no-gutters profile-details">
             <div class="row no-gutters col-sm-5">
                 <div class="col-lg-3 col-md-3 col-4">
                     <h5>Alias</h5>
@@ -119,7 +119,7 @@
                     @endif
                 </div>
                 @if (Auth::check() && Auth::user()->id == $user->id)
-                    <div class="text-right"><a href="{{ url('mustangs') }}">{{ $featured ? 'Change...' : 'Choose one...' }}</a></div>
+                    <div class="text-right"><a href="{{ url('mustangs') }}">{{ $featured ? 'Change...' : 'Choose...' }}</a></div>
                 @endif
             </div>
         </div>
@@ -162,11 +162,6 @@
 
 <h2>
     <a href="{{ $user->url . '/mustangs' }}">Mustangs</a>
-    @if (isset($sublists) && $sublists->count() > 0)
-        @foreach ($sublists as $sublist)
-            / <a href="{{ $user->url . '/sublist/' . $sublist->key }}">{{ $sublist->name }}</a>
-        @endforeach
-    @endif
 </h2>
 
 @foreach ($mustangs->take(4)->get()->chunk(4) as $chunk)
@@ -189,16 +184,16 @@
 @endforeach
 
 <div class="text-right"><a href="{{ $user->url . '/mustangs' }}">View all...</a></div>
-<hr class="mb-5" />
+<hr class="mb-3" />
 
-<div class="row col-12">
+<div class="row profile-comments">
     <div class="col-md-8">
 
         @comments(['model' => $user->profile, 'perPage' => 5])
 
     </div>
     <div class="col-md-4">
-        <div class="card mb-4">
+        <div class="card mb-3 mention-card">
             <div class="card-header">
                 <h5>Mention This User</h5>
             </div>

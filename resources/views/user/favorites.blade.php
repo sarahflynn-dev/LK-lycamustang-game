@@ -6,13 +6,13 @@
 
 @section('profile-content')
     @if ($mustangs)
-        {!! breadcrumbs(['Users' => 'users', $user->name => $user->url, 'Favorites' => $user->url . '/favorites', 'Own Mustangs' => $user->url . '/favorites/own-mustangs']) !!}
+        {!! breadcrumbs(['Users' => 'users', $user->name => $user->url, 'Favorites' => $user->url . '/favorites', 'Owned Favorites' => $user->url . '/favorites/own-mustangs']) !!}
     @else
         {!! breadcrumbs(['Users' => 'users', $user->name => $user->url, 'Favorites' => $user->url . '/favorites']) !!}
     @endif
 
     <h1>
-        {{ $mustangs ? 'Own Mustang ' : '' }}Favorites
+        {{ $mustangs ? 'Owned ' : '' }}Favorites
     </h1>
 
     @if ($mustangs)

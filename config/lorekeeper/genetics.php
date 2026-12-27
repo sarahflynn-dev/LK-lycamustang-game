@@ -112,7 +112,7 @@ return [
         'Ch Och'    => ['Sienna', 'Sienna Bay', 'Sienna Black'],
         'Ch Sc'     => ['Red Champagne', 'Amber Red Champagne', 'Classic Red Champagne'],
         'Ch S'      => ['Russian Blue', 'Steel Bay', 'Steel'],
-        'Ch Mu'     => ['Myca', 'Myca Bay', 'Seel Black'],
+        'Ch Mu'     => ['Myca', 'Myca Bay', 'Steel Black'],
 
         'Och Sc'    => ['Rust', 'Rusted Bay', 'Rusted Black'],
         'Och S'     => ['Sage', 'Hunter Bay', 'Nightcap'],

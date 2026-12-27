@@ -25,11 +25,11 @@
                 <ul>
 
                     <li><a href="{{ url('info/breed') }}">About The Breed</a></li>
-                    <li><a href="{{ url('info/catching-mustangs') }}">Catching Mustangs</a></li>
+                    <li><a href="{{ url('info/sightings') }}">Catching Mustangs</a></li>
                     <li><a href="{{ url('info/breeding') }}">How To Breed</a></li>
-                    <li><a href="{{ url('info/selling') }}">Selling, Stores, Missions</a></li>
-                    <li><a href="{{ url('info/facilities') }}">Facilities & Missions</a></li>
-                    <li><a href="{{ url('info/storyline-guide') }}">Guide to Story Mode</a> </li>
+                    <li><a href="{{ url('info/missions') }}">Missions Guide</a></li>
+                    <li><a href="{{ url('info/facilities') }}">Herds & Facilities</a></li>
+                    <li><a href="{{ url('info/storyline-guide') }}">Story Mode</a> </li>
                 </ul>
 
             </div>

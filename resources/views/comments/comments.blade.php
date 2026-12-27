@@ -60,7 +60,7 @@
 </div>
 
 @if ($comments->count() < 1)
-    <div class="alert alert-warning">There are no comments yet.</div>
+    <div class="alert alert-warning comments-empty">There are no comments yet.</div>
 @endif
 
 @isset($perPage)

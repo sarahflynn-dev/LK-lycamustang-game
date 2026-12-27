@@ -76,7 +76,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-sm btn-outline-secondary text-uppercase" data-dismiss="modal">Cancel</button>
-                    {!! Form::submit('Update', ['class' => 'btn btn-sm btn-outline-success text-uppercase']) !!}
+                    {!! Form::submit('Update', ['class' => 'btn btn-sm btn-success text-uppercase']) !!}
                 </div>
                 </form>
             </div>
@@ -104,7 +104,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-sm btn-outline-secondary text-uppercase" data-dismiss="modal">Cancel</button>
-                    {!! Form::submit('Reply', ['class' => 'btn btn-sm btn-outline-success text-uppercase']) !!}
+                    {!! Form::submit('Reply', ['class' => 'btn btn-sm btn-success text-uppercase']) !!}
                 </div>
                 </form>
             </div>

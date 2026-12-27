@@ -4,7 +4,7 @@
         <div class="sidebar-section-header">Gallery</div>
         <div class="sidebar-item"><a href="{{ $user->url . '/gallery' }}" class="{{ set_active('user/' . $user->name . '/gallery*') }}">Gallery</a></div>
         <div class="sidebar-item"><a href="{{ $user->url . '/favorites' }}" class="{{ set_active('user/' . $user->name . '/favorites*') }}">Favorites</a></div>
-        <div class="sidebar-item"><a href="{{ $user->url . '/favorites/own-mustangs' }}" class="{{ set_active('user/' . $user->name . '/favorites/own-mustangs*') }}">Own Mustang Favorites</a></div>
+        <div class="sidebar-item"><a href="{{ $user->url . '/favorites/own-mustangs' }}" class="{{ set_active('user/' . $user->name . '/favorites/own-mustangs*') }}">Owned Favorites</a></div>
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">User</div>

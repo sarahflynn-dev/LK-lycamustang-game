@@ -1,4 +1,4 @@
-<div class="{{ isset($compact) && !$compact ? 'card' : '' }} mt-3">
+<div class="{{ isset($compact) && !$compact ? 'card' : '' }} comment-form mt-2 mb-3">
     <div class="{{ isset($compact) && !$compact ? 'card-body' : '' }}">
         {!! Form::open(['url' => 'comments/make/' . base64_encode(urlencode(get_class($model))) . '/' . $model->getKey()]) !!}
         <input type="hidden" name="type" value="{{ isset($type) ? $type : null }}" />
@@ -10,8 +10,7 @@
             @endif
         </div>
 
-        {!! Form::submit('Submit', ['class' => 'btn btn-sm btn-outline-success text-uppercase']) !!}
+        {!! Form::submit('Submit', ['class' => 'btn btn-sm btn-success text-uppercase']) !!}
         {!! Form::close() !!}
     </div>
 </div>
-<br />
