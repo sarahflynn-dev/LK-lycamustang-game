@@ -237,19 +237,21 @@ class Genetics {
         $isTinted = $count('tinted', 't') == 2;
         $silver = $count('silver', 'Z');
         $flaxen = $count('flaxen', 'f');
+        // Flaxen only shows with two copies, on a chestnut base
+        $showsFlaxen = $flaxen == 2 && $base == 0;
         if ($count('grey', 'G')) {
             $shown[] = 'Grey';
         }
         if ($silver) {
             $shown[] = ($isTinted ? 'Tinted ' : '').'Silver';
         }
-        if ($flaxen == 2) {
+        if ($showsFlaxen) {
             $shown[] = ($isTinted ? 'Tinted ' : '').'Flaxen';
         } elseif ($flaxen) {
             $carried[] = ($count('tinted', 't') && !$silver ? 'Tinted ' : '').'Flaxen';
         }
         // Tinted only shows with two copies, on top of Silver or Flaxen
-        if ($count('tinted', 't') && !($isTinted && ($silver || $flaxen == 2)) && !($flaxen == 1 && !$silver)) {
+        if ($count('tinted', 't') && !($isTinted && ($silver || $showsFlaxen)) && !($flaxen && !$showsFlaxen && !$silver)) {
             $carried[] = 'Tinted';
         }
         foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', 'Dun'], 'roan' => ['Rn', 'Roan']] as $locus => [$allele, $name]) {
