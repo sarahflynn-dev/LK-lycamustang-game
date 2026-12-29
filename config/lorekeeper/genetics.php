@@ -206,7 +206,7 @@ return [
 
     // Non-genetic traits, so they aren't part of a genotype and foals don't inherit them.
     'anomalies' => [
-        'Chimera'       => null,
+        'Chimera'       => 'A mutation caused by the fusing of two embryos in the womb. Causes two genetically possible coats to be present on the same horse.',
         'Vitiligo'      => null,
         'Brindle'       => null,
         'Lacing'        => 'Not hereditary in this breed. Directly linked to sun damage, fungal infections and injuries.',
