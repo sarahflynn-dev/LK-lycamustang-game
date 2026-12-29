@@ -75,13 +75,13 @@
                         <a class="dropdown-item" href="{{ url('/info/breed') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-horse"></i>Breed Guide
                         </a>
-                        <a class="dropdown-item" href="{{ url('/info/genetics') }}">
+                        <a class="dropdown-item" href="{{ url('/world/genetics') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-swatch"></i>Colors & Genetics
                         </a>
                         <a class="dropdown-item" href="{{ url('/info/facilities') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-barns"></i>Herds & Facilities
                         </a>
-                        <a class="dropdown-item" href="{{ url('world') }}">
+                        <a class="dropdown-item" href="{{ url('/info/sightings') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Sightings & Missions
                         </a>
                         <div class="dropdown-divider"></div>
@@ -99,7 +99,7 @@
                         <a class="dropdown-item" href="{{ url('world') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-grid2x2-plus"></i>Items
                         </a>
-                        <a class="dropdown-item" href="{{ url('world') }}">
+                        <a class="dropdown-item" href="{{ url('/world/item-categories?name=Equipment') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-horse-saddle"></i>Equipment
                         </a>
                         <a class="dropdown-item" href="{{ url('world/recipes') }}">
