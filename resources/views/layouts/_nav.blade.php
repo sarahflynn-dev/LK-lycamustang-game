@@ -85,7 +85,10 @@
                             <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Sightings & Missions
                         </a>
                         <div class="dropdown-divider"></div>
-
+                        <a class="dropdown-item" href="{{ url('/info/orders') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-horse-head"></i>Import Orders
+                        </a>
+                        <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="{{ url('world') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-global-search"></i>Encyclopedia
                         </a>
@@ -104,6 +107,10 @@
                         </a>
                         <a class="dropdown-item" href="{{ url('world/recipes') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-cook-book"></i>Recipes
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{{ url('/info/downloads') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-download-04"></i>Downloads
                         </a>
                     </div>
                 </li>
