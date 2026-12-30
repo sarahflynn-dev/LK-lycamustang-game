@@ -5,21 +5,6 @@ namespace App\Helpers;
 use Illuminate\Support\Arr;
 
 class PageToggle {
-    /*
-    |--------------------------------------------------------------------------
-    | Page Toggle
-    |--------------------------------------------------------------------------
-    |
-    | The "Separate pages" switch on the Encyclopedia and World Lore lists.
-    | It's off to start with, so a list shows every entry on one page.
-    |
-    */
-
-    /**
-     * More entries than any list has, for showing them all on one page.
-     */
-    private const EVERYTHING = 100000;
-
     /**
      * Whether lists are split into pages. The last choice is remembered for the rest of the visit.
      *
@@ -63,4 +48,18 @@ class PageToggle {
     public static function url() {
         return request()->fullUrlWithQuery(['page' => null, 'paged' => self::isOn() ? 0 : 1]);
     }
+    /*
+    |--------------------------------------------------------------------------
+    | Page Toggle
+    |--------------------------------------------------------------------------
+    |
+    | The "Separate pages" switch on the Encyclopedia and World Lore lists.
+    | It's off to start with, so a list shows every entry on one page.
+    |
+    */
+
+    /**
+     * More entries than any list has, for showing them all on one page.
+     */
+    private const EVERYTHING = 100000;
 }

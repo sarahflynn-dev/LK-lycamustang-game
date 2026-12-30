@@ -354,16 +354,6 @@ class WorldController extends Controller {
     }
 
     /**
-     * Sorts traits by category, then from the most common rarity to the rarest.
-     *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     */
-    private function sortFeatures($query) {
-        // Categories can share a sort number, so their ID keeps each one's traits together
-        $query->sortCategory()->orderBy('feature_category_id')->sortRarity(true);
-    }
-
-    /**
      * Shows the items page.
      *
      * @return \Illuminate\Contracts\Support\Renderable
@@ -516,5 +506,15 @@ class WorldController extends Controller {
         return view('world.mustang_categories', [
             'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
+    }
+
+    /**
+     * Sorts traits by category, then from the most common rarity to the rarest.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     */
+    private function sortFeatures($query) {
+        // Categories can share a sort number, so their ID keeps each one's traits together
+        $query->sortCategory()->orderBy('feature_category_id')->sortRarity(true);
     }
 }
