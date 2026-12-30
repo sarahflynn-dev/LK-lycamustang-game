@@ -25,15 +25,6 @@ class AddDiluteCards extends Command {
     protected $description = 'Fills each trait in the Dilutes category with its chestnut, bay and black coats from the coat color chart.';
 
     /**
-     * The picture for each base, in the order of the chart: chestnut, bay, black.
-     */
-    private const IMAGES = [
-        'https://i.imgur.com/u8JFWQk.png',
-        'https://i.imgur.com/11KzeHU.png',
-        'https://i.imgur.com/sMcM8hL.png',
-    ];
-
-    /**
      * Execute the console command.
      */
     public function handle() {
@@ -100,4 +91,13 @@ class AddDiluteCards extends Command {
 
         return $html.'</div>';
     }
+
+    /**
+     * The picture for each base, in the order of the chart: chestnut, bay, black.
+     */
+    private const IMAGES = [
+        'https://i.imgur.com/u8JFWQk.png',
+        'https://i.imgur.com/11KzeHU.png',
+        'https://i.imgur.com/sMcM8hL.png',
+    ];
 }
