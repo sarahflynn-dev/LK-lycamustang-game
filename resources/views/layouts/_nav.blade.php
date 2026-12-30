@@ -78,6 +78,9 @@
                         <a class="dropdown-item" href="{{ url('/world/genetics') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-swatch"></i>Colors & Genetics
                         </a>
+                        <a class="dropdown-item" href="{{ url('/info/downloads') }}">
+                            <i class="hgi hgi-stroke hgi-rounded hgi-download-04"></i>Downloads
+                        </a>
                         <a class="dropdown-item" href="{{ url('/info/facilities') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-barns"></i>Herds & Facilities
                         </a>
@@ -107,10 +110,6 @@
                         </a>
                         <a class="dropdown-item" href="{{ url('world/recipes') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-cook-book"></i>Recipes
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('/info/downloads') }}">
-                            <i class="hgi hgi-stroke hgi-rounded hgi-download-04"></i>Downloads
                         </a>
                     </div>
                 </li>

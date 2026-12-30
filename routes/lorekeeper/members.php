@@ -321,3 +321,9 @@ Route::group(['prefix' => 'character-creator'], function () {
     Route::get('pictures', 'CharacterCreatorController@getPictures');
     Route::post('{id}/create', 'CharacterCreatorController@postCreate')->whereNumber('id')->middleware('throttle:10,1');
 });
+
+/**************************************************************************************************
+    Downloads
+**************************************************************************************************/
+
+Route::get('downloads/file/{id}', 'DownloadController@getFile')->whereNumber('id')->middleware('throttle:60,1');

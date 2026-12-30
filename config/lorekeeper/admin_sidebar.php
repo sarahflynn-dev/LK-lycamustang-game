@@ -93,6 +93,10 @@ return [
                 'url'  => 'admin/pages',
             ],
             [
+                'name' => 'Downloads',
+                'url'  => 'admin/downloads',
+            ],
+            [
                 'name' => 'To-dos',
                 'url'  => 'admin/todos',
             ],

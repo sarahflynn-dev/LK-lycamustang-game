@@ -333,6 +333,18 @@ Route::group(['prefix' => 'pages', 'middleware' => 'power:edit_pages'], function
     Route::post('delete/{id}', 'PageController@postDeletePage');
 });
 
+// DOWNLOADS
+Route::group(['prefix' => 'downloads', 'middleware' => 'power:edit_pages'], function () {
+    Route::get('/', 'DownloadController@getIndex');
+    Route::get('create', 'DownloadController@getCreateDownload');
+    Route::get('edit/{id}', 'DownloadController@getEditDownload')->whereNumber('id');
+    Route::get('delete/{id}', 'DownloadController@getDeleteDownload')->whereNumber('id');
+    Route::post('create', 'DownloadController@postCreateEditDownload');
+    Route::post('edit/{id}', 'DownloadController@postCreateEditDownload')->whereNumber('id');
+    Route::post('delete/{id}', 'DownloadController@postDeleteDownload')->whereNumber('id');
+    Route::post('sort', 'DownloadController@postSortDownloads');
+});
+
 // TO-DOS
 Route::group(['prefix' => 'todos', 'middleware' => 'power:edit_pages'], function () {
     Route::get('/', 'TodoController@getIndex');

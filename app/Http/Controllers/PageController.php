@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Download\Download;
 use App\Models\SitePage;
 use App\Models\TodoItem;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PageController extends Controller {
@@ -29,7 +31,11 @@ class PageController extends Controller {
             abort(404);
         }
 
-        return view('pages.page', ['page' => $page]);
+        return view('pages.page', [
+            'page'      => $page,
+            // The Downloads page lists the bases below its text
+            'downloads' => $key == 'downloads' ? Download::visible(Auth::user())->sorted()->with('files')->get() : null,
+        ]);
     }
 
     /**

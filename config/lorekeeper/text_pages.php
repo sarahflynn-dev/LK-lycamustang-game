@@ -22,21 +22,21 @@ return [
     ],
     'about'   => [
         'title' => 'About',
-        'text'  => '<p><strong>The Lyca Mustang HARPG is an art role-playing game based on a fictional equine breed.</strong></p><p>Any association to existing breeds, locations, or ARPGs are not intended.</p>',
+        'text'  => '<p><strong>Welcome to the Lyca Mustang HARPG! This website is an art role-playing game based on a fictional equine breed.</strong></p><p>Any association to existing breeds, locations, or ARPGs are not intended.</p>',
     ],
     // World Expansion: the World info page (world/info).
     'world'   => [
         'title' => 'World',
-        'text'  => '<p>This is the world information page. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>Welcome to the Lyca Conservation & Research Facility, also known as the LCRF. Search through our records here to learn about information unique to the organization.</p>',
     ],
     'credits' => [
         'title' => 'Credits',
-        'text'  => 'This page will contain credits for code, art, ect that has been used on your site!',
+        'text'  => 'This page contains credits for code, art, and mroe that has been used on your site.',
     ],
     // Linked from the Lyca Mustang footer.
     'getting-started' => [
         'title' => 'Getting Started',
-        'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>Learn about how to get started playing the Lyca Mustang HARPG browser game.</p>',
     ],
     'the-breed' => [
         'title' => 'The Breed',
@@ -52,27 +52,32 @@ return [
     ],
     'breeding' => [
         'title' => 'Breeding',
-        'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>Learn about the semi-fantasy, mandalean breeding system unique to the Lyca breed and test out pairings on this page.</p>',
     ],
     'selling' => [
         'title' => 'Selling',
-        'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>This page is under construction.</p>',
     ],
     'facilities' => [
-        'title' => 'Facilities, Farms, and More',
+        'title' => 'Facilities, Herds, and More',
         'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
     ],
     'art-guidelines' => [
         'title' => 'Art Guidelines',
-        'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>Guidelines for artwork & literature in context to XP values for submissions.</p>',
     ],
     'xp-guide' => [
         'title' => 'XP Guide',
-        'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>All information on the XP system, ranking levels, and rewards.</p>',
+    ],
+    // The bases are added below this text, from Admin > Downloads.
+    'downloads' => [
+        'title' => 'Downloads',
+        'text'  => '<p>Download official bases for all Lyca builds and foal lineart.</p>',
     ],
     'faq' => [
         'title' => 'FAQ',
-        'text'  => '<p>This page has not been written yet. Staff can edit it from the admin panel, under Pages.</p>',
+        'text'  => '<p>Questions, credits, and sources.</p>',
     ],
 
 ];

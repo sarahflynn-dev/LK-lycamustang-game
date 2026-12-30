@@ -902,7 +902,7 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .dashboard-wallet h2 a { color: inherit; }
 .dashboard-wallet h2 a:hover { color: var(--lw-rust); }
 /* The Home banner's date line: small subtext, like the label under the wallet balance */
-.page-banner-subtitle:has(.lcrf-clock) { color: #5f5149; font-size: 14px; line-height: 1.6; }
+.page-banner-subtitle:has(.lcrf-clock) { color: rgba(0, 0, 0, .5); font-size: 14px; line-height: 1.6; }
 .dashboard-row-icon { margin-right: .5rem; }
 /* Icons on the member sidebar links, as on the admin sidebar */
 .sidebar .sidebar-item a > i, .sidebar .sidebar-header a > i { color: rgba(255, 239, 214, .85); font-size: 15px; margin-right: .75rem; width: 18px; }
@@ -1109,6 +1109,36 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .item-tag-table .item-tag-name { min-width: 160px; }
 .item-tag-table .item-tag-icon { min-width: 150px; }
 .item-tag-color { background: none; border: 1px solid var(--lw-line); border-radius: 8px; cursor: pointer; height: 30px; padding: 2px; width: 44px; }
+
+/* Downloads: the cards on the Downloads page, and their admin pages */
+.downloads { font-size: 15px; }
+.downloads h2 { margin: 1.5rem 0 .6rem; }
+.download-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-bottom: 1rem; }
+.download-card { background-color: var(--lw-cream-soft); border-color: var(--lw-line); border-radius: var(--lw-radius-sm); margin: 0; min-width: 0; overflow: hidden; }
+.download-card > .card-header:first-child { align-items: center; background-color: var(--lw-brown); border: 0; border-radius: 0; color: var(--lw-cream); display: flex; font-size: 1em; font-weight: 700; gap: .5rem; line-height: 1.35; margin: 0; padding: .45rem .8rem; }
+.download-card > .card-header > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.download-edit, .download-edit:hover { color: inherit; margin-left: auto; }
+.download-draft { border-style: dashed; }
+.download-preview { align-items: center; aspect-ratio: 5 / 4; background-color: #fff; display: flex; justify-content: center; position: relative; }
+.download-preview a { inset: 0; position: absolute; }
+.download-preview img { height: 100%; object-fit: contain; padding: .5rem; width: 100%; }
+.download-details { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; padding: .6rem .8rem; }
+.download-card > .card-footer { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: auto; padding: .6rem .8rem; }
+.download-card .btn { align-items: center; display: inline-flex; font-size: 12.5px; gap: .35rem; line-height: 1.3; max-width: 100%; padding: .3rem .8rem; white-space: normal; }
+.download-card .btn > i { flex: 0 0 auto; margin: 0; }
+.download-thumb { align-items: center; background-color: #fff; border: 1px solid var(--lw-line); border-radius: 8px; color: #b9ada3; display: flex; flex: 0 0 auto; height: 48px; justify-content: center; overflow: hidden; width: 60px; }
+.download-thumb img { height: 100%; object-fit: contain; width: 100%; }
+.download-preview-current img { background-color: #fff; border: 1px solid var(--lw-line); border-radius: var(--lw-radius-sm); max-height: 220px; max-width: 100%; }
+.download-file-row { align-items: center; border-bottom: 1px solid var(--lw-line); display: flex; flex-wrap: wrap; gap: .5rem .9rem; padding: .5rem 0; }
+.download-file-name { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.download-file-row > .form-control { flex: 1 1 160px; max-width: 280px; }
+.download-file-remove { margin: 0; }
+@media (max-width: 575.98px) {
+    .download-grid { gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .download-card > .card-header:first-child { font-size: 13px; gap: .35rem; padding: .4rem .6rem; }
+    .download-details, .download-card > .card-footer { padding: .5rem .6rem; }
+    .download-card .btn { font-size: 12px; justify-content: center; padding: .3rem .6rem; width: 100%; }
+}
 
 /* XP: the gallery form, its review, the level bar and the XP & Levels page */
 .xp-choices { display: grid; gap: .5rem .75rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
