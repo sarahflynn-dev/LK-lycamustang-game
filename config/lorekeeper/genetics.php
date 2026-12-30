@@ -220,5 +220,12 @@ return [
         'Frost'             => 'Extended mapping, or a hazy distribution of white hair, underneath all white markings. It can be minimal or maximal and doesn\'t have to be uniform, but must extend out of a white marking.',
     ],
 
-    'free_markings' => ['Natural White', 'Somatic (minimal expression)', 'Ermine Spots', 'Cat-tracks', 'Dappling', 'Reverse Dappling'],
+    // Markings any horse can have
+    'free_markings' => [
+        'Natural White'    => 'Common white markings on the face and lower legs, such as stars, stripes, blazes, socks and stockings.',
+        'Somatic'          => 'Minimal expression.',
+        'Ermine Spots'     => 'Small dark spots inside a white leg marking, usually just above the hoof.',
+        'Dappling'         => 'Light spots surrounded by darker rings, scattered across the coat. They can come and go with the seasons.',
+        'Reverse Dappling' => 'The opposite of dappling: dark spots surrounded by lighter rings.',
+    ],
 ];

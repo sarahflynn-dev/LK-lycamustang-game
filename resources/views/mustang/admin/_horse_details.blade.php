@@ -25,6 +25,6 @@
     {!! Form::text('phenotype', $mustang?->phenotype, ['class' => 'form-control', 'maxlength' => 500]) !!}
 </div>
 <div class="form-group">
-    {!! Form::label('anomaly', 'Anomaly') !!} {!! add_help('A non-genetic trait. Foals don\'t inherit it.') !!}
+    {!! Form::label('anomaly', 'Abnormality') !!} {!! add_help('A non-genetic trait. Foals don\'t inherit it.') !!}
     {!! Form::select('anomaly', ['' => 'None'] + $choices(array_keys(config('lorekeeper.genetics.anomalies')), $mustang?->anomaly), $mustang?->anomaly, ['class' => 'form-control']) !!}
 </div>

@@ -50,7 +50,7 @@
             <tbody>
                 @foreach (App\Helpers\Genetics::chart() as $dilute => $coats)
                     <tr>
-                        <td><strong>{{ $dilute }}</strong></td>
+                        <td><strong>@include('world._genetics_trait', ['label' => $dilute])</strong></td>
                         @foreach ($coats as [$name, $genes])
                             <td>
                                 {{ $name }}
@@ -69,7 +69,7 @@
             <ul class="list-group list-group-flush">
                 @foreach ($genes as $name => [$symbol, $description])
                     <li class="list-group-item">
-                        <strong>{{ $name }}</strong> <span class="badge badge-secondary">{{ $symbol }}</span>
+                        <strong>@include('world._genetics_trait', ['label' => $name])</strong> <span class="badge badge-secondary">{{ $symbol }}</span>
                         @if ($description)
                             <div>{{ $description }}</div>
                         @endif
@@ -79,13 +79,13 @@
         </div>
     @endforeach
 
-    <h2>Anomalies</h2>
-    <p>Anomalies aren't genetic, so they aren't part of a genotype and can't be passed on.</p>
+    <h2>Abnormalities</h2>
+    <p>Abnormalities aren't genetic, so they aren't part of a genotype and can't be passed on.</p>
     <div class="card mb-4">
         <ul class="list-group list-group-flush">
             @foreach (config('lorekeeper.genetics.anomalies') as $name => $description)
                 <li class="list-group-item">
-                    <strong>{{ $name }}</strong>
+                    <strong>@include('world._genetics_trait', ['label' => $name])</strong>
                     @if ($description)
                         <div>{{ $description }}</div>
                     @endif
@@ -95,5 +95,17 @@
     </div>
 
     <h2>Free Markings</h2>
-    <p>Any horse can have these: {{ implode(', ', config('lorekeeper.genetics.free_markings')) }}.</p>
+    <p>Any horse can have these.</p>
+    <div class="card mb-4">
+        <ul class="list-group list-group-flush">
+            @foreach (config('lorekeeper.genetics.free_markings') as $name => $description)
+                <li class="list-group-item">
+                    <strong>@include('world._genetics_trait', ['label' => $name])</strong>
+                    @if ($description)
+                        <div>{{ $description }}</div>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </div>
 @endsection

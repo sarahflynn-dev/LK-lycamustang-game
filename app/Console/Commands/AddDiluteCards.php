@@ -38,8 +38,7 @@ class AddDiluteCards extends Command {
         $rows = [];
         $updates = [];
         foreach (Genetics::chart() as $label => $coats) {
-            // The chart says "Champagne (Ch)", but the trait is just "Champagne"
-            $name = preg_replace('/ \(.*\)$/', '', $label);
+            $name = Genetics::traitName($label);
             $traits = DB::table('features')->where('feature_category_id', $categoryId)->where('name', $name)->get(['id', 'description']);
             $list = implode(', ', array_map(fn ($coat) => $coat[0].' ('.$coat[1].')', $coats));
 
@@ -51,7 +50,7 @@ class AddDiluteCards extends Command {
                     $rows[] = [$name, 'Skipped, already has text', $list];
                     continue;
                 }
-                $html = $this->cards($coats);
+                $html = self::cards($coats, $this->option('pills'));
                 $updates[$trait->id] = ['description' => $html, 'parsed_description' => parse($html)];
                 $rows[] = [$name, $this->option('dry-run') ? 'Would add' : 'Added', $list];
             }
@@ -75,13 +74,14 @@ class AddDiluteCards extends Command {
      * Writes the three coat boxes.
      *
      * @param array $coats chestnut, bay and black, each as [coat name, genes]
+     * @param bool  $pills whether to show the genes as pills
      *
      * @return string
      */
-    private function cards($coats) {
+    public static function cards($coats, $pills = false) {
         $html = '<div class="d-flex m-2">'."\n";
         foreach ($coats as $base => [$name, $genes]) {
-            $footer = $this->option('pills') ? '<span class="badge badge-pill badge-secondary">'.e($genes).'</span>' : e($genes);
+            $footer = $pills ? '<span class="badge badge-pill badge-secondary">'.e($genes).'</span>' : e($genes);
             $html .= '<div class="card text-center mx-2">'."\n"
                 .'<div class="card-header">'.e($name).'</div>'."\n"
                 .'<div class="card-body"><img src="'.self::IMAGES[$base].'" alt="'.e($name).'" width="1236" height="1054" /></div>'."\n"

@@ -54,6 +54,9 @@ class WorldController extends Controller {
         return view('world.genetics', [
             'genotype' => $genotype,
             'result'   => $result,
+            // Links to each trait's own page, by name. Traits that are hidden or don't exist aren't linked.
+            'traits'   => Feature::visible(Auth::check() ? Auth::user() : null)->pluck('name')
+                ->mapWithKeys(fn ($name) => [$name => url('world/traits').'?'.http_build_query(['name' => $name, 'exact' => 1])]),
         ]);
     }
 
@@ -215,7 +218,12 @@ class WorldController extends Controller {
             }
         }
         if (isset($data['name'])) {
-            $query->where('name', 'LIKE', '%'.$data['name'].'%');
+            // The Genetics page links to one trait, so "Cream" doesn't also list "Cream Pearl"
+            if ($request->get('exact')) {
+                $query->where('name', $data['name']);
+            } else {
+                $query->where('name', 'LIKE', '%'.$data['name'].'%');
+            }
         }
 
         if (isset($data['sort'])) {

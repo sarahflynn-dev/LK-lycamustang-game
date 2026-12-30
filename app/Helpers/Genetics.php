@@ -199,6 +199,18 @@ class Genetics {
     }
 
     /**
+     * Gets the name of the trait for a row on the coat color chart.
+     * The chart says "Champagne (Ch)", but the trait is just "Champagne".
+     *
+     * @param string $label
+     *
+     * @return string
+     */
+    public static function traitName($label) {
+        return preg_replace('/ \(.*\)$/', '', $label);
+    }
+
+    /**
      * Describes how a set of genes looks.
      *
      * @param array $genes pairs of alleles, by locus

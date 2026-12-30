@@ -66,7 +66,7 @@
         {!! Form::text('phenotype', null, ['class' => 'form-control', 'maxlength' => 500]) !!}
     </div>
     <div class="form-group">
-        {!! Form::label('anomaly', 'Anomaly') !!} {!! add_help('A non-genetic trait. Foals don\'t inherit it.') !!}
+        {!! Form::label('anomaly', 'Abnormality') !!} {!! add_help('A non-genetic trait. Foals don\'t inherit it.') !!}
         {!! Form::select('anomaly', $anomalies, null, ['class' => 'form-control']) !!}
     </div>
 
