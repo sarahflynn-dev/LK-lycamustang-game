@@ -24,16 +24,6 @@ class RemoveUncommonRarity extends Command {
     protected $description = 'Changes everything that is Uncommon to Rare, then deletes the Uncommon rarity.';
 
     /**
-     * Everywhere a rarity can be set: table => what it's called in the results.
-     */
-    private const TABLES = [
-        'features'       => 'Traits',
-        'mustangs'       => 'Mustangs',
-        'mustang_images' => 'Mustang images',
-        'design_updates' => 'Design updates',
-    ];
-
-    /**
      * Execute the console command.
      */
     public function handle() {
@@ -95,4 +85,14 @@ class RemoveUncommonRarity extends Command {
 
         return Command::SUCCESS;
     }
+
+    /**
+     * Everywhere a rarity can be set: table => what it's called in the results.
+     */
+    private const TABLES = [
+        'features'       => 'Traits',
+        'mustangs'       => 'Mustangs',
+        'mustang_images' => 'Mustang images',
+        'design_updates' => 'Design updates',
+    ];
 }
