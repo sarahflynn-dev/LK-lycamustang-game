@@ -4,12 +4,12 @@
         <div class="sidebar-section-header">Mustangs</div>
         <div class="sidebar-item"><a href="{{ url('world/genetics') }}" class="{{ set_active('world/genetics*') }}"><i class="fa-solid fa-dna fa-fw" aria-hidden="true"></i>Genetics</a></div>
         <div class="sidebar-item"><a href="{{ url('world/traits') }}?name=&species_id=none&subtype_id=none&rarity_id=none&feature_category_id=1&sort=category" class="{{ request('feature_category_id') == 1 ? set_active('world/traits') : '' }}"><i class="fa-solid fa-palette fa-fw" aria-hidden="true"></i>Coat Colors</a></div>
-        <div class="sidebar-item"><a href="{{ url('world/species') }}" class="{{ set_active('world/species*') }}"><i class="fa-solid fa-horse fa-fw" aria-hidden="true"></i>Species</a></div>
-        <div class="sidebar-item"><a href="{{ url('world/subtypes') }}" class="{{ set_active('world/subtypes*') }}"><i class="fa-solid fa-ruler-combined fa-fw" aria-hidden="true"></i>Builds</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/species') }}" class="{{ set_active('world/species*') }}"><i class="fa-solid fa-medal fa-fw" aria-hidden="true"></i>Breed(s)</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/subtypes') }}" class="{{ set_active('world/subtypes*') }}"><i class="fas fa-horse fa-fw" aria-hidden="true"></i>Builds</a></div>
         <div class="sidebar-item"><a href="{{ url('world/rarities') }}" class="{{ set_active('world/rarities*') }}"><i class="fa-solid fa-gem fa-fw" aria-hidden="true"></i>Rarities</a></div>
         <div class="sidebar-item"><a href="{{ url('world/trait-categories') }}" class="{{ set_active('world/trait-categories*') }}"><i class="fa-solid fa-layer-group fa-fw" aria-hidden="true"></i>Trait Categories</a></div>
         <div class="sidebar-item"><a href="{{ url('world/traits') }}" class="{{ request('feature_category_id') == 1 ? '' : set_active('world/traits*') }}"><i class="fa-solid fa-list-ul fa-fw" aria-hidden="true"></i>All Traits</a></div>
-        <div class="sidebar-item"><a href="{{ url('world/mustang-categories') }}" class="{{ set_active('world/mustang-categories*') }}"><i class="fa-solid fa-horse-head fa-fw" aria-hidden="true"></i>Mustang Categories</a></div>
+        {{-- Hidden: <div class="sidebar-item"><a href="{{ url('world/mustang-categories') }}" class="{{ set_active('world/mustang-categories*') }}"><i class="fa-solid fa-horse-head fa-fw" aria-hidden="true"></i>Mustang Categories</a></div> --}}
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">Items</div>
