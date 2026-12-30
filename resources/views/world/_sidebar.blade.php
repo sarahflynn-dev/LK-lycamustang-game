@@ -3,11 +3,12 @@
     <li class="sidebar-section">
         <div class="sidebar-section-header">Mustangs</div>
         <div class="sidebar-item"><a href="{{ url('world/genetics') }}" class="{{ set_active('world/genetics*') }}">Genetics</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/traits') }}?name=&species_id=none&subtype_id=none&rarity_id=none&feature_category_id=1&sort=category" class="{{ request('feature_category_id') == 1 ? set_active('world/traits') : '' }}">Coat Colors</a></div>
         <div class="sidebar-item"><a href="{{ url('world/species') }}" class="{{ set_active('world/species*') }}">Species</a></div>
         <div class="sidebar-item"><a href="{{ url('world/subtypes') }}" class="{{ set_active('world/subtypes*') }}">Builds</a></div>
         <div class="sidebar-item"><a href="{{ url('world/rarities') }}" class="{{ set_active('world/rarities*') }}">Rarities</a></div>
         <div class="sidebar-item"><a href="{{ url('world/trait-categories') }}" class="{{ set_active('world/trait-categories*') }}">Trait Categories</a></div>
-        <div class="sidebar-item"><a href="{{ url('world/traits') }}" class="{{ set_active('world/traits*') }}">All Traits</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/traits') }}" class="{{ request('feature_category_id') == 1 ? '' : set_active('world/traits*') }}">All Traits</a></div>
         <div class="sidebar-item"><a href="{{ url('world/mustang-categories') }}" class="{{ set_active('world/mustang-categories*') }}">Mustang Categories</a></div>
     </li>
     <li class="sidebar-section">
@@ -19,7 +20,7 @@
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">World Lore</div>
-        <div class="sidebar-item"><a href="{{ url('world/info') }}" class="{{ set_active('world/info') }}">About the World</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/info') }}" class="{{ set_active('world/info') }}">History</a></div>
         @if (Settings::get('WE_glossary'))
             <div class="sidebar-item"><a href="{{ url('world/glossary') }}" class="{{ set_active('world/glossary') }}">Glossary</a></div>
         @endif
