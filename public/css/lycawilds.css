@@ -1188,6 +1188,16 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 /* Even gaps between cards. A line break beside a card is dropped, since the card has its own gap. */
 .parsed-text .card + br, .parsed-text br:has(+ .card) { display: none; }
 .parsed-text .card + .card, .parsed-text .card + br + .card, .parsed-text br + .card { margin-top: 1.1rem; }
+/* Cards side by side line up at the top instead. Rows that wrap keep the gap between lines. */
+.parsed-text .d-flex:not(.flex-column) > .card, .parsed-text .card-deck > .card, .parsed-text .card-group > .card { margin-top: 0; }
+.parsed-text .d-flex.flex-wrap { row-gap: 1.1rem; }
+/* A row of picture cards in a trait's description: close together, with slim titles and footers.
+   The !important rules replace the spacing classes (m-2, mx-2) in the text itself. */
+.world-entry-text.parsed-text > .d-flex { gap: .6rem; margin: .65rem 0 0 !important; }
+.world-entry-text.parsed-text > .d-flex > .card { border-radius: var(--lw-radius-sm); margin: 0 !important; }
+.world-entry-text.parsed-text > .d-flex > .card > .card-header { font-size: 1em; padding: .4rem .6rem; }
+.world-entry-text.parsed-text > .d-flex > .card > .card-body { padding: .5rem .6rem .4rem; }
+.world-entry-text.parsed-text > .d-flex > .card > .card-footer { padding: .4rem .6rem; }
 .parsed-text .card + br + h2, .parsed-text .card + br + h3, .parsed-text .card + br + h4, .parsed-text .card + br + p { margin-top: 1.1rem; }
 
 /* Headings and lists */
