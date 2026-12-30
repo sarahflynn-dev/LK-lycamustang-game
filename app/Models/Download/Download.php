@@ -29,11 +29,6 @@ class Download extends Model {
     public $timestamps = true;
 
     /**
-     * Where preview pictures are kept, inside the public folder.
-     */
-    public const PREVIEW_PATH = 'images/downloads';
-
-    /**
      * Gets the files that can be downloaded.
      */
     public function files() {
@@ -89,4 +84,9 @@ class Download extends Model {
     public function getAdminPowerAttribute() {
         return 'edit_pages';
     }
+
+    /**
+     * Where preview pictures are kept, inside the public folder.
+     */
+    public const PREVIEW_PATH = 'images/downloads';
 }

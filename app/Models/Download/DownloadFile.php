@@ -29,11 +29,6 @@ class DownloadFile extends Model {
     public $timestamps = true;
 
     /**
-     * Where the files are kept, inside storage/app. Browsers can't open them there.
-     */
-    public const PATH = 'downloads';
-
-    /**
      * Gets the base this file belongs to.
      */
     public function download() {
@@ -77,4 +72,9 @@ class DownloadFile extends Model {
     public static function readableSize($bytes) {
         return $bytes < 1024 * 1024 ? max(1, round($bytes / 1024))."\u{A0}KB" : round($bytes / 1024 / 1024, 1)."\u{A0}MB";
     }
+
+    /**
+     * Where the files are kept, inside storage/app. Browsers can't open them there.
+     */
+    public const PATH = 'downloads';
 }
