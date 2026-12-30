@@ -270,7 +270,13 @@ class Genetics {
         if ($count('tinted', 't') && !($isTinted && ($showsSilver || $showsFlaxen)) && !($flaxen && !$showsFlaxen && !$showsSilver)) {
             $carried[] = 'Tinted';
         }
-        foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', 'Dun'], 'roan' => ['Rn', 'Roan']] as $locus => [$allele, $name]) {
+        // Primal only shows with Dun, on the other copy of the same gene
+        $primal = $count('dun', 'Pr');
+        $showsPrimal = $primal && $count('dun', 'D');
+        if ($primal && !$showsPrimal) {
+            $carried[] = 'Primal';
+        }
+        foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', $showsPrimal ? 'Primal Dun' : 'Dun'], 'roan' => ['Rn', 'Roan']] as $locus => [$allele, $name]) {
             if ($count($locus, $allele)) {
                 $shown[] = $name;
             }
@@ -308,9 +314,6 @@ class Genetics {
         }
 
         // Mutations
-        if ($count('dun', 'Pr')) {
-            $shown[] = 'Primal';
-        }
         // Rosal only shows with two copies
         if ($rosal = $count('rosal', 'rl')) {
             if ($rosal == 2) {

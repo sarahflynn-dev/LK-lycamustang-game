@@ -34,7 +34,7 @@ class SetTraitRarities extends Command {
         }
 
         $lists = config('lorekeeper.genetics.rarities');
-        $missing = array_diff(array_keys($lists), Rarity::pluck('name')->all(), ['Uncommon']);
+        $missing = array_diff(array_keys($lists), Rarity::pluck('name')->all());
         if ($missing) {
             $this->error('Please add these rarities first: '.implode(', ', $missing).'.');
 
@@ -45,16 +45,6 @@ class SetTraitRarities extends Command {
         $unlisted = [];
         $count = 0;
         DB::transaction(function () use ($lists, $isDryRun, &$rows, &$unlisted, &$count) {
-            if (!Rarity::where('name', 'Uncommon')->exists()) {
-                $rows[] = ['Uncommon', '', 'New rarity'];
-                if (!$isDryRun) {
-                    // Uncommon goes right after Common, so everything above that moves up one
-                    $sort = Rarity::where('name', 'Common')->value('sort') + 1;
-                    Rarity::where('sort', '>=', $sort)->increment('sort');
-                    Rarity::create(['name' => 'Uncommon', 'color' => '5f6f2f', 'sort' => $sort]);
-                }
-            }
-
             $rarities = Rarity::pluck('id', 'name');
             foreach ($lists as $rarity => $names) {
                 foreach ($names as $name) {

@@ -16,7 +16,7 @@
         <div class="sidebar-item"><a href="{{ url('world/item-categories') }}" class="{{ set_active('world/item-categories*') }}"><i class="fa-solid fa-boxes-stacked fa-fw" aria-hidden="true"></i>Item Categories</a></div>
         <div class="sidebar-item"><a href="{{ url('world/items') }}" class="{{ set_active('world/items*') }}"><i class="fa-solid fa-box-open fa-fw" aria-hidden="true"></i>All Items</a></div>
         <div class="sidebar-item"><a href="{{ url('world/currencies') }}" class="{{ set_active('world/currencies*') }}"><i class="fa-solid fa-coins fa-fw" aria-hidden="true"></i>Currencies</a></div>
-        <div class="sidebar-item"><a href="{{ url('world/recipes') }}" class="{{ set_active('world/recipes*') }}"><i class="fa-solid fa-utensils fa-fw" aria-hidden="true"></i>Recipes</a></div>
+        <div class="sidebar-item"><a href="{{ url('world/recipes') }}" class="{{ set_active('world/recipes*') }}"><i class="fa-solid fa-scroll fa-fw" aria-hidden="true"></i>Recipes</a></div>
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">World Lore</div>

@@ -55,9 +55,11 @@ class WorldController extends Controller {
         return view('world.genetics', [
             'genotype' => $genotype,
             'result'   => $result,
-            // Links to each trait's own page, by name. Traits that are hidden or don't exist aren't linked.
-            'traits'   => Feature::visible(Auth::check() ? Auth::user() : null)->pluck('name')
-                ->mapWithKeys(fn ($name) => [$name => url('world/traits').'?'.http_build_query(['name' => $name, 'exact' => 1])]),
+            // Each trait's own page and rarity, by name. Traits that are hidden or don't exist are left out.
+            'traits'   => Feature::visible(Auth::check() ? Auth::user() : null)->with('rarity')->get()->mapWithKeys(fn ($trait) => [$trait->name => [
+                'url'    => url('world/traits').'?'.http_build_query(['name' => $trait->name, 'exact' => 1]),
+                'rarity' => $trait->rarity,
+            ]]),
         ]);
     }
 

@@ -234,10 +234,16 @@
 
                 // Other genes: only those a parent has
                 const $genes = $('#previewGenes').empty();
+                // Primal only shows with Dun, so what each pair does is spelled out
+                const primal = {
+                    nPr: ' (carries Primal)',
+                    PrPr: ' (carries Primal)',
+                    PrD: ' (Primal Dun)'
+                };
                 Object.keys(genetics.loci).filter(locus => !coatLoci.includes(locus)).forEach(locus => {
                     if (odds[locus].length === 1 && odds[locus][0].pair.join('') === 'nn') return;
                     const text = odds[locus].filter(o => o.pair.join('') !== 'nn').sort((a, b) => b.p - a.p)
-                        .map(o => o.pair.join('') + ' ' + pct(o.p)).join(', ');
+                        .map(o => o.pair.join('') + (primal[o.pair.join('')] || '') + ' ' + pct(o.p)).join(', ');
                     $genes.append($('<li>').text(text));
                 });
                 if (!$genes.children().length) $genes.append($('<li class="text-muted">').text('None'));

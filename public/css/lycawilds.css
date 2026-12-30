@@ -1330,3 +1330,6 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .page-toggle-track::after { background-color: #fff; border-radius: 50%; content: ''; height: 16px; left: 3px; position: absolute; top: 3px; width: 16px; }
 .page-toggle a[aria-checked="true"] .page-toggle-track { background-color: var(--lw-success); }
 .page-toggle a[aria-checked="true"] .page-toggle-track::after { left: 21px; }
+
+/* The rarity dot before each name on the Genetics page */
+.rarity-dot { cursor: help; font-size: .65em; margin-right: .3rem; padding: .3em 0; vertical-align: .12em; }

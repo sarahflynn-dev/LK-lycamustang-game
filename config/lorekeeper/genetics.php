@@ -34,7 +34,7 @@ return [
         'tinted'       => ['t'],
         'sooty'        => ['Sty'],
         'pangare'      => ['P'],
-        'dun'          => ['D', 'Pr'],
+        'dun'          => ['Pr', 'D'],
         'roan'         => ['Rn'],
         'tobiano'      => ['T'],
         'sabino'       => ['Sb'],
@@ -195,7 +195,7 @@ return [
         'Mutations' => [
             'Tinted'        => ['t', 'Dark hairs that affect the mane and the base of the tail, in the darkest color of the coat. They appear even where white is touching. Think the opposite of silver and flaxen. Needs two copies to show, alongside Silver or Flaxen.'],
             'Rosal'         => ['rl', 'Needs two copies to show, otherwise carried.'],
-            'Primal'        => ['Pr', 'Shares a locus with Dun.'],
+            'Primal'        => ['Pr', 'A dramatic expression of dun patterning that shares a loci with (D). It is additionally known as "Tiger Dun" or "Zebra Dun" due to the extensive dun-pattern striping. Dun must be present, (PrD), to show, otherwise carried.'],
             'Holstein'      => ['Hn', 'A "blotching" pattern that only appears on splash, overo or tobiano. It breaks any large white pattern into circular, rounded or clumped shapes, in all areas affected by the white marking.'],
             'Shepard'       => ['Sh', 'A dramatic distribution of light and dark hairs, in a pattern similar to a husky or a wolf. ShSh causes a white underbelly.'],
             'Osprey'        => ['Osp', 'An underbelly white mark, named after the bird of prey. It also darkens the skin on the head underneath the white hair, and can cause yellow eyes or heterochromia. OspOsp must cover 50% of the body.'],
@@ -234,18 +234,14 @@ return [
             'Rosal', 'Tinted', 'Holstein',
             'Birdcatcher Spots', 'Bend-or Spots', 'Heterochromia', 'Lacing', 'Bleached',
         ],
-        'Uncommon' => [
-            'Primal', 'Carto', 'Osprey', 'Peony', 'Merle',
-            'Vitiligo', 'Wooly', 'Apollo',
-        ],
         'Rare' => [
             'Double Cream', 'Cream Pearl', 'Cream Ochre', 'Cherry Ochre', 'Cream Cherry', 'Pearl Ochre', 'Mushroom Ochre',
             'Pearl Cherry', 'Pearl Smoke', 'Cream Mushroom', 'Pearl Mushroom', 'Cherry Mushroom', 'Pearl Champagne',
             'Smoke Mushroom', 'Smoke Ochre', 'Cream Smoke', 'Cherry Smoke', 'Cream Champagne', 'Champagne Ochre',
             'Champagne Cherry', 'Champagne Smoke', 'Champagne Mushroom',
             'Overo', 'Tobiano', 'Sabino', 'Snowflake', 'Blanket', 'Leopard',
-            'Monarch', 'Shepard', 'Tortoiseshell', 'Striped',
-            'Chimera', 'Brindle', 'Mosaic', 'Frost', 'Cloaked',
+            'Primal', 'Carto', 'Osprey', 'Peony', 'Merle', 'Monarch', 'Shepard', 'Tortoiseshell', 'Striped',
+            'Vitiligo', 'Wooly', 'Apollo', 'Chimera', 'Brindle', 'Mosaic', 'Frost', 'Cloaked',
         ],
         'Exceptional' => [
             'Double Cream Mushroom', 'Double Cream Ochre', 'Double Cream Cherry', 'Double Cream Smoke', 'Double Cream Champagne',

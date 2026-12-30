@@ -27,7 +27,7 @@ return [
     // World Expansion: the World info page (world/info).
     'world'   => [
         'title' => 'World',
-        'text'  => '<p>Welcome to the Lyca Conservation & Research Facility, also known as the LCRF. Search through our records here to learn about information unique to the organization.</p>',
+        'text'  => '<p>Welcome to the Lyca Conservation & Research Facility, also known as the LCRF. Search through our records here to learn about information unique to the organization.</p><h2>Our History</h2><p>[Placeholder] Write about how the facility began and the events that shaped it.</p><h2>The Land</h2><p>[Placeholder] Write about the places the mustangs live, such as the terrain, seasons and landmarks.</p><h2>The Mustangs</h2><p>[Placeholder] Write about where the wild herds came from and their place in this world.</p><h2>Life at the Facility</h2><p>[Placeholder] Write about the people who work here and what they do each day.</p>',
     ],
     'credits' => [
         'title' => 'Credits',
