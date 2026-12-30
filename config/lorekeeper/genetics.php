@@ -76,7 +76,7 @@ return [
     'coats' => [
         ''          => ['Chestnut', 'Bay', 'Black'],
         'Cr'        => ['Palomino', 'Buckskin', 'Smoky Black'],
-        'Och'       => ['Red Ochre', 'Maple Bay', 'Black Ochre'],
+        'Och'       => ['Ochre', 'Maple Bay', 'Black Ochre'],
         'Sc'        => ['Cherry', 'Cherry Bay', 'Black Cherry'],
         'S'         => ['Powder', 'Blue Bay', 'Blue Black'],
         'Mu'        => ['Mushroom', 'Mushroom Bay', 'Smoky Mushroom'],
