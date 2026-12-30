@@ -19,6 +19,7 @@
         {!! Form::close() !!}
     </div>
 
+    @include('world._page_toggle', ['entries' => $rarities])
     {!! $rarities->render() !!}
     @foreach ($rarities as $rarity)
         <div class="card mb-3">

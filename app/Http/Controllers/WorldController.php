@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Genetics;
+use App\Helpers\PageToggle;
 use App\Models\Currency\Currency;
 use App\Models\Feature\Feature;
 use App\Models\Feature\FeatureCategory;
@@ -87,7 +88,7 @@ class WorldController extends Controller {
         }
 
         return view('world.currencies', [
-            'currencies' => $query->orderBy('name')->orderBy('id')->paginate(20)->appends($request->query()),
+            'currencies' => PageToggle::paginate($query->orderBy('name')->orderBy('id'), 20),
         ]);
     }
 
@@ -104,7 +105,7 @@ class WorldController extends Controller {
         }
 
         return view('world.rarities', [
-            'rarities' => $query->orderBy('sort', 'DESC')->orderBy('id')->paginate(20)->appends($request->query()),
+            'rarities' => PageToggle::paginate($query->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
     }
 
@@ -126,9 +127,9 @@ class WorldController extends Controller {
         }
 
         return view('world.specieses', [
-            'specieses' => $query->with(['subtypes' => function ($query) {
+            'specieses' => PageToggle::paginate($query->with(['subtypes' => function ($query) {
                 $query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC');
-            }])->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id')->paginate(20)->appends($request->query()),
+            }])->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
     }
 
@@ -145,7 +146,7 @@ class WorldController extends Controller {
         }
 
         return view('world.subtypes', [
-            'subtypes' => $query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id')->paginate(20)->appends($request->query()),
+            'subtypes' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
     }
 
@@ -162,7 +163,7 @@ class WorldController extends Controller {
         }
 
         return view('world.item_categories', [
-            'categories' => $query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
     }
 
@@ -179,7 +180,7 @@ class WorldController extends Controller {
         }
 
         return view('world.feature_categories', [
-            'categories' => $query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
     }
 
@@ -235,7 +236,7 @@ class WorldController extends Controller {
                     $query->sortAlphabetical(true);
                     break;
                 case 'category':
-                    $query->sortCategory();
+                    $this->sortFeatures($query);
                     break;
                 case 'rarity':
                     $query->sortRarity();
@@ -257,11 +258,11 @@ class WorldController extends Controller {
                     break;
             }
         } else {
-            $query->sortCategory();
+            $this->sortFeatures($query);
         }
 
         return view('world.features', [
-            'features'   => $query->orderBy('id')->paginate(20)->appends($request->query()),
+            'features'   => PageToggle::paginate($query->orderBy('id'), 20),
             'rarities'   => ['none' => 'Any Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'  => ['none' => 'Any Species'] + ['withoutOption' => 'Without Species'] + Species::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'   => ['none' => 'Any Build'] + ['withoutOption' => 'Without Build'] + Subtype::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
@@ -353,6 +354,16 @@ class WorldController extends Controller {
     }
 
     /**
+     * Sorts traits by category, then from the most common rarity to the rarest.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     */
+    private function sortFeatures($query) {
+        // Categories can share a sort number, so their ID keeps each one's traits together
+        $query->sortCategory()->orderBy('feature_category_id')->sortRarity(true);
+    }
+
+    /**
      * Shows the items page.
      *
      * @return \Illuminate\Contracts\Support\Renderable
@@ -407,7 +418,7 @@ class WorldController extends Controller {
         }
 
         return view('world.items', [
-            'items'      => $query->orderBy('id')->paginate(20)->appends($request->query()),
+            'items'      => PageToggle::paginate($query->orderBy('id'), 20),
             'categories' => ['none' => 'Any Category'] + ['withoutOption' => 'Without Category'] + ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'shops'      => Shop::orderBy('sort', 'DESC')->get(),
             'artists'    => ['none' => 'Any Artist'] + User::whereIn('id', Item::whereNotNull('artist_id')->pluck('artist_id')->toArray())->pluck('name', 'id')->toArray(),
@@ -433,7 +444,7 @@ class WorldController extends Controller {
         }
 
         return view('world.recipes.recipes', [
-            'recipes' => $query->orderBy('name')->paginate(20)->appends($request->query()),
+            'recipes' => PageToggle::paginate($query->orderBy('name'), 20),
         ]);
     }
 
@@ -503,7 +514,7 @@ class WorldController extends Controller {
         }
 
         return view('world.mustang_categories', [
-            'categories' => $query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
         ]);
     }
 }

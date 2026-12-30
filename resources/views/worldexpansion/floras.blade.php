@@ -33,6 +33,7 @@
     {!! Form::close() !!}
 </div>
 
+@include('world._page_toggle', ['entries' => $floras])
 {!! $floras->render() !!}
 <div class="row mx-0">
     @foreach($floras as $flora)

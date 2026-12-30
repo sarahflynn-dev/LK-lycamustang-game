@@ -34,7 +34,7 @@
                     [
                         'alpha' => 'Sort Alphabetically (A-Z)',
                         'alpha-reverse' => 'Sort Alphabetically (Z-A)',
-                        'category' => 'Sort by Category',
+                        'category' => 'Sort by Category and Rarity',
                         'rarity-reverse' => 'Sort by Rarity (Common to Rare)',
                         'rarity' => 'Sort by Rarity (Rare to Common)',
                         'species' => 'Sort by Species',
@@ -53,6 +53,7 @@
         {!! Form::close() !!}
     </div>
 
+    @include('world._page_toggle', ['entries' => $features])
     {!! $features->render() !!}
     @foreach ($features as $feature)
         <div class="card mb-3">

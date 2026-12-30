@@ -17,6 +17,7 @@
     {!! Form::close() !!}
 </div>
 
+@include('world._page_toggle', ['entries' => $types])
 {!! $types->render() !!}
 <div class="row mx-0">
     @foreach($types as $type)

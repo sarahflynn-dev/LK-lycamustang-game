@@ -185,7 +185,7 @@ return [
         ],
         'Modifiers' => [
             'Grey'    => ['G', 'Almost always expressed with dapples in this breed.'],
-            'Silver'  => ['Z', 'Dilutes black pigment. A black mane and tail turn silvery gray or flaxen, and a black body turns chocolate brown, often with dapples. Bays keep their reddish body, with a lighter mane and tail.'],
+            'Silver'  => ['Z', 'Dilutes black pigment. A black mane and tail turn silvery gray or flaxen, and a black body turns chocolate brown, often with dapples. Bays keep their reddish body, with a lighter mane and tail. Only shows on bay and black-based coats, otherwise carried.'],
             'Flaxen'  => ['f', 'A recessive gene that lightens the mane/tail on chestnut-based coats only. Needs two copies to show, otherwise carried.'],
             'Sooty'   => ['Sty', 'A distribution of black hairs that originate at the topline, affects any coat color. Can darken up to 80% of the coat in this breed.'],
             'Pangare' => ['P', 'Pale hair around the eyes, muzzle and underside, sometimes reaching the throat, chest, flanks and buttocks. The pale areas range from off-white to light tan, depending on the coat color. Also called "mealy".'],

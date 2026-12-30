@@ -9,6 +9,7 @@
 @if(!count($members))
     <p>No members found.</p>
 @else
+    @include('world._page_toggle', ['entries' => $members])
     {!! $members->render() !!}
       <div class="row ml-md-2">
         <div class="d-flex row flex-wrap col-12 pb-1 px-0 ubt-bottom">

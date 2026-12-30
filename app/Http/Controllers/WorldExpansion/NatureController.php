@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\Item\ItemCategory;
 use App\Models\WorldExpansion\Fauna;
@@ -36,7 +37,7 @@ class NatureController extends Controller {
         }
 
         return view('worldexpansion.fauna_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
 
         ]);
     }
@@ -101,7 +102,7 @@ class NatureController extends Controller {
         }
 
         return view('worldexpansion.faunas', [
-            'faunas'     => $query->paginate(20)->appends($request->query()),
+            'faunas'     => PageToggle::paginate($query, 20),
             'categories' => ['none' => 'Any Category'] + FaunaCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }
@@ -141,7 +142,7 @@ class NatureController extends Controller {
         }
 
         return view('worldexpansion.flora_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
 
         ]);
     }
@@ -206,7 +207,7 @@ class NatureController extends Controller {
         }
 
         return view('worldexpansion.floras', [
-            'floras'     => $query->paginate(20)->appends($request->query()),
+            'floras'     => PageToggle::paginate($query, 20),
             'categories' => ['none' => 'Any Category'] + FloraCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }

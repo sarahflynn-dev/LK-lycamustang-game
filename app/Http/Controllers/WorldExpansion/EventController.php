@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\Mission\MissionCategory;
 use App\Models\WorldExpansion\Event;
@@ -36,7 +37,7 @@ class EventController extends Controller {
         }
 
         return view('worldexpansion.event_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
 
         ]);
     }
@@ -101,7 +102,7 @@ class EventController extends Controller {
         }
 
         return view('worldexpansion.events', [
-            'events'     => $query->paginate(20)->appends($request->query()),
+            'events'     => PageToggle::paginate($query, 20),
             'categories' => ['none' => 'Any Category'] + EventCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }

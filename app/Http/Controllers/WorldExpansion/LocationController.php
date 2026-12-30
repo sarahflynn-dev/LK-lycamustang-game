@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\WorldExpansion\EventCategory;
 use App\Models\WorldExpansion\FactionType;
@@ -37,7 +38,7 @@ class LocationController extends Controller {
         }
 
         return view('worldexpansion.location_types', [
-            'types' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'types' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
 
         ]);
     }
@@ -102,7 +103,7 @@ class LocationController extends Controller {
         }
 
         return view('worldexpansion.locations', [
-            'locations'    => $query->paginate(20)->appends($request->query()),
+            'locations'    => PageToggle::paginate($query, 20),
             'types'        => ['none' => 'Any Type'] + LocationType::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'loctypes'     => LocationType::get(),
             'user_enabled' => Settings::get('WE_user_locations'),
@@ -150,7 +151,7 @@ class LocationController extends Controller {
 
         return view('worldexpansion.location_submissions', [
             'location'    => $location,
-            'submissions' => $location->gallerysubmissions->paginate(15),
+            'submissions' => PageToggle::paginate($location->gallerysubmissions, 15),
         ]);
     }
 }

@@ -249,21 +249,25 @@ class Genetics {
         $isTinted = $count('tinted', 't') == 2;
         $silver = $count('silver', 'Z');
         $flaxen = $count('flaxen', 'f');
+        // Silver only shows on a bay or black base
+        $showsSilver = $silver && $base != 0;
         // Flaxen only shows with two copies, on a chestnut base
         $showsFlaxen = $flaxen == 2 && $base == 0;
         if ($count('grey', 'G')) {
             $shown[] = 'Grey';
         }
-        if ($silver) {
+        if ($showsSilver) {
             $shown[] = ($isTinted ? 'Tinted ' : '').'Silver';
+        } elseif ($silver) {
+            $carried[] = 'Silver';
         }
         if ($showsFlaxen) {
             $shown[] = ($isTinted ? 'Tinted ' : '').'Flaxen';
         } elseif ($flaxen) {
-            $carried[] = ($count('tinted', 't') && !$silver ? 'Tinted ' : '').'Flaxen';
+            $carried[] = ($count('tinted', 't') && !$showsSilver ? 'Tinted ' : '').'Flaxen';
         }
-        // Tinted only shows with two copies, on top of Silver or Flaxen
-        if ($count('tinted', 't') && !($isTinted && ($silver || $showsFlaxen)) && !($flaxen && !$showsFlaxen && !$silver)) {
+        // Tinted only shows with two copies, on top of Silver or Flaxen that shows
+        if ($count('tinted', 't') && !($isTinted && ($showsSilver || $showsFlaxen)) && !($flaxen && !$showsFlaxen && !$showsSilver)) {
             $carried[] = 'Tinted';
         }
         foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', 'Dun'], 'roan' => ['Rn', 'Roan']] as $locus => [$allele, $name]) {

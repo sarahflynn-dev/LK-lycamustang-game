@@ -19,6 +19,7 @@
 
 
 @if(count($submissions))
+    @include('world._page_toggle', ['entries' => $submissions, 'perPage' => 15])
     <div class="d-flex align-content-around flex-wrap mb-2">
         @foreach($submissions->sortByDesc('created_at') as $submission)
             @include('galleries._thumb', ['submission' => $submission, 'gallery' => true])

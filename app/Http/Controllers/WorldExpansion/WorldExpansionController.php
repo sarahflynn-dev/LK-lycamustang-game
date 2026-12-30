@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\SitePage;
 use App\Models\WorldExpansion\Glossary;
@@ -71,7 +72,7 @@ class WorldExpansionController extends Controller {
         }
 
         return view('worldexpansion.glossary', [
-            'terms' => $query->paginate(30)->appends($request->query()),
+            'terms' => PageToggle::paginate($query, 30),
         ]);
     }
 }

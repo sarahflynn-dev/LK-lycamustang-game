@@ -33,6 +33,7 @@
     {!! Form::close() !!}
 </div>
 
+@include('world._page_toggle', ['entries' => $locations])
 {!! $locations->render() !!}
 <div class="row mx-0">
     @foreach($locations as $location)

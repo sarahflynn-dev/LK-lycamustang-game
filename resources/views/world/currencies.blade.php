@@ -19,6 +19,7 @@
         {!! Form::close() !!}
     </div>
 
+    @include('world._page_toggle', ['entries' => $currencies])
     {!! $currencies->render() !!}
     @foreach ($currencies as $currency)
         <div class="card mb-3">

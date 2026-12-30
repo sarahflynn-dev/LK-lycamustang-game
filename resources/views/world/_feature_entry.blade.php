@@ -31,7 +31,8 @@
             </div>
         @endif
         <div class="world-entry-text parsed-text">
-            {!! $feature->parsed_description !!}
+            {{-- A long list can have over 100 pictures, so each loads as it's scrolled to --}}
+            {!! str_replace('<img ', '<img loading="lazy" ', $feature->parsed_description ?? '') !!}
         </div>
     </div>
 </div>

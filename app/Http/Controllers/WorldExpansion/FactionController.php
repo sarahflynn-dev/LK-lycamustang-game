@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
 use App\Models\WorldExpansion\EventCategory;
@@ -47,7 +48,7 @@ class FactionController extends Controller {
         }
 
         return view('worldexpansion.faction_types', [
-            'types' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'types' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
 
         ]);
     }
@@ -112,7 +113,7 @@ class FactionController extends Controller {
         }
 
         return view('worldexpansion.factions', [
-            'factions'     => $query->paginate(20)->appends($request->query()),
+            'factions'     => PageToggle::paginate($query, 20),
             'types'        => ['none' => 'Any Type'] + FactionType::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'loctypes'     => FactionType::get(),
             'user_enabled' => Settings::get('WE_user_factions'),
@@ -165,7 +166,7 @@ class FactionController extends Controller {
 
         return view('worldexpansion.faction_members', [
             'faction'  => $faction,
-            'members'  => $members->paginate(20),
+            'members'  => PageToggle::paginate($members, 20),
             'currency' => Currency::where('id', Settings::get('WE_faction_currency'))->first(),
         ]);
     }

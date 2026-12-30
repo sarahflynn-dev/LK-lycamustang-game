@@ -19,6 +19,7 @@
         {!! Form::close() !!}
     </div>
 
+    @include('world._page_toggle', ['entries' => $subtypes])
     {!! $subtypes->render() !!}
     @foreach ($subtypes as $subtype)
         <div class="card mb-3">

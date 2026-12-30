@@ -30,6 +30,7 @@
         {!! Form::close() !!}
     </div>
 
+    @include('world._page_toggle', ['entries' => $recipes])
     {!! $recipes->render() !!}
     @foreach ($recipes as $recipe)
         @include('recipes._card', ['recipe' => $recipe, 'known' => Auth::check() && $recipe->isKnownBy(Auth::user())])

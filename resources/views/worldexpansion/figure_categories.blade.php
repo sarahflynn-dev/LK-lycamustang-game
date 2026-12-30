@@ -17,6 +17,7 @@
     {!! Form::close() !!}
 </div>
 
+@include('world._page_toggle', ['entries' => $categories])
 {!! $categories->render() !!}
     <div class="row mx-0">
         @foreach($categories as $category)

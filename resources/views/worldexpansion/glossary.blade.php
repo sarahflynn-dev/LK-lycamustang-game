@@ -26,6 +26,7 @@
     {!! Form::close() !!}
 </div>
 
+@include('world._page_toggle', ['entries' => $terms, 'perPage' => 30])
 {!! $terms->render() !!}
 @foreach($terms as $term)
     <div class="term">

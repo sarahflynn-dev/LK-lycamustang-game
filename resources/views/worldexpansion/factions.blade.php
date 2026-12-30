@@ -33,6 +33,7 @@
     {!! Form::close() !!}
 </div>
 
+@include('world._page_toggle', ['entries' => $factions])
 {!! $factions->render() !!}
 <div class="row mx-0">
     @foreach($factions as $faction)

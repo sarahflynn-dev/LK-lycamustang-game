@@ -1320,3 +1320,13 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
     /* The notice under the nav bar */
     .site-status.site-shell .alert { font-size: 13px; line-height: 1.4; padding: .45rem 14px; }
 }
+
+/* The "Separate pages" switch above the Encyclopedia and World Lore lists */
+.page-toggle { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+.page-toggle a { align-items: center; border-radius: var(--lw-radius-pill); color: var(--lw-ink); display: inline-flex; font-size: 14px; font-weight: 600; gap: .55rem; padding: .3rem .25rem; }
+.page-toggle a:hover { color: var(--lw-rust-dark); text-decoration: none; }
+.page-toggle a:focus-visible { outline: 2px solid var(--lw-rust); outline-offset: 2px; }
+.page-toggle-track { background-color: var(--lw-field-line); border-radius: var(--lw-radius-pill); flex: none; height: 22px; position: relative; width: 40px; }
+.page-toggle-track::after { background-color: #fff; border-radius: 50%; content: ''; height: 16px; left: 3px; position: absolute; top: 3px; width: 16px; }
+.page-toggle a[aria-checked="true"] .page-toggle-track { background-color: var(--lw-success); }
+.page-toggle a[aria-checked="true"] .page-toggle-track::after { left: 21px; }

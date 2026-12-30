@@ -45,6 +45,7 @@
         {!! Form::close() !!}
     </div>
 
+    @include('world._page_toggle', ['entries' => $items])
     {!! $items->render() !!}
     @foreach ($items as $item)
         <div class="card mb-3">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\Item\ItemCategory;
 use App\Models\WorldExpansion\Concept;
@@ -34,7 +35,7 @@ class ConceptController extends Controller {
         }
 
         return view('worldexpansion.concept_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'categories' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
 
         ]);
     }
@@ -99,7 +100,7 @@ class ConceptController extends Controller {
         }
 
         return view('worldexpansion.concepts', [
-            'concepts'   => $query->paginate(20)->appends($request->query()),
+            'concepts'   => PageToggle::paginate($query, 20),
             'categories' => ['none' => 'Any Category'] + ConceptCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }
