@@ -34,7 +34,7 @@ return [
         'tinted'       => ['t'],
         'sooty'        => ['Sty'],
         'pangare'      => ['P'],
-        'dun'          => ['D'],
+        'dun'          => ['D', 'Pr'],
         'roan'         => ['Rn'],
         'tobiano'      => ['T'],
         'sabino'       => ['Sb'],
@@ -42,6 +42,7 @@ return [
         'white'        => ['W'],
         'leopard'      => ['Lp'],
         'pattern'      => ['PATN1', 'PATN2'],
+        'rosal'        => ['rl'],
         'holstein'     => ['Hn'],
         'shepard'      => ['Sh'],
         'osprey'       => ['Osp'],
@@ -53,10 +54,11 @@ return [
 
     // The loci each breeding item can pass on (Passing: Basecoat, Modifier and Mutation).
     // White markings and the base genes (E and A) are always inherited at random.
+    // Dun and Primal share a locus but not a group, so theirs list the allele too.
     'breeding_groups' => [
         'dilutes'   => ['cream', 'champagne', 'ochre', 'cherry', 'smoke', 'mushroom'],
-        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun', 'roan'],
-        'mutations' => ['tinted', 'holstein', 'shepard', 'osprey', 'peony', 'monarch', 'carto', 'distribution'],
+        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun' => ['D'], 'roan'],
+        'mutations' => ['tinted', 'dun' => ['Pr'], 'rosal', 'holstein', 'shepard', 'osprey', 'peony', 'monarch', 'carto', 'distribution'],
     ],
 
     // Names for the dilutes, used when a horse has a combination the chart below doesn't name.
@@ -192,6 +194,8 @@ return [
         ],
         'Mutations' => [
             'Tinted'        => ['t', 'Dark hairs that affect the mane and the base of the tail, in the darkest color of the coat. They appear even where white is touching. Think the opposite of silver and flaxen. Needs two copies to show, alongside Silver or Flaxen.'],
+            'Rosal'         => ['rl', 'Needs two copies to show, otherwise carried.'],
+            'Primal'        => ['Pr', 'Shares a locus with Dun.'],
             'Holstein'      => ['Hn', 'A "blotching" pattern that only appears on splash, overo or tobiano. It breaks any large white pattern into circular, rounded or clumped shapes, in all areas affected by the white marking.'],
             'Shepard'       => ['Sh', 'A dramatic distribution of light and dark hairs, in a pattern similar to a husky or a wolf. ShSh causes a white underbelly.'],
             'Osprey'        => ['Osp', 'An underbelly white mark, named after the bird of prey. It also darkens the skin on the head underneath the white hair, and can cause yellow eyes or heterochromia. OspOsp must cover 50% of the body.'],
@@ -212,12 +216,42 @@ return [
         'Lacing'            => 'Not hereditary in this breed. Directly linked to sun damage, fungal infections and injuries.',
         'Bend-or Spots'     => 'Random dark spots, from dark red to black, notably common on chestnuts and palominos. They may not appear until the horse is several years old.',
         'Birdcatcher Spots' => 'Small white spots, about the size of a dime to a quarter. They can appear later in life, and sometimes disappear again. They look like scars, but aren\'t caused by damage to the skin.',
+        'Heterochromia'     => 'Two eyes of different colors, or more than one color in the same eye.',
         'Wooly'             => 'The mane "ridge" extends into the neck, creating the look of a false lion\'s mane. It matches the color of the mane and is affected by white markings. Appears randomly after an improper shedding of the winter coat. It must appear on the neck, and can include thicker whiskers, a longer beard or ear tufts.',
         'Apollo'            => 'A dramatic freckling that originates from the topline. Freckles appear as the darkest color on the base coat, and affect the skin color underneath.',
         'Bleached'          => 'A sun-bleached lightening of the head and neck, or even down to the withers. This area is slightly lighter than the lightest color on the base coat.',
         'Cloaked'           => 'A random distribution of dark hairs that creates false dark points on one or more of the head, neck, legs or flank. Skin color stays the same as the base coat.',
         'Mosaic'            => 'Some or all white markings are replaced with a different coat color. It can change the dilute, add up to 2 common markings and up to 1 white marking, and add a randomized oddity.',
         'Frost'             => 'Extended mapping, or a hazy distribution of white hair, underneath all white markings. It can be minimal or maximal and doesn\'t have to be uniform, but must extend out of a white marking.',
+    ],
+
+    // How rare each trait is, for the set-trait-rarities command: rarity => traits.
+    // Traits that aren't listed keep the rarity they have.
+    'rarities' => [
+        'Common' => [
+            'Base Color', 'Cream', 'Ochre', 'Cherry', 'Smoke', 'Mushroom', 'Pearl', 'Champagne',
+            'Flaxen', 'Silver', 'Sooty', 'Roan', 'Dun', 'Grey',
+            'Rosal', 'Tinted', 'Holstein',
+            'Birdcatcher Spots', 'Bend-or Spots', 'Heterochromia', 'Lacing', 'Bleached',
+        ],
+        'Uncommon' => [
+            'Primal', 'Carto', 'Osprey', 'Peony', 'Merle',
+            'Vitiligo', 'Wooly', 'Apollo',
+        ],
+        'Rare' => [
+            'Double Cream', 'Cream Pearl', 'Cream Ochre', 'Cherry Ochre', 'Cream Cherry', 'Pearl Ochre', 'Mushroom Ochre',
+            'Pearl Cherry', 'Pearl Smoke', 'Cream Mushroom', 'Pearl Mushroom', 'Cherry Mushroom', 'Pearl Champagne',
+            'Smoke Mushroom', 'Smoke Ochre', 'Cream Smoke', 'Cherry Smoke', 'Cream Champagne', 'Champagne Ochre',
+            'Champagne Cherry', 'Champagne Smoke', 'Champagne Mushroom',
+            'Overo', 'Tobiano', 'Sabino', 'Snowflake', 'Blanket', 'Leopard',
+            'Monarch', 'Shepard', 'Tortoiseshell', 'Striped',
+            'Chimera', 'Brindle', 'Mosaic', 'Frost', 'Cloaked',
+        ],
+        'Exceptional' => [
+            'Double Cream Mushroom', 'Double Cream Ochre', 'Double Cream Cherry', 'Double Cream Smoke', 'Double Cream Champagne',
+            'Cream Pearl Champagne', 'Cream Pearl Ochre', 'Cream Pearl Cherry', 'Cream Pearl Smoke', 'Cream Pearl Mushroom',
+            'Dominant White', 'Varnish Roan', 'Varnish Roan (Frosted)', 'Snowcap', 'Fewspot', 'Fewspot (Mottled)',
+        ],
     ],
 
     // Markings any horse can have

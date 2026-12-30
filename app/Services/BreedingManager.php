@@ -77,7 +77,19 @@ class BreedingManager extends Service {
     public static function groups() {
         $loci = config('lorekeeper.genetics.loci');
 
-        return array_map(fn ($group) => array_intersect_key($loci, array_flip($group)), config('lorekeeper.genetics.breeding_groups'));
+        return array_map(function ($group) use ($loci) {
+            $alleles = [];
+            foreach ($group as $key => $value) {
+                // Either a locus with all its alleles, or a locus => the alleles in this group
+                if (is_array($value)) {
+                    $alleles[$key] = $value;
+                } else {
+                    $alleles[$value] = $loci[$value];
+                }
+            }
+
+            return $alleles;
+        }, config('lorekeeper.genetics.breeding_groups'));
     }
 
     /**

@@ -304,6 +304,17 @@ class Genetics {
         }
 
         // Mutations
+        if ($count('dun', 'Pr')) {
+            $shown[] = 'Primal';
+        }
+        // Rosal only shows with two copies
+        if ($rosal = $count('rosal', 'rl')) {
+            if ($rosal == 2) {
+                $shown[] = 'Rosal';
+            } else {
+                $carried[] = 'Rosal';
+            }
+        }
         $hasWhite = $count('tobiano', 'T') || $count('sabino', 'Sb') || $count('overo', 'O') || $count('white', 'W') || $count('osprey', 'Osp') || $count('monarch', 'Kb');
         if ($count('holstein', 'Hn')) {
             if ($count('tobiano', 'T') || $count('overo', 'O')) {
