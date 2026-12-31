@@ -11,7 +11,7 @@
         My Genos
     </h1>
 
-    <p>This is a list of Genos you own - click on a Geno to view details about it. Genos can be submitted for design approval from their respective pages.</p>
+    <p>All your undesigned genos awaiting designs or ready for edits in the <a href="/#">Gene Studio</a>.</p>
     @if ($slots->isEmpty())
         <p>You don't have any Genos.</p>
     @endif

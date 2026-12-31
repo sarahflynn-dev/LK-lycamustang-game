@@ -48,7 +48,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (App\Helpers\Genetics::chart() as $dilute => $coats)
+                @foreach ($chart as $dilute => $coats)
                     <tr>
                         <td><strong>@include('world._genetics_trait', ['label' => $dilute])</strong></td>
                         @foreach ($coats as [$name, $genes])
@@ -63,7 +63,7 @@
         </table>
     </div>
 
-    @foreach (config('lorekeeper.genetics.guide') as $group => $genes)
+    @foreach ($guide as $group => $genes)
         <h2>{{ $group }}</h2>
         <div class="card mb-4">
             <ul class="list-group list-group-flush">
@@ -83,7 +83,7 @@
     <p>Abnormalities aren't genetic, so they aren't part of a genotype and can't be passed on.</p>
     <div class="card mb-4">
         <ul class="list-group list-group-flush">
-            @foreach (config('lorekeeper.genetics.anomalies') as $name => $description)
+            @foreach ($anomalies as $name => $description)
                 <li class="list-group-item">
                     <strong>@include('world._genetics_trait', ['label' => $name])</strong>
                     @if ($description)
@@ -98,7 +98,7 @@
     <p>Any horse can have these.</p>
     <div class="card mb-4">
         <ul class="list-group list-group-flush">
-            @foreach (config('lorekeeper.genetics.free_markings') as $name => $description)
+            @foreach ($freeMarkings as $name => $description)
                 <li class="list-group-item">
                     <strong>@include('world._genetics_trait', ['label' => $name])</strong>
                     @if ($description)

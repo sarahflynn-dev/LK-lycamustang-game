@@ -52,14 +52,22 @@ class WorldController extends Controller {
             return response()->json($result ?? Genetics::read(null));
         }
 
+        // Each trait's own page and rarity, by name. Traits that are hidden or don't exist are left out.
+        $traits = Feature::visible(Auth::check() ? Auth::user() : null)->with('rarity')->get()->mapWithKeys(fn ($trait) => [$trait->name => [
+            'url'    => url('world/traits').'?'.http_build_query(['name' => $trait->name, 'exact' => 1]),
+            'rarity' => $trait->rarity,
+        ]]);
+        // Most common first. Traits of the same rarity keep the order they're listed in, and ones without a rarity go last
+        $byRarity = fn ($list) => collect($list)->sortBy(fn ($row, $name) => $traits[Genetics::traitName($name)]['rarity']->sort ?? PHP_INT_MAX);
+
         return view('world.genetics', [
-            'genotype' => $genotype,
-            'result'   => $result,
-            // Each trait's own page and rarity, by name. Traits that are hidden or don't exist are left out.
-            'traits'   => Feature::visible(Auth::check() ? Auth::user() : null)->with('rarity')->get()->mapWithKeys(fn ($trait) => [$trait->name => [
-                'url'    => url('world/traits').'?'.http_build_query(['name' => $trait->name, 'exact' => 1]),
-                'rarity' => $trait->rarity,
-            ]]),
+            'genotype'     => $genotype,
+            'result'       => $result,
+            'traits'       => $traits,
+            'chart'        => $byRarity(Genetics::chart()),
+            'guide'        => array_map($byRarity, config('lorekeeper.genetics.guide')),
+            'anomalies'    => $byRarity(config('lorekeeper.genetics.anomalies')),
+            'freeMarkings' => $byRarity(config('lorekeeper.genetics.free_markings')),
         ]);
     }
 
