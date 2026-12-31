@@ -1485,6 +1485,15 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .place-list dt { color: #756860; font-size: 12px; font-weight: 600; }
 .place-notes { border-top: 1px solid var(--lw-line); color: #756860; display: flex; flex-wrap: wrap; font-size: 13px; gap: .15rem .9rem; margin-top: auto; padding-top: .65rem; }
 
+/* COLOR SQUARES *********************************************************************************/
+
+/* <span class="hex">#b2501f</span> shows a square of the color before its code, and "hex hex-only" shows just the square.
+   site.js reads the color from the text */
+.hex-ready { white-space: nowrap; }
+.hex-ready::before { background-color: var(--hex); border: 1px solid rgba(62, 54, 50, .35); border-radius: 4px; content: ''; display: inline-block; height: 1em; margin-right: .35em; vertical-align: -.125em; width: 1em; }
+.hex-only.hex-ready { font-size: 0; }
+.hex-only.hex-ready::before { font-size: 1rem; margin-right: 0; }
+
 /* SALES *****************************************************************************************/
 
 /* Who's selling and how to pay, above the text of a sales post */

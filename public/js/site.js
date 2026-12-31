@@ -43,3 +43,21 @@ $(function() {
     }
     tick();
 });
+
+/*
+ | Color squares: <span class="hex">#b2501f</span> shows a small square of the color before its code.
+ | Add 'hex-only' to show the square by itself. The styling is in lycawilds.css.
+ */
+function showHexColors() {
+    document.querySelectorAll('.hex:not(.hex-ready)').forEach(function(element) {
+        var code = element.textContent.trim().replace(/^#?/, '#');
+        // 3, 4, 6 or 8 digits. Anything else stays as plain text
+        if (!/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(code)) return;
+        element.style.setProperty('--hex', code);
+        element.classList.add('hex-ready');
+        if (element.classList.contains('hex-only')) element.title = code;
+    });
+}
+$(document).ready(showHexColors);
+// Boxes and lists that load later
+$(document).ajaxComplete(function() { setTimeout(showHexColors); });
