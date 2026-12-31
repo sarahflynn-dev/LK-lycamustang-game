@@ -1503,6 +1503,9 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .hex-ready::before { background-color: var(--hex); border: 1px solid rgba(62, 54, 50, .35); border-radius: 4px; content: ''; display: inline-block; height: 1em; margin-right: .35em; vertical-align: -.125em; width: 1em; }
 .hex-only.hex-ready { font-size: 0; }
 .hex-only.hex-ready::before { font-size: 1rem; margin-right: 0; }
+/* Smaller in subtext. A lone square's text has no size, so its square is measured in rem to match */
+.subtext .hex-ready::before, .subtext.hex-ready::before { border-radius: 3px; height: .85em; vertical-align: -.05em; width: .85em; }
+.subtext .hex-only.hex-ready::before, .subtext.hex-only.hex-ready::before { font-size: .8rem; }
 
 /* SALES *****************************************************************************************/
 
