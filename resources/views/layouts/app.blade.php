@@ -103,7 +103,7 @@
     $siteBackground = App\Models\SiteBackground::current();
 @endphp
 
-<body class="{{ $siteBackground->isActive ? 'has-background' : '' }}">
+<body class="{{ $siteBackground->isActive ? 'has-background' : '' }} @yield('body-class')">
     @if ($siteBackground->isActive)
         <div class="site-background {{ $siteBackground->is_fixed ? 'is-fixed' : '' }}" style="{{ $siteBackground->css }}"></div>
     @endif

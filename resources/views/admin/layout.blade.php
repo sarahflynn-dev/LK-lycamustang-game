@@ -4,6 +4,8 @@
     Admin{!! View::hasSection('admin-title') ? ' :: ' . trim(View::getSection('admin-title')) : '' !!}
 @endsection
 
+@section('body-class', 'admin-view')
+
 @section('sidebar')
     @include('admin._sidebar')
 @endsection

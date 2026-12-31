@@ -1371,3 +1371,85 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .patrol-facts i { margin-right: .4rem; }
 .patrol-choices { display: flex; flex-direction: column; gap: .5rem; }
 .patrol-choices .btn { text-align: left; white-space: normal; }
+
+/* ADMIN LISTS ***********************************************************************************/
+
+/* Compact tables and lists on every admin page. Player pages keep their roomier ones */
+.admin-view .main-content .table-sm { font-size: 14px; }
+.admin-view .main-content .table-sm td { padding: .25rem .5rem; }
+.admin-view .main-content .table-sm th { padding: .35rem .5rem; }
+.admin-view .main-content .table-sm td:first-child, .admin-view .main-content .table-sm th:first-child { padding-left: .9rem; }
+.admin-view .main-content .table-sm tbody:first-child > tr:first-child > td { border-top: 0; }
+.admin-view .main-content .table-sm tbody > tr:hover > td, .admin-view .logs-table-body > .logs-table-row:hover { background-color: var(--lw-cream-soft); }
+.admin-view .main-content .table-sm .form-control { font-size: 14px; height: auto; padding: .2rem .75rem; }
+.admin-view .logs-table { font-size: 14px; }
+.admin-view .logs-table .logs-table-header { padding: .1rem .9rem; }
+.admin-view .logs-table .logs-table-body .logs-table-cell { padding: .2rem .3rem; }
+.admin-view .logs-table .logs-table-body .logs-table-cell h6 { font-size: 14px; margin: 0; }
+.admin-view .logs-table-body > .logs-table-row > .row { align-items: center; }
+.admin-view .logs-table .logs-table-header .logs-table-cell { white-space: nowrap; }
+.admin-view .logs-table-body form.d-flex { align-items: center; }
+.admin-view .logs-table-body .form-group { margin-bottom: 0 !important; }
+.admin-view .logs-table-body .form-group.mr-3 { margin-right: .5rem !important; }
+.admin-view .logs-table-body .form-control { font-size: 14px; height: auto; padding: .2rem .75rem; }
+.admin-view .logs-table-body .btn:not(.btn-sm) { font-size: 13px; padding: .15rem .8rem; }
+
+/* Links to edit a row are outlined, so a long list isn't a wall of solid buttons */
+.admin-view .main-content .table-sm td a.btn-primary, .admin-view .logs-table-body a.btn-primary { background-color: transparent; border-color: var(--lw-line); color: var(--lw-rust-dark); font-size: 13px; line-height: 1.4; padding: .1rem .7rem !important; }
+.admin-view .main-content .table-sm td a.btn-primary:hover, .admin-view .main-content .table-sm td a.btn-primary:focus,
+.admin-view .logs-table-body a.btn-primary:hover, .admin-view .logs-table-body a.btn-primary:focus { background-color: var(--lw-rust); border-color: var(--lw-rust); color: #fff; }
+
+/* Some lists give the button a very narrow column */
+.admin-view .logs-table-body a.btn-primary { padding: .1rem .5rem !important; white-space: nowrap; }
+.admin-view .logs-table-body .col-md-1 > .logs-table-cell { padding-left: 0; padding-right: 0; }
+
+/* The drag handle stays quiet until its row is pointed at */
+.admin-view .sortable .handle { color: var(--lw-field-line); cursor: grab; margin-right: .6rem !important; text-decoration: none; }
+.admin-view .sortable .sort-item:hover .handle, .admin-view .sortable .handle:focus { color: var(--lw-rust); }
+.admin-view .sortable .sortable-placeholder { background-color: var(--lw-cream); height: 2rem; }
+
+/* Rows inside another row's place, such as a town in its region. --depth is how many levels down it is */
+.admin-view .nested-name { align-items: center; display: flex; padding-left: calc(var(--depth, 0) * 1.35rem); }
+.admin-view .nested-name > a:last-child { min-width: 0; overflow-wrap: anywhere; }
+.admin-view .nested-row > td:first-child .nested-name::before { border-bottom: 1px solid var(--lw-field-line); border-left: 1px solid var(--lw-field-line); border-radius: 0 0 0 5px; content: ''; flex: none; height: .75rem; margin: -.6rem .5rem 0 -.8rem; width: .6rem; }
+.admin-view .nested-top .nested-name > a:last-child { font-weight: 600; }
+.admin-view .location-parent.is-changed { background-color: var(--lw-cream); border-color: var(--lw-rust); }
+.admin-view .location-parent.is-top { color: #756860; }
+/* On phones, each location's parent menu goes under its name */
+@media (max-width: 575.98px) {
+    .admin-view .nested-name { padding-left: calc(var(--depth, 0) * .8rem); }
+    .admin-view .nested-list thead { display: none; }
+    .admin-view .nested-list tr { border-bottom: 1px solid var(--lw-line); display: grid; grid-template-columns: 1fr auto; padding: .3rem 0; }
+    .admin-view .main-content .nested-list td { border: 0; }
+    .admin-view .nested-list td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ENCYCLOPEDIA ENTRIES **************************************************************************/
+
+/* Flora and Fauna pages: the article, with a box of facts beside it */
+.wiki-title { border-bottom: 1px solid var(--lw-line); margin-bottom: 1.25rem; padding-bottom: .75rem; }
+.wiki-title h1 { margin-bottom: .2rem; overflow-wrap: anywhere; }
+.wiki-scientific { color: #756860; font-size: 1.05rem; font-style: italic; }
+.wiki-entry { align-items: start; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr) 230px; }
+.wiki-entry .card { margin: 0; }
+.wiki-main > section { margin-top: 1.5rem; }
+.wiki-main h2 { font-size: 1.15rem; }
+.wiki-main article h2 { border-bottom: 1px solid var(--lw-line); margin-bottom: .75rem; padding-bottom: .4rem; }
+.wiki-main .world-entry-text { line-height: 1.65; overflow-wrap: anywhere; }
+.wiki-main .world-entry-text > :last-child { margin-bottom: 0; }
+.wiki-main .world-entry-text img { height: auto; max-width: 100%; }
+.wiki-lead { font-size: 1.05rem; font-weight: 600; margin-bottom: 1.25rem; }
+.wiki-lead:last-child { margin-bottom: 0; }
+.wiki-related { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.wiki-related .card-body { padding: .75rem 1rem; }
+.wiki-related h3 { border-bottom: 1px solid var(--lw-line); font-size: .95rem; margin-bottom: .5rem; padding-bottom: .4rem; }
+.wiki-related h3 i { color: var(--lw-rust); }
+.wiki-facts { overflow: hidden; }
+.wiki-facts-title { background-color: var(--lw-brown); color: var(--lw-cream); font-weight: 600; overflow-wrap: anywhere; padding: .6rem 1rem; text-align: center; }
+.wiki-facts img { display: block; max-height: 320px; object-fit: contain; padding: .75rem .75rem 0; width: 100%; }
+.wiki-facts dl { margin: 0; padding: .35rem 1rem; }
+.wiki-facts dl > div { padding: .5rem 0; }
+.wiki-facts dl > div + div { border-top: 1px solid var(--lw-line); }
+.wiki-facts dt { color: #756860; font-size: 12px; font-weight: 600; }
+.wiki-facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 767.98px) { .wiki-entry { grid-template-columns: minmax(0, 1fr); } .wiki-facts { order: -1; } }

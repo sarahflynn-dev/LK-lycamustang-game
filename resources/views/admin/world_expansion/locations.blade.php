@@ -14,7 +14,7 @@
 <h1>Locations</h1>
 
 <p class="mb-0" style="clear:both;">Locations are specific areas of your world. <strong>eg. Canada, Europe, Las Vegas.</strong></p>
-<p>The sorting order reflects the order in which the locations will be listed on the location index. A location's parent is the place it's inside, such as Canada for Ontario.</p>
+<p>The sorting order reflects the order in which the locations will be listed on the location index. A location's parent is the place it's inside, such as Canada for Ontario. Locations are listed under their parents, so drag to reorder, and use the Parent menu to move one somewhere else.</p>
 
 
 @if(!count($types))
@@ -25,7 +25,7 @@
     <p>No locations found.</p>
 @else
     {!! Form::open(['url' => 'admin/world/locations/update', 'id' => 'locationsForm', 'autocomplete' => 'off']) !!}
-    <table class="table table-sm type-table">
+    <table class="table table-sm type-table nested-list">
         <thead>
             <tr>
                 <th>Location</th>
@@ -35,10 +35,12 @@
         </thead>
         <tbody id="sortable" class="sortable">
             @foreach($locations as $location)
-                <tr class="sort-item" data-id="{{ $location->id }}">
+                <tr class="sort-item" data-id="{{ $location->id }}" data-parent="{{ $location->parent_id }}">
                     <td>
+                        <div class="nested-name">
                         <a class="fas fa-arrows-alt-v handle mr-3" href="#"></a>
-                        <a href={!! $location->url !!} @if($location->thumb_extension) data-toggle="tooltip" title="<img src='{{$location->thumbUrl}}' style='max-width:100px;' class='my-1'/><br> {{ucfirst($location->style)}} " @endif />{!! $location->name !!}</a>
+                        <a href={!! $location->url !!} @if($location->thumb_extension) data-toggle="tooltip" title="<img src='{{$location->thumbUrl}}' style='max-width:100px;' class='my-1'/><br> {{ucfirst($location->style)}} " @endif />{{ $location->name }}</a>
+                        </div>
                     </td>
                     <td>
                         {{-- The script below adds the other locations, and only sends the parents that were changed --}}
@@ -79,13 +81,33 @@ $( document ).ready(function() {
         items: '.sort-item',
         handle: ".handle",
         placeholder: "sortable-placeholder",
-        stop: function( event, ui ) {
-            $('#sortableOrder').val($(this).sortable("toArray", {attribute:"data-id"}));
-        },
-        create: function() {
-            $('#sortableOrder').val($(this).sortable("toArray", {attribute:"data-id"}));
-        }
+        stop: nest,
+        create: nest
     });
+
+    // List each location under its parent and indent it, keeping the order within each parent.
+    // Dragging a location brings everything inside it along
+    function nest() {
+        var $list = $('#sortable');
+        var rows = $list.children('.sort-item').get();
+        var ids = rows.map(function(row) { return row.dataset.id; });
+        var placed = {};
+
+        function place(row, depth) {
+            if (placed[row.dataset.id]) return;
+            placed[row.dataset.id] = true;
+            row.style.setProperty('--depth', Math.min(depth, 6));
+            $(row).toggleClass('nested-row', depth > 0).toggleClass('nested-top', depth === 0).appendTo($list);
+            rows.forEach(function(child) {
+                if (child.dataset.parent === row.dataset.id) place(child, depth + 1);
+            });
+        }
+        rows.forEach(function(row) {
+            if (ids.indexOf(row.dataset.parent) < 0) place(row, 0);
+        });
+        rows.forEach(function(row) { place(row, 0); });
+        $('#sortableOrder').val($list.children('.sort-item').map(function() { return this.dataset.id; }).get().join(','));
+    }
     $( "#sortable .handle" ).disableSelection();
 
     // Fill each parent menu with every other location
@@ -101,7 +123,8 @@ $( document ).ready(function() {
         $(select).on('change', function() {
             if (select.value === saved) select.removeAttribute('name');
             else select.name = 'parents[' + select.dataset.id + ']';
-        });
+            $(select).toggleClass('is-changed', select.value !== saved).toggleClass('is-top', !select.value);
+        }).toggleClass('is-top', !saved);
     });
 });
 </script>
