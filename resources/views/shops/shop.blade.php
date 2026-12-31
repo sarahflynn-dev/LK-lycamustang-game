@@ -16,7 +16,7 @@
         @if ($shop->has_image)
             <img src="{{ $shop->shopImageUrl }}" style="max-width:100%" alt="{{ $shop->name }}" />
         @endif
-        <p>{!! $shop->parsed_description !!}</p>
+        <div class="world-entry-text">{!! $shop->parsed_description !!}</div>
     </div>
 
     @foreach ($items as $categoryId => $categoryItems)

@@ -97,7 +97,7 @@
 
 @if (isset($user->profile->parsed_text))
     <div class="card mb-3" style="clear:both;">
-        <div class="card-body">
+        <div class="card-body world-entry-text">
             {!! $user->profile->parsed_text !!}
         </div>
     </div>

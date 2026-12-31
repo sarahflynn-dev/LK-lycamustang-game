@@ -1201,7 +1201,18 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 
 /* Text from the page editor (.parsed-text): info pages, news, trait descriptions and so on.
    Cards are one piece, with a dark brown title band running edge to edge across the top. */
-.site-page-content { font-size: 15px; line-height: 1.7; }
+.site-page-content { font-size: 15px; }
+/* Close line and paragraph spacing. Descriptions in the encyclopedia use .world-entry-text */
+.parsed-text, .world-entry-text { line-height: 1.45; }
+.parsed-text p, .world-entry-text p, .parsed-text ul, .world-entry-text ul, .parsed-text ol, .world-entry-text ol { margin-bottom: .65rem; }
+.parsed-text li > ul, .world-entry-text li > ul, .parsed-text li > ol, .world-entry-text li > ol { margin-bottom: 0; }
+.parsed-text hr, .world-entry-text hr { margin-bottom: .75rem; margin-top: .75rem; }
+
+/* Subtext: smaller, softer text, such as a note under a title or a picture. It sits close to what it follows */
+.subtext { color: #6f625b; font-size: .85em; line-height: 1.35; }
+.card-header .subtext { color: inherit; font-weight: 400; opacity: .8; }
+.parsed-text :is(p, h1, h2, h3, h4, h5):has(+ .subtext), .world-entry-text :is(p, h1, h2, h3, h4, h5):has(+ .subtext) { margin-bottom: .1rem; }
+
 .parsed-text .container, .parsed-text .container-fluid { max-width: none; padding-left: 0; padding-right: 0; }
 
 .parsed-text .card { background-color: var(--lw-cream-soft); border-color: var(--lw-line); border-radius: 18px; overflow: hidden; }
@@ -1237,7 +1248,7 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .parsed-text h4 { font-size: 1.15rem; }
 .parsed-text .card-body > * + h3, .parsed-text .card-body > * + h4, .parsed-text .card-body > * + h5 { margin-top: 1.25rem; }
 .parsed-text ul:not([class]), .parsed-text ol:not([class]) { padding-left: 1.35rem; }
-.parsed-text ul:not([class]) > li, .parsed-text ol:not([class]) > li { margin-bottom: .45rem; }
+.parsed-text ul:not([class]) > li, .parsed-text ol:not([class]) > li { margin-bottom: .2rem; }
 .parsed-text ul:not([class]) > li:last-child, .parsed-text ol:not([class]) > li:last-child, .parsed-text li > p { margin-bottom: 0; }
 .parsed-text li::marker { color: var(--lw-rust); }
 
@@ -1256,7 +1267,6 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 @media (max-width: 767.98px) {
     .has-background main.container-fluid > .row > .main-content { padding: 16px 14px; }
 
-    .site-page-content { line-height: 1.6; }
     .parsed-text .card-body { padding: .85rem .9rem; }
     .parsed-text .card > .card-header:first-child { padding-left: .9rem; padding-right: .9rem; }
     .parsed-text .card .card > .card-header:first-child { padding-left: .85rem; padding-right: .85rem; }
@@ -1435,7 +1445,7 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .wiki-main > section { margin-top: 1.5rem; }
 .wiki-main h2 { font-size: 1.15rem; }
 .wiki-main article h2 { border-bottom: 1px solid var(--lw-line); margin-bottom: .75rem; padding-bottom: .4rem; }
-.wiki-main .world-entry-text { line-height: 1.65; overflow-wrap: anywhere; }
+.wiki-main .world-entry-text { overflow-wrap: anywhere; }
 .wiki-main .world-entry-text > :last-child { margin-bottom: 0; }
 .wiki-main .world-entry-text img { height: auto; max-width: 100%; }
 .wiki-lead { font-size: 1.05rem; font-weight: 600; margin-bottom: 1.25rem; }
@@ -1463,7 +1473,7 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .wiki-list .card-body { display: flex; gap: 1rem; padding: 1rem 1.15rem; }
 .wiki-list .card-body img { border-radius: 8px; height: 72px; object-fit: cover; width: 72px; }
 .wiki-list-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.wiki-list-text p { line-height: 1.55; margin-bottom: .75rem; overflow-wrap: break-word; }
+.wiki-list-text p { line-height: 1.45; margin-bottom: .75rem; overflow-wrap: break-word; }
 .wiki-list-source { color: #756860; font-size: 13px; margin-top: auto; }
 @media (max-width: 767.98px) { .wiki-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
@@ -1477,7 +1487,7 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .place-list .card-header h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
 .place-list .card-body { display: flex; flex-direction: column; gap: .75rem; padding: .9rem 1.15rem 1rem; }
 .place-list p, .place-list dl, .place-list dd { margin: 0; overflow-wrap: break-word; }
-.place-list p { line-height: 1.55; }
+.place-list p { line-height: 1.45; }
 .place-where { display: flex; flex-direction: column; font-size: 13px; gap: .15rem; }
 .place-where i, .place-notes i { color: var(--lw-rust); }
 .place-list dl { border-top: 1px solid var(--lw-line); font-size: 13px; padding-top: .65rem; }
