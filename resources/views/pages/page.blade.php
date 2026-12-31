@@ -4,6 +4,10 @@
     {{ $page->title }}
 @endsection
 
+@section('sidebar')
+    @include('world._sidebar')
+@endsection
+
 @section('content')
     <x-admin-edit title="Page" :object="$page" />
     {!! breadcrumbs([$page->title => $page->url]) !!}
