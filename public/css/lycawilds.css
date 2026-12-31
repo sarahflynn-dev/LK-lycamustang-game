@@ -1467,6 +1467,24 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .wiki-list-source { color: #756860; font-size: 13px; margin-top: auto; }
 @media (max-width: 767.98px) { .wiki-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
+/* Location list: like Flora and Fauna, but led by a wide picture of the place */
+.place-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.place-list .card { border-radius: var(--lw-radius-sm); margin: 0; overflow: hidden; }
+.place-picture { align-items: center; aspect-ratio: 16 / 9; background-color: rgba(62, 54, 50, .08); color: var(--lw-brown); display: flex; justify-content: center; overflow: hidden; }
+.place-picture img { height: 100%; object-fit: cover; width: 100%; }
+.place-picture i { font-size: 2rem; opacity: .3; }
+.place-list .card-header, .place-list .card-header:first-child { border: 0; border-radius: 0; margin: 0; padding: .6rem 1.15rem; }
+.place-list .card-header h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
+.place-list .card-body { display: flex; flex-direction: column; gap: .75rem; padding: .9rem 1.15rem 1rem; }
+.place-list p, .place-list dl, .place-list dd { margin: 0; overflow-wrap: break-word; }
+.place-list p { line-height: 1.55; }
+.place-where { display: flex; flex-direction: column; font-size: 13px; gap: .15rem; }
+.place-where i, .place-notes i { color: var(--lw-rust); }
+.place-list dl { border-top: 1px solid var(--lw-line); font-size: 13px; padding-top: .65rem; }
+.place-list dl > div + div { margin-top: .4rem; }
+.place-list dt { color: #756860; font-size: 12px; font-weight: 600; }
+.place-notes { border-top: 1px solid var(--lw-line); color: #756860; display: flex; flex-wrap: wrap; font-size: 13px; gap: .15rem .9rem; margin-top: auto; padding-top: .65rem; }
+
 /* SALES *****************************************************************************************/
 
 /* Who's selling and how to pay, above the text of a sales post */
