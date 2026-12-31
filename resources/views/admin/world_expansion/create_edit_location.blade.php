@@ -74,7 +74,7 @@
                 <a href="{{$location->thumbUrl}}"  data-lightbox="entry" data-title="{{ $location->name }}"><img src="{{$location->thumbUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Thumbnail Image (Optional)') !!} {!! add_help('This thumbnail is used on the location index.') !!}
-            <div>{!! Form::file('image_th') !!}</div>
+            <div>{!! Form::file('image_th', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: 200x200</div>
             @if(isset($location->thumb_extension))
                 <div class="form-check">
@@ -88,7 +88,7 @@
                 <a href="{{$location->imageUrl}}"  data-lightbox="entry" data-title="{{ $location->name }}"><img src="{{$location->imageUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('location Image (Optional)') !!} {!! add_help('This image is used on the location page as a header.') !!}
-            <div>{!! Form::file('image') !!}</div>
+            <div>{!! Form::file('image', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: None (Choose a standard size for all location header images.)</div>
             @if(isset($location->image_extension))
                 <div class="form-check">

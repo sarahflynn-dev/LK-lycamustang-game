@@ -22,7 +22,7 @@
         {!! Form::open(['url' => 'account/avatar', 'files' => true]) !!}
         <div class="custom-file mb-1">
             {!! Form::label('avatar', 'Update Profile Image', ['class' => 'custom-file-label']) !!}
-            {!! Form::file('avatar', ['class' => 'custom-file-input']) !!}
+            {!! Form::file('avatar', ['data-crop', 'class' => 'custom-file-input']) !!}
         </div>
         <div class="text-right">
             {!! Form::submit('Edit', ['class' => 'btn btn-primary']) !!}

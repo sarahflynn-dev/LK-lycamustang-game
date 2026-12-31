@@ -37,7 +37,7 @@
             <img src="{{ $daily->dailyImageUrl }}" class="mw-100 float-left mr-3" style="max-height: 100px;" alt="">
         @endif
         {!! Form::label('image', ucfirst(__('dailies.daily')) . ' Image (Optional)') !!} {!! add_help('Shown on the ' . __('dailies.dailies') . ' index and at the top of this ' . __('dailies.daily') . '\'s page.') !!}
-        <div>{!! Form::file('image') !!}</div>
+        <div>{!! Form::file('image', ['data-crop']) !!}</div>
         <div class="text-muted small">PNG. Use the same size for all {{ __('dailies.dailies') }}.</div>
         @if ($daily->has_image)
             <div class="form-check">
@@ -51,7 +51,7 @@
             <img src="{{ $daily->buttonImageUrl }}" class="mw-100 float-left mr-3" style="max-height: 100px;" alt="">
         @endif
         {!! Form::label('button_image', 'Button Image (Optional)') !!} {!! add_help('Used in place of the plain "Collect Reward" button.') !!}
-        <div>{!! Form::file('button_image') !!}</div>
+        <div>{!! Form::file('button_image', ['data-crop']) !!}</div>
         <div class="text-muted small">PNG, around 200×200px.</div>
         @if ($daily->has_button_image)
             <div class="form-check">

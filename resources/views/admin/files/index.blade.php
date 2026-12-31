@@ -180,7 +180,7 @@
                         <div class="d-flex mb-2">
                             <div class="custom-file">
                                 {!! Form::label('files[]', 'No file selected.', ['class' => 'custom-file-label']) !!}
-                                {!! Form::file('files[]', ['class' => 'custom-file-input']) !!}
+                                {!! Form::file('files[]', ['data-crop', 'class' => 'custom-file-input']) !!}
                             </div>
                         </div>
                     </div>
@@ -194,7 +194,7 @@
                     {!! Form::close() !!}
                     <div class="file-row custom-file hide mb-2">
                         {!! Form::label('files[]', 'No file selected.', ['class' => 'custom-file-label']) !!}
-                        {!! Form::file('files[]', ['class' => 'custom-file-input']) !!}
+                        {!! Form::file('files[]', ['data-crop', 'class' => 'custom-file-input']) !!}
                     </div>
                 </div>
             </div>

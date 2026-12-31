@@ -47,7 +47,7 @@
                 <a href="{{$flora->thumbUrl}}"  data-lightbox="entry" data-title="{{ $flora->name }}"><img src="{{$flora->thumbUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Thumbnail Image (Optional)') !!} {!! add_help('This thumbnail is used on the flora index.') !!}
-            <div>{!! Form::file('image_th') !!}</div>
+            <div>{!! Form::file('image_th', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: 200x200</div>
             @if(isset($flora->thumb_extension))
                 <div class="form-check">
@@ -61,7 +61,7 @@
                 <a href="{{$flora->imageUrl}}"  data-lightbox="entry" data-title="{{ $flora->name }}"><img src="{{$flora->imageUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Flora Image (Optional)') !!} {!! add_help('This image is used on the flora page as a header.') !!}
-            <div>{!! Form::file('image') !!}</div>
+            <div>{!! Form::file('image', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: None (Choose a standard size for all flora header images.)</div>
             @if(isset($flora->image_extension))
                 <div class="form-check">

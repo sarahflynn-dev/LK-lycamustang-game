@@ -60,7 +60,7 @@
                 <a href="{{$figure->thumbUrl}}"  data-lightbox="entry" data-title="{{ $figure->name }}"><img src="{{$figure->thumbUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Thumbnail Image (Optional)') !!} {!! add_help('This thumbnail is used on the figure index.') !!}
-            <div>{!! Form::file('image_th') !!}</div>
+            <div>{!! Form::file('image_th', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: 200x200</div>
             @if(isset($figure->thumb_extension))
                 <div class="form-check">
@@ -74,7 +74,7 @@
                 <a href="{{$figure->imageUrl}}"  data-lightbox="entry" data-title="{{ $figure->name }}"><img src="{{$figure->imageUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Figure Image (Optional)') !!} {!! add_help('This image is used on the figure page as a header.') !!}
-            <div>{!! Form::file('image') !!}</div>
+            <div>{!! Form::file('image', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: None (Choose a standard size for all figure header images.)</div>
             @if(isset($figure->image_extension))
                 <div class="form-check">

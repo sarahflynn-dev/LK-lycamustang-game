@@ -37,7 +37,7 @@
                 {!! Form::label('Icon Image (Optional)') !!} {!! add_help('This will be used to denote the currency. If not provided, the abbreviation will be used.') !!}
                 <div class="custom-file">
                     {!! Form::label('icon', 'Choose icon file...', ['class' => 'custom-file-label']) !!}
-                    {!! Form::file('icon', ['class' => 'custom-file-input']) !!}
+                    {!! Form::file('icon', ['data-crop', 'class' => 'custom-file-input']) !!}
                 </div>
                 <div class="text-muted">Recommended height: 16px</div>
                 @if ($currency->has_icon)
@@ -53,7 +53,7 @@
                 {!! Form::label('World Page Image (Optional)') !!} {!! add_help('This image is used only on the world information pages.') !!}
                 <div class="custom-file">
                     {!! Form::label('image', 'Choose file...', ['class' => 'custom-file-label']) !!}
-                    {!! Form::file('image', ['class' => 'custom-file-input']) !!}
+                    {!! Form::file('image', ['data-crop', 'class' => 'custom-file-input']) !!}
                 </div>
                 <div class="text-muted">Recommended size: 200px x 200px</div>
                 @if ($currency->has_image)

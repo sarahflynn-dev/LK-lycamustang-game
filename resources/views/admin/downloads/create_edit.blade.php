@@ -50,7 +50,7 @@
             <div class="download-preview-current mb-2"><img src="{{ $download->previewUrl }}" alt="Current preview" /></div>
         @endif
         {!! Form::label('preview', $download->previewUrl ? 'Replace Preview' : 'Preview Picture') !!}
-        <div>{!! Form::file('preview', ['id' => 'preview', 'accept' => '.png,.jpg,.jpeg,.gif,.webp']) !!}</div>
+        <div>{!! Form::file('preview', ['data-crop', 'id' => 'preview', 'accept' => '.png,.jpg,.jpeg,.gif,.webp']) !!}</div>
         <div class="text-muted small mt-1">PNG, JPG, GIF or WEBP. Everyone can see and save this picture, so consider a small or watermarked one.</div>
     </div>
 

@@ -33,7 +33,7 @@
                 <img src="{{ $url }}" class="mw-100 float-left mr-3" style="max-height: 100px; max-width: 100px;" alt="">
             @endif
             {!! Form::label($field, $label) !!}
-            <div>{!! Form::file($field) !!}</div>
+            <div>{!! Form::file($field, ['data-crop']) !!}</div>
             <div class="text-muted small">{{ $hint }}</div>
             @if ($url)
                 <div class="form-check">

@@ -36,7 +36,7 @@
         {!! Form::label('World Page Image (Optional)') !!} {!! add_help('This image is used only on the world information pages.') !!}
         <div class="custom-file">
             {!! Form::label('image', 'Choose file...', ['class' => 'custom-file-label']) !!}
-            {!! Form::file('image', ['class' => 'custom-file-input']) !!}
+            {!! Form::file('image', ['data-crop', 'class' => 'custom-file-input']) !!}
         </div>
         <div class="text-muted">Recommended size: 200px x 200px</div>
         @if ($rarity->has_image)
@@ -54,7 +54,7 @@
         @endif
         <div class="custom-file">
             {!! Form::label('icon', 'Choose file...', ['class' => 'custom-file-label']) !!}
-            {!! Form::file('icon', ['class' => 'custom-file-input', 'accept' => 'image/png']) !!}
+            {!! Form::file('icon', ['data-crop', 'class' => 'custom-file-input', 'accept' => 'image/png']) !!}
         </div>
         <div class="text-muted">PNG. Shown at the height of the text, so a square of about 32px works well.</div>
         @if ($rarity->has_icon)

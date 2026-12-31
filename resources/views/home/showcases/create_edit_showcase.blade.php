@@ -32,7 +32,7 @@
             <img src="{{ $showcase->showcaseImageUrl }}" class="float-left mr-3 mb-2" style="max-width: 100px; max-height: 100px;" alt="">
         @endif
         {!! Form::label('image', 'Image (Optional)') !!} {!! add_help('Shown in the list of ' . __('showcase.showcases') . ' and at the top of this one.') !!}
-        <div>{!! Form::file('image') !!}</div>
+        <div>{!! Form::file('image', ['data-crop']) !!}</div>
         <div class="text-muted small">PNG, JPG, GIF or WebP, up to 2 MB.</div>
         @if ($showcase->has_image)
             <div class="form-check">

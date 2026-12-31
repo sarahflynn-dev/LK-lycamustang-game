@@ -37,7 +37,7 @@
         <a href="{{$type->thumbUrl}}"  data-lightbox="entry" data-title="{{ $type->name }}"><img src="{{$type->thumbUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
     @endif
     {!! Form::label('Thumbnail Image (Optional)') !!} {!! add_help('This thumbnail is used on the faction type index.') !!}
-    <div>{!! Form::file('image_th') !!}</div>
+    <div>{!! Form::file('image_th', ['data-crop']) !!}</div>
     <div class="text-muted">Recommended size: 200x200</div>
     @if(isset($type->thumb_extension))
         <div class="form-check">
@@ -51,7 +51,7 @@
         <a href="{{$type->imageUrl}}"  data-lightbox="entry" data-title="{{ $type->name }}"><img src="{{$type->imageUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
     @endif
     {!! Form::label('Faction Type Image (Optional)') !!} {!! add_help('This image is used on the faction type page as a header.') !!}
-    <div>{!! Form::file('image') !!}</div>
+    <div>{!! Form::file('image', ['data-crop']) !!}</div>
     <div class="text-muted">Recommended size: None (Choose a standard size for all faction type header images.)</div>
     @if(isset($type->image_extension))
         <div class="form-check">

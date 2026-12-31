@@ -1466,3 +1466,15 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .wiki-list-text p { line-height: 1.55; margin-bottom: .75rem; overflow-wrap: break-word; }
 .wiki-list-source { color: #756860; font-size: 13px; margin-top: auto; }
 @media (max-width: 767.98px) { .wiki-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* IMAGE CROPPER *********************************************************************************/
+
+/* The preview and buttons under an image upload, once a picture is chosen */
+.crop-row { align-items: center; display: flex; flex-wrap: wrap; gap: .6rem; margin: .5rem 0; }
+.crop-row img, .crop-area .cr-boundary { background: repeating-conic-gradient(#e4dccf 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.crop-row img { border: 1px solid var(--lw-line); border-radius: 8px; height: 56px; object-fit: contain; width: 56px; }
+/* Above any other box it's opened from */
+.crop-modal { z-index: 1060; }
+.crop-area .cr-boundary { border-radius: var(--lw-radius-sm); }
+.crop-area .cr-slider-wrap { margin: 1rem auto; }
+.crop-buttons { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; }

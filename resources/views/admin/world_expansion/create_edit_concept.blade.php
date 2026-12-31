@@ -45,7 +45,7 @@
                 <a href="{{$concept->thumbUrl}}"  data-lightbox="entry" data-title="{{ $concept->name }}"><img src="{{$concept->thumbUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Thumbnail Image (Optional)') !!} {!! add_help('This thumbnail is used on the concept index.') !!}
-            <div>{!! Form::file('image_th') !!}</div>
+            <div>{!! Form::file('image_th', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: 200x200</div>
             @if(isset($concept->thumb_extension))
                 <div class="form-check">
@@ -59,7 +59,7 @@
                 <a href="{{$concept->imageUrl}}"  data-lightbox="entry" data-title="{{ $concept->name }}"><img src="{{$concept->imageUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Event Image (Optional)') !!} {!! add_help('This image is used on the concept page as a header.') !!}
-            <div>{!! Form::file('image') !!}</div>
+            <div>{!! Form::file('image', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: None (Choose a standard size for all concept header images.)</div>
             @if(isset($concept->image_extension))
                 <div class="form-check">

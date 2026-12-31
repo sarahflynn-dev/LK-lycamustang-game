@@ -34,7 +34,7 @@
                         <div class="d-flex">
                             <div class="custom-file">
                                 {!! Form::label('file', 'Choose file...', ['class' => 'custom-file-label']) !!}
-                                {!! Form::file('file', ['class' => 'custom-file-input']) !!}
+                                {!! Form::file('file', ['data-crop', 'class' => 'custom-file-input']) !!}
                             </div>
                             {!! Form::submit('Upload', ['class' => 'ml-1 btn btn-primary']) !!}
                         </div>

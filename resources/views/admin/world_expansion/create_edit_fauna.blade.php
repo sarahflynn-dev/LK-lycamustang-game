@@ -49,7 +49,7 @@
                 <a href="{{$fauna->thumbUrl}}"  data-lightbox="entry" data-title="{{ $fauna->name }}"><img src="{{$fauna->thumbUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Thumbnail Image (Optional)') !!} {!! add_help('This thumbnail is used on the fauna index.') !!}
-            <div>{!! Form::file('image_th') !!}</div>
+            <div>{!! Form::file('image_th', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: 200x200</div>
             @if(isset($fauna->thumb_extension))
                 <div class="form-check">
@@ -63,7 +63,7 @@
                 <a href="{{$fauna->imageUrl}}"  data-lightbox="entry" data-title="{{ $fauna->name }}"><img src="{{$fauna->imageUrl}}" class="mw-100 float-left mr-3" style="max-height:125px"></a>
             @endif
             {!! Form::label('Fauna Image (Optional)') !!} {!! add_help('This image is used on the fauna page as a header.') !!}
-            <div>{!! Form::file('image') !!}</div>
+            <div>{!! Form::file('image', ['data-crop']) !!}</div>
             <div class="text-muted">Recommended size: None (Choose a standard size for all fauna header images.)</div>
             @if(isset($fauna->image_extension))
                 <div class="form-check">

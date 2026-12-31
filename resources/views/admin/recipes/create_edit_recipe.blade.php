@@ -30,7 +30,7 @@
         @endif
         <div class="custom-file">
             {!! Form::label('image', 'Choose file...', ['class' => 'custom-file-label']) !!}
-            {!! Form::file('image', ['class' => 'custom-file-input', 'accept' => 'image/png']) !!}
+            {!! Form::file('image', ['data-crop', 'class' => 'custom-file-input', 'accept' => 'image/png']) !!}
         </div>
         <div class="text-muted">PNG, up to 2 MB. Shown at up to 150px wide.</div>
         @if ($recipe->has_image)
