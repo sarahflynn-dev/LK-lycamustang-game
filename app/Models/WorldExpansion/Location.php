@@ -36,7 +36,7 @@ class Location extends Model {
      * @var array
      */
     public static $createRules = [
-        'name'        => 'required|unique:locations|between:3,25',
+        'name'        => 'required|unique:locations|between:3,100',
         'description' => 'nullable',
         'summary'     => 'nullable|max:300',
         'image'       => 'mimes:png,gif,jpg,jpeg',
@@ -49,7 +49,7 @@ class Location extends Model {
      * @var array
      */
     public static $updateRules = [
-        'name'        => 'required|between:3,25',
+        'name'        => 'required|between:3,100',
         'description' => 'nullable',
         'summary'     => 'nullable|max:300',
         'image'       => 'mimes:png,gif,jpg,jpeg',
