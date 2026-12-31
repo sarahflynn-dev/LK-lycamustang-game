@@ -29,7 +29,7 @@
                     <li><a href="{{ url('info/breeding') }}">How To Breed</a></li>
                     <li><a href="{{ url('info/missions') }}">Missions Guide</a></li>
                     <li><a href="{{ url('info/facilities') }}">Herds & Facilities</a></li>
-                    <li><a href="{{ url('info/storyline-guide') }}">Story Mode</a> </li>
+                    <li><a href="{{ url('story') }}">Story Mode</a> </li>
                 </ul>
 
             </div>

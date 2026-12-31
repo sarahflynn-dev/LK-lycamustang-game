@@ -41,8 +41,8 @@
             <section class="dashboard-section">
                 <div class="d-flex align-items-baseline justify-content-between">
                     <h2>Waiting for review</h2>
-                    @if ($waitingQueues->count() > 1)
-                        <span class="text-muted">Oldest first</span>
+                    @if ($waitingTotal)
+                        <a href="{{ url('admin/queue') }}" class="font-weight-bold">See everything</a>
                     @endif
                 </div>
                 @if ($queues->isEmpty())

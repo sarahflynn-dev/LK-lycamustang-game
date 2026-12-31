@@ -10,6 +10,9 @@
         @if ($showRaffles)
             var $raffleSelect = $('#lootRowData').find('.raffle-select');
         @endif
+        @if ($showGenos ?? false)
+            var $genoSelect = $('#lootRowData').find('.geno-select');
+        @endif
         @if ($showRecipes ?? false)
             var $recipeSelect = $('#lootRowData').find('.recipe-select');
         @endif
@@ -38,6 +41,9 @@
             @if ($showRaffles)
                 else if (val == 'Raffle') $clone = $raffleSelect.clone();
             @endif
+            @if ($showGenos ?? false)
+                else if (val == 'Geno') $clone = $genoSelect.clone();
+            @endif
             @if ($showRecipes ?? false)
                 else if (val == 'Recipe') $clone = $recipeSelect.clone();
             @endif
@@ -59,6 +65,9 @@
                 @endif
                 @if ($showRaffles)
                     else if (val == 'Raffle') $clone = $raffleSelect.clone();
+                @endif
+                @if ($showGenos ?? false)
+                    else if (val == 'Geno') $clone = $genoSelect.clone();
                 @endif
                 @if ($showRecipes ?? false)
                     else if (val == 'Recipe') $clone = $recipeSelect.clone();

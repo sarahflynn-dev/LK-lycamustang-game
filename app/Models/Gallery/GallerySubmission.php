@@ -305,9 +305,22 @@ class GallerySubmission extends Model {
     }
 
     /**
-     * Scope a query to the pieces a user can link to claim a caught sighting: pieces they submitted to the
-     * gallery chosen on Admin > Sightings, not rejected, and never linked to a claim before (even a rejected
-     * one, or one for a sighting that was since deleted).
+     * Scope a query to only include submissions a user can enter for a mission: their own, or ones they're credited on.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param User                                  $user
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeEntryChoices($query, $user) {
+        return $query->whereIn('status', ['Pending', 'Accepted'])->where('is_visible', 1)->where(function ($query) use ($user) {
+            $query->userSubmissions($user);
+        });
+    }
+
+    /**
+     * Scope a query to only include submissions a user can link to claim a caught sighting: their own pieces in the
+     * gallery staff chose, that haven't been used for a claim.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query
      * @param User                                  $user

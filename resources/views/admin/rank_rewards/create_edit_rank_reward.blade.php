@@ -46,7 +46,7 @@
 
     <h3>Rewards</h3>
     <p>Every member of the rank gets these each time. Loot tables are rolled separately for each member.</p>
-    @include('widgets._loot_select', ['loots' => $rankReward->rewards, 'showLootTables' => true, 'showRaffles' => true])
+    @include('widgets._loot_select', ['loots' => $rankReward->rewards, 'showLootTables' => true, 'showRaffles' => true, 'showGenos' => true])
 
     <div class="text-right">
         {!! Form::submit($rankReward->id ? 'Save' : 'Create', ['class' => 'btn btn-primary']) !!}
@@ -54,12 +54,12 @@
 
     {!! Form::close() !!}
 
-    @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => true])
+    @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => true, 'showGenos' => true])
 @endsection
 
 @section('scripts')
     @parent
-    @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true])
+    @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true, 'showGenos' => true])
     <script>
         $(document).ready(function() {
             $('.delete-rank-reward-button').on('click', function(e) {

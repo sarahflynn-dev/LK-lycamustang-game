@@ -29,7 +29,7 @@
 
     <h3>Rewards</h3>
     <p>Each player gets these once, the first time they reach this ending.</p>
-    @include('widgets._loot_select', ['loots' => $ending->rewards, 'showLootTables' => true, 'showRaffles' => false])
+    @include('widgets._loot_select', ['loots' => $ending->rewards, 'showLootTables' => true, 'showRaffles' => false, 'showGenos' => true])
     <div class="text-right mb-4">{!! Form::submit('Save', ['class' => 'btn btn-primary']) !!}</div>
     {!! Form::close() !!}
 
@@ -37,10 +37,10 @@
     {!! Form::submit('Delete Ending', ['class' => 'btn btn-danger']) !!}
     {!! Form::close() !!}
 
-    @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => false])
+    @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => false, 'showGenos' => true])
 @endsection
 
 @section('scripts')
     @parent
-    @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => false])
+    @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => false, 'showGenos' => true])
 @endsection

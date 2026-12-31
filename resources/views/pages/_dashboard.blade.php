@@ -4,6 +4,9 @@
 @endphp
 <div class="row dashboard">
     <div class="col-xl-7 mb-4">
+        @if ($dashboard['steps'])
+            @include('pages._getting_started', ['steps' => $dashboard['steps']])
+        @endif
         {{-- Mustangs, characters and transfers --}}
         <section class="dashboard-section">
             <div class="dashboard-section-head">

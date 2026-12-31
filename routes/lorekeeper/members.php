@@ -20,6 +20,8 @@ Route::group(['prefix' => 'notifications', 'namespace' => 'Users'], function () 
     Route::post('clear/{type}', 'AccountController@postClearNotifications');
 });
 
+Route::post('getting-started/hide', 'Users\AccountController@postHideGettingStarted');
+
 Route::group(['prefix' => 'account', 'namespace' => 'Users'], function () {
     Route::get('settings', 'AccountController@getSettings');
     Route::post('world', 'AccountController@postWorld');
@@ -37,6 +39,7 @@ Route::group(['prefix' => 'account', 'namespace' => 'Users'], function () {
     Route::post('remove-alias/{id}', 'AccountController@postRemoveAlias');
     Route::post('dob', 'AccountController@postBirthday');
     Route::post('likes', 'AccountController@postAllowLikes');
+    Route::post('alerts', 'AccountController@postAlerts')->middleware(['staff', 'throttle:10,1']);
 
     Route::get('two-factor/confirm', 'AccountController@getConfirmTwoFactor');
     Route::post('two-factor/enable', 'AccountController@postEnableTwoFactor');
@@ -56,6 +59,13 @@ Route::group(['prefix' => 'account', 'namespace' => 'Users'], function () {
     Route::post('bookmarks/delete/{id}', 'BookmarkController@postDeleteBookmark');
 });
 
+Route::group(['prefix' => 'patrols'], function () {
+    Route::get('/', 'PatrolController@getIndex');
+    Route::get('{id}', 'PatrolController@getPatrol')->whereNumber('id');
+    Route::post('{id}', 'PatrolController@postSend')->whereNumber('id');
+    Route::post('finish/{id}', 'PatrolController@postFinish')->whereNumber('id');
+});
+
 Route::group(['prefix' => 'sightings'], function () {
     Route::get('/', 'SightingController@getIndex');
     Route::get('{id}', 'SightingController@getSighting')->whereNumber('id');
@@ -72,6 +82,8 @@ Route::group(['prefix' => 'story'], function () {
     Route::post('{id}/play', 'StoryController@postPlay')->whereNumber('id');
     Route::post('{id}/advance', 'StoryController@postAdvance')->whereNumber('id');
     Route::get('{id}/log', 'StoryController@getLog')->whereNumber('id');
+    Route::post('{id}/art', 'StoryController@postArt')->whereNumber('id');
+    Route::post('{id}/art/cancel', 'StoryController@postCancelArt')->whereNumber('id');
 });
 
 Route::group(['prefix' => 'inventory', 'namespace' => 'Users'], function () {
@@ -89,14 +101,19 @@ Route::group(['prefix' => 'inventory', 'namespace' => 'Users'], function () {
     Route::post('quickstock-'.__('showcase.showcase').'-items', 'ShowcaseController@postStockFromInventory');
 });
 
+Route::redirect('stable', '/mustangs');
 Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
     Route::get('/', 'MustangController@getIndex');
     Route::post('sort', 'MustangController@postSortMustangs');
     Route::post('select', 'MustangController@postSelectMustang');
     Route::post('herd', 'MustangController@postHerdName');
-    Route::get('facility', 'MustangController@getFacility');
+    Route::post('{id}/care', 'MustangController@postCare')->whereNumber('id');
+    Route::post('{id}/train', 'MustangController@postTrain')->whereNumber('id');
+    Route::redirect('facility', '/mustangs?tab=facility');
     Route::post('facility', 'MustangController@postFacility');
     Route::post('facility/edit', 'MustangController@postFacilityDetails');
+    Route::post('facility/cancel/{id}', 'MustangController@postCancelFacility')->whereNumber('id');
+    Route::get('facility/offspring', 'MustangController@getOffspring');
     Route::post('facility/breed', 'MustangController@postBreed');
 
     Route::get('transfers/{type}', 'MustangController@getTransfers');
@@ -105,6 +122,12 @@ Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
     Route::get('genos', 'MustangController@getGenos');
 });
 
+Route::group(['prefix' => 'imports'], function () {
+    Route::get('/', 'ImportController@getIndex');
+    Route::get('preview', 'ImportController@getPreview');
+    Route::post('random', 'ImportController@postRandom');
+    Route::post('custom', 'ImportController@postCustom');
+});
 Route::group(['prefix' => 'imports', 'namespace' => 'Users'], function () {
     Route::get('new', 'MustangController@getNewImport');
 });
@@ -178,6 +201,10 @@ Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs'], function () {
     Route::get('{id}/transfer', 'GenoController@getTransfer');
     Route::post('{id}/transfer', 'GenoController@postTransfer');
     Route::post('{id}/transfer/{id2}/cancel', 'GenoController@postCancelTransfer');
+
+    Route::get('{id}/studio', 'GenoController@getStudio');
+    Route::get('{id}/studio/preview', 'GenoController@getStudioPreview');
+    Route::post('{id}/studio', 'GenoController@postStudio');
 
     Route::post('{id}/approval', 'GenoController@postMustangApproval');
     Route::get('{id}/approval', 'GenoController@getMustangApproval');

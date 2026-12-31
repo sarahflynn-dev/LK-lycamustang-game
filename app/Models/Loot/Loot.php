@@ -65,6 +65,8 @@ class Loot extends Model {
                 return $this->belongsTo(Item::class, 'rewardable_id');
             case 'Currency':
                 return $this->belongsTo(Currency::class, 'rewardable_id');
+            case 'Geno':
+                return $this->belongsTo(\App\Models\Mustang\GenoPreset::class, 'rewardable_id');
             case 'LootTable':
                 return $this->belongsTo(LootTable::class, 'rewardable_id');
             case 'ItemCategory':

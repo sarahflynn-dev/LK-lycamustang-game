@@ -15,7 +15,7 @@ class Sighting extends Model {
     protected $fillable = [
         'name', 'rarity', 'description', 'image_hash', 'image_extension',
         'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
-        'status', 'released_at', 'user_id', 'caught_at', 'mustang_id',
+        'status', 'released_at', 'user_id', 'caught_at', 'mustang_id', 'claim_by', 'warned_at',
     ];
 
     /**
@@ -33,6 +33,8 @@ class Sighting extends Model {
     protected $casts = [
         'released_at' => 'datetime',
         'caught_at'   => 'datetime',
+        'claim_by'    => 'datetime',
+        'warned_at'   => 'datetime',
     ];
 
     /**

@@ -8,6 +8,7 @@ use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangTransfer;
 use App\Models\User\User;
 use App\Services\DesignUpdateManager;
+use App\Services\GenoStudioManager;
 use App\Services\MustangManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,6 +64,57 @@ class GenoController extends Controller {
         return view('mustang.geno.mustang', [
             'mustang' => $this->mustang,
         ]);
+    }
+
+    /**
+     * Shows the Geno Studio, where the owner can change a Geno with items.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getStudio(GenoStudioManager $service, $id) {
+        $this->checkOwner();
+
+        return view('mustang.geno.studio', [
+            'mustang' => $this->mustang,
+            'items'   => $service->items(Auth::user()),
+            'edits'   => $this->mustang->genoEdits()->get(),
+        ]);
+    }
+
+    /**
+     * Shows what an item would do to a Geno.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getStudioPreview(Request $request, GenoStudioManager $service, $id) {
+        $this->checkOwner();
+        $preview = $service->preview($this->mustang, (int) $request->input('item_id'), Auth::user());
+
+        return response()->json($preview ?: ['error' => $service->errors()->first()]);
+    }
+
+    /**
+     * Uses an item on a Geno.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postStudio(Request $request, GenoStudioManager $service, $id) {
+        $this->checkOwner();
+        if ($edit = $service->apply($this->mustang, (int) $request->input('item_id'), $request->input('token'), Auth::user())) {
+            flash('Your Geno is now '.e($edit->new['phenotype']).' ('.e($edit->new['genotype']).').')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash(e($error))->error();
+            }
+        }
+
+        return redirect()->to($this->mustang->url.'/studio');
     }
 
     /**
@@ -292,5 +344,14 @@ class GenoController extends Controller {
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * Stops anyone but the Geno's owner.
+     */
+    private function checkOwner() {
+        if (!Auth::check() || $this->mustang->user_id != Auth::user()->id) {
+            abort(404);
+        }
     }
 }

@@ -115,4 +115,38 @@ return [
         'text_color'       => '#ffffff',
         'background_color' => '#5b4a8a',
     ],
+
+    // Used up when breeding with Group Horses, on top of the two items above.
+    'group-horse-single' => [
+        'name'             => 'Group Horse (Single)',
+        'text_color'       => '#ffffff',
+        'background_color' => '#8a5a2b',
+    ],
+
+    'group-horse-pair' => [
+        'name'             => 'Group Horse (Pair)',
+        'text_color'       => '#ffffff',
+        'background_color' => '#5e3d1c',
+    ],
+
+    // Used up when caring for a horse on the herd page. Each item is for feeding, watering, grooming or resting.
+    'care' => [
+        'name'             => 'Horse Care',
+        'text_color'       => '#ffffff',
+        'background_color' => '#4f6b3a',
+    ],
+
+    // Used up when sending a Trail Patrol, for better stats, more rewards or a shorter trip.
+    // Used up in the Geno Studio, to change a Geno without staff approval.
+    'geno-studio' => [
+        'name'             => 'Geno Studio',
+        'text_color'       => '#ffffff',
+        'background_color' => '#7a3f5c',
+    ],
+
+    'patrol' => [
+        'name'             => 'Trail Patrol',
+        'text_color'       => '#ffffff',
+        'background_color' => '#2f6f73',
+    ],
 ];

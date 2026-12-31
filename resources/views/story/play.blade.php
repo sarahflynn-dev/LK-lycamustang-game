@@ -9,6 +9,7 @@
     @include('story._player', [
         'playUrl' => $storyline->url . '/play',
         'advanceUrl' => $storyline->url . '/advance',
+        'artUrl' => $storyline->url . '/art',
         'logUrl' => $storyline->url . '/log',
         'exitUrl' => $storyline->url,
         'startLabel' => $isPlaying ? 'Continue' : 'Start',

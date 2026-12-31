@@ -1,6 +1,6 @@
 <div class="xp-reward">
     <select name="{{ $name }}[{{ $rewardIndex }}][type]" class="form-control form-control-sm xp-reward-type" aria-label="Reward type">
-        @foreach (['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table'] as $type => $label)
+        @foreach (['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Geno' => 'Random Geno'] as $type => $label)
             <option value="{{ $type }}" {{ ($reward['type'] ?? 'Item') == $type ? 'selected' : '' }}>{{ $label }}</option>
         @endforeach
     </select>

@@ -6,6 +6,7 @@ use App\Facades\Notifications;
 use App\Facades\Settings;
 use App\Models\Character\Character;
 use App\Models\Currency\Currency;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Item\Item;
 use App\Models\Loot\LootTable;
 use App\Models\Mission\Mission;
@@ -74,8 +75,9 @@ class SubmissionManager extends Service {
                 'data'      => null,
                 'geno_id'   => $isClaim ? $this->claimGeno($data, $user) : null,
             ] + ($isClaim ? [] : [
-                'mission_id'   => $mission->id,
-                'is_wild_herd' => $user->isWildHerd,
+                'gallery_submission_id' => $this->entryPiece($data, $mission, $user, null, !$isDraft),
+                'mission_id'            => $mission->id,
+                'is_wild_herd'          => $user->isWildHerd,
             ]));
 
             // Set items that have been attached.
@@ -173,7 +175,7 @@ class SubmissionManager extends Service {
                     'user'          => Arr::only(getDataReadyAssets($userAssets), ['user_items', 'currencies']),
                     'rewards'       => getDataReadyAssets($missionRewards),
                 ]), // list of rewards and addons
-            ] + ($isClaim ? [] : ['mission_id' => $mission->id, 'is_wild_herd' => $user->isWildHerd]));
+            ] + ($isClaim ? [] : ['mission_id' => $mission->id, 'is_wild_herd' => $user->isWildHerd, 'gallery_submission_id' => $this->entryPiece($data, $mission, $user, $submission, $isSubmit)]));
 
             return $this->commitReturn($submission);
         } catch (\Exception $e) {
@@ -605,6 +607,38 @@ class SubmissionManager extends Service {
      **************************************************************************************************************/
 
     /**
+     * Checks the gallery piece picked for a mission entry. When the entry is being sent in, also checks that the
+     * user has no other entry for the mission waiting, and hasn't been rewarded for the piece on it before.
+     *
+     * @param array           $data
+     * @param Mission         $mission
+     * @param User            $user
+     * @param Submission|null $current the entry being edited
+     * @param bool            $isSent
+     *
+     * @return int|null
+     */
+    private function entryPiece($data, $mission, $user, $current, $isSent) {
+        $id = (int) ($data['gallery_submission_id'] ?? 0) ?: null;
+        if ($id && !GallerySubmission::entryChoices($user)->where('id', $id)->exists()) {
+            throw new \Exception('Please choose one of your own gallery pieces.');
+        }
+        if ($isSent) {
+            // Holding the user's row means two requests at once can't both get through
+            User::where('id', $user->id)->lockForUpdate()->first();
+            $others = Submission::where('user_id', $user->id)->where('mission_id', $mission->id)->when($current, fn ($query) => $query->where('id', '!=', $current->id));
+            if ((clone $others)->where('status', 'Pending')->exists()) {
+                throw new \Exception('You already have an entry for this mission waiting for staff. You can enter it again once that one is answered.');
+            }
+            if ($id && (clone $others)->where('status', 'Approved')->where('gallery_submission_id', $id)->exists()) {
+                throw new \Exception('You\'ve already been rewarded for this piece on this mission. Please choose a different one.');
+            }
+        }
+
+        return $id;
+    }
+
+    /**
      * Helper function to remove all empty/zero/falsey values.
      *
      * @param array $value
@@ -681,6 +715,13 @@ class SubmissionManager extends Service {
                                 break;
                             }
                             $reward = Raffle::find($data['rewardable_id'][$key]);
+                            break;
+                        case 'Geno':
+                            // Staff only
+                            if (!$isStaff) {
+                                break;
+                            }
+                            $reward = \App\Models\Mustang\GenoPreset::find($data['rewardable_id'][$key]);
                             break;
                         case 'Recipe':
                             // Crafting System extension: staff only

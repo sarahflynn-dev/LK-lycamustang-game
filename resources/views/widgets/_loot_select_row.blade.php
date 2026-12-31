@@ -18,6 +18,10 @@
             ->orderBy('name')
             ->pluck('name', 'id');
     }
+    $showGenos = $showGenos ?? false;
+    if ($showGenos) {
+        $genoPresets = \App\Models\Mustang\GenoPreset::orderBy('name')->pluck('name', 'id');
+    }
     // Crafting System extension
     $showRecipes = $showRecipes ?? false;
     if ($showRecipes) {
@@ -29,7 +33,7 @@
     <table class="table table-sm">
         <tbody id="lootRow">
             <tr class="loot-row">
-                <td>{!! Form::select('rewardable_type[]', ['Item' => 'Item', 'Currency' => 'Currency'] + ($showLootTables ? ['LootTable' => 'Loot Table'] : []) + ($showRaffles ? ['Raffle' => 'Raffle Ticket'] : []) + ($showRecipes ? ['Recipe' => 'Recipe'] : []), null, [
+                <td>{!! Form::select('rewardable_type[]', ['Item' => 'Item', 'Currency' => 'Currency'] + ($showLootTables ? ['LootTable' => 'Loot Table'] : []) + ($showRaffles ? ['Raffle' => 'Raffle Ticket'] : []) + ($showRecipes ? ['Recipe' => 'Recipe'] : []) + ($showGenos ? ['Geno' => 'Random Geno'] : []), null, [
                     'class' => 'form-control reward-type',
                     'placeholder' => 'Select Reward Type',
                 ]) !!}</td>
@@ -46,6 +50,9 @@
     @endif
     @if ($showRaffles)
         {!! Form::select('rewardable_id[]', $raffles, null, ['class' => 'form-control raffle-select', 'placeholder' => 'Select Raffle']) !!}
+    @endif
+    @if ($showGenos)
+        {!! Form::select('rewardable_id[]', $genoPresets, null, ['class' => 'form-control geno-select', 'placeholder' => 'Select Random Geno']) !!}
     @endif
     @if ($showRecipes)
         {!! Form::select('rewardable_id[]', $recipes, null, ['class' => 'form-control recipe-select', 'placeholder' => 'Select Recipe']) !!}

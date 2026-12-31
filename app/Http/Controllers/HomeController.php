@@ -9,6 +9,7 @@ use App\Models\Sighting\Sighting;
 use App\Models\SitePage;
 use App\Models\Trade;
 use App\Models\User\UserItem;
+use App\Services\GettingStarted;
 use App\Services\LinkService;
 use App\Services\UserService;
 use Illuminate\Http\Request;
@@ -178,6 +179,7 @@ class HomeController extends Controller {
         $currency = $user->getCurrencies()->first();
 
         return [
+            'steps'      => GettingStarted::steps($user),
             'mustangs'   => $user->mustangs()->count(),
             'genos'      => $user->genos()->count(),
             'characters' => Character::where('user_id', $user->id)->count(),

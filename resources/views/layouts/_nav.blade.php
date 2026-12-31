@@ -22,6 +22,9 @@
                             <i class="hgi hgi-stroke hgi-rounded hgi-discover-circle"></i>Activity
                         </a>
                         <div class="dropdown-menu" aria-labelledby="queueDropdown">
+                            <a class="dropdown-item" href="{{ url('patrols') }}">
+                                <i class="fas fa-route"></i>Trail Patrols
+                            </a>
                             <a class="dropdown-item" href="{{ url('sightings') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Sightings
                             </a>
@@ -88,7 +91,7 @@
                             <i class="hgi hgi-stroke hgi-rounded hgi-camper"></i>Sightings & Missions
                         </a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ url('/info/orders') }}">
+                        <a class="dropdown-item" href="{{ url('imports') }}">
                             <i class="hgi hgi-stroke hgi-rounded hgi-horse-head"></i>Import Orders
                         </a>
                         <div class="dropdown-divider"></div>
@@ -175,10 +178,10 @@
                             <a class="dropdown-item" href="{{ url('claims/new') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-upload-01"></i>Submit Claim
                             </a>
-                            <a class="dropdown-item" href="{{ url('sightings/new') }}">
+                            <a class="dropdown-item" href="{{ url('sightings') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Submit Sighting
                             </a>
-                            <a class="dropdown-item" href="{{ url('gallery/new') }}">
+                            <a class="dropdown-item" href="{{ url('gallery') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-image-upload"></i>Submit Art
                             </a>
                             <a class="dropdown-item" href="{{ url('imports/new') }}">
@@ -211,7 +214,7 @@
                             </a>
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="{{ url('mustangs') }}">
-                                <i class="hgi hgi-stroke hgi-rounded hgi-horse-head"></i>{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Mustangs' }}
+                                <i class="hgi hgi-stroke hgi-rounded hgi-horse-head"></i>{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Facility' }}
                             </a>
                             <a class="dropdown-item" href="{{ url('mustangs/genos') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-dna-01"></i>Genos

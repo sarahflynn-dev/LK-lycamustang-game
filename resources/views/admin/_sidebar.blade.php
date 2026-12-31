@@ -5,22 +5,8 @@
         ->sortBy(fn($section) => $section['position'] ?? 999)
         ->groupBy(fn($section) => $section['group'] ?? 'Other', true);
 
-    // How many submissions are waiting in the Queues section, counted as the dashboard does
-    $sidebarQueueCount = 0;
-    if (Auth::user()->isAdmin || Auth::user()->hasPower('manage_submissions')) {
-        $sidebarQueueCount = App\Models\Submission\Submission::where('status', 'Pending')->count();
-        if (Settings::get('gallery_submissions_require_approval')) {
-            $sidebarQueueCount += App\Models\Gallery\GallerySubmission::collaboratorApproved()
-                ->where('status', 'Pending')
-                ->count();
-        }
-        $sidebarQueueCount += App\Models\Gallery\GallerySubmission::awaitingXp()->count();
-        if (Settings::get('gallery_submissions_reward_currency')) {
-            $sidebarQueueCount += App\Models\Gallery\GallerySubmission::requiresAward()
-                ->where('is_valued', 0)
-                ->count();
-        }
-    }
+    // How many things are waiting for this staff member, counted as the dashboard does
+    $sidebarQueueCount = App\Services\ApprovalQueue::summary(Auth::user())->sum('count');
 @endphp
 
 <ul class="admin-sidebar">

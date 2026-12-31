@@ -111,7 +111,7 @@ class ItemTag extends Model {
      * @return mixed
      */
     public function getServiceAttribute() {
-        $class = 'App\Services\Item\\'.str_replace(' ', '', ucwords(str_replace('_', ' ', $this->tag))).'Service';
+        $class = 'App\Services\Item\\'.str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $this->tag))).'Service';
 
         return new $class;
     }

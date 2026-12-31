@@ -16,7 +16,7 @@ class Submission extends Model {
     protected $fillable = [
         'mission_id', 'user_id', 'staff_id', 'url',
         'comments', 'staff_comments', 'parsed_staff_comments',
-        'status', 'data', 'is_wild_herd', 'geno_id',
+        'status', 'data', 'is_wild_herd', 'geno_id', 'gallery_submission_id',
     ];
 
     /**
@@ -68,6 +68,13 @@ class Submission extends Model {
      */
     public function user() {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Get the gallery piece entered for the mission.
+     */
+    public function piece() {
+        return $this->belongsTo(\App\Models\Gallery\GallerySubmission::class, 'gallery_submission_id');
     }
 
     /**

@@ -23,6 +23,8 @@
                         {!! Form::select('rewardable_id[]', $currencies, $loot->rewardable_id, ['class' => 'form-control currency-select selectize', 'placeholder' => 'Select Currency']) !!}
                     @elseif ($loot->rewardable_type == 'LootTable')
                         {!! Form::select('rewardable_id[]', $tables, $loot->rewardable_id, ['class' => 'form-control table-select selectize', 'placeholder' => 'Select Loot Table']) !!}
+                    @elseif ($loot->rewardable_type == 'Geno')
+                        {!! Form::select('rewardable_id[]', $genoPresets, $loot->rewardable_id, ['class' => 'form-control geno-select selectize', 'placeholder' => 'Select Random Geno']) !!}
                     @elseif ($loot->rewardable_type == 'Raffle')
                         {!! Form::select('rewardable_id[]', $raffles, $loot->rewardable_id, ['class' => 'form-control raffle-select selectize', 'placeholder' => 'Select Raffle']) !!}
                     @endif

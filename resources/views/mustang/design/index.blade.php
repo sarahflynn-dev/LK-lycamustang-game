@@ -11,7 +11,7 @@
         <h1>Design Approval Drafts</h1>
 
         <p>Requests let you register your mustang, giving it a Registered Title and artwork, or submit a finished design for a Geno. To start one, go to the mustang's page and choose "Registration" from the sidebar, or the
-            Geno's page and choose "Submit Geno Design".</p>
+            Geno's page and choose "Finalize Design".</p>
     @else
         <h1>
             Design Approvals

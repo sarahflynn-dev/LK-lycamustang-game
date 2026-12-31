@@ -971,7 +971,7 @@ class GalleryManager extends Service {
                 // Send a notification to included mustangs' owners now that the submission is accepted
                 // but not for the submitting user's own mustangs
                 foreach ($submission->mustangs as $mustang) {
-                    if ($mustang->mustang->user && $mustang->mustang->user->id != $submission->user->id) {
+                    if ($mustang->mustang->user && $mustang->mustang->user->id != $submission->user->id && !$mustang->mustang->isGroupHorse) {
                         Notifications::create('GALLERY_SUBMISSION_MUSTANG', $mustang->mustang->user, [
                             'sender'        => $submission->user->name,
                             'sender_url'    => $submission->user->url,

@@ -115,11 +115,11 @@
     <button type="button" class="btn btn-secondary mb-4" id="addChoice">Add Choice</button>
 
     <h2>Collect</h2>
-    <p>Lets the player collect something on this page. It goes to their real inventory or bank.</p>
+    <p>Lets the player collect something on this page. It goes to their real inventory, bank or Genos.</p>
     <div class="row">
         <div class="col-md-8 form-group">
-            {!! Form::label('collect', 'Item or Currency') !!}
-            {!! Form::select('collect', $assets, $page->collect_type ? $page->collect_type . ':' . $page->collect_id : null, ['class' => 'story-select', 'placeholder' => 'Nothing']) !!}
+            {!! Form::label('collect', 'Item, Currency or Random Geno') !!}
+            {!! Form::select('collect', $assets + ['Random Genos' => $genoPresets], $page->collect_type ? $page->collect_type . ':' . $page->collect_id : null, ['class' => 'story-select', 'placeholder' => 'Nothing']) !!}
         </div>
         <div class="col-md-4 form-group">
             {!! Form::label('collect_quantity', 'Quantity') !!}
@@ -127,6 +127,7 @@
         </div>
     </div>
     <div id="collectRules">
+        <p id="collectGeno">Each player gets this Geno once. If they replay the story, they see a Skip button instead.</p>
         <p id="collectStory">This is a Story Mode item, so players who already own it get a Skip button instead.</p>
         <div id="collectRepeat">
             <p>Players can collect this again every time they replay the storyline. If that would let them stock up, turn on "Once per player".</p>
@@ -135,6 +136,17 @@
                 {!! Form::label('collect_once', 'Once per player', ['class' => 'custom-control-label']) !!}
             </div>
         </div>
+    </div>
+
+    <h2>Ask for Art</h2>
+    <p>The story pauses after this page until staff approve a gallery piece from the player. Once approved, replays don't ask again. "Play from Here" skips this.</p>
+    <div class="custom-control custom-checkbox mb-3">
+        {!! Form::checkbox('asks_art', 1, (bool) $page->art_prompt, ['class' => 'custom-control-input', 'id' => 'asks_art']) !!}
+        {!! Form::label('asks_art', 'Ask the player for art', ['class' => 'custom-control-label']) !!}
+    </div>
+    <div class="form-group" id="artPrompt">
+        {!! Form::label('art_prompt', 'What to Draw') !!} {!! add_help('Players see this. Write {player} to use the player\'s username.') !!}
+        {!! Form::textarea('art_prompt', $page->art_prompt, ['class' => 'form-control', 'rows' => 3, 'maxlength' => 1000]) !!}
     </div>
 
     <div class="d-flex flex-wrap justify-content-end story-actions mb-4">
@@ -246,7 +258,7 @@
                         choices: choices
                     } : ($collect.val() ? {
                         type: 'collect',
-                        name: (field('collect_quantity') || 1) + ' ' + $collect.find('option:selected').text()
+                        name: ($collect.val().indexOf('Geno:') == 0 ? 1 : field('collect_quantity') || 1) + ' ' + $collect.find('option:selected').text()
                     } : {
                         type: 'next'
                     })
@@ -258,7 +270,11 @@
                 var collect = $('#collect').val();
                 $('#collectRules').toggle(!!collect);
                 $('#collectStory').toggle(storyItems.indexOf(collect) >= 0);
-                $('#collectRepeat').toggle(storyItems.indexOf(collect) < 0);
+                var isGeno = (collect || '').indexOf('Geno:') == 0;
+                $('#collectGeno').toggle(isGeno);
+                $('#collect_quantity').prop('disabled', isGeno);
+                $('#artPrompt').toggle($('#asks_art').prop('checked'));
+                $('#collectRepeat').toggle(!isGeno && storyItems.indexOf(collect) < 0);
                 $('#addChoice').toggle($('#choiceList').children().length < {{ config('lorekeeper.story.max_choices') }});
                 player.showScene(getScene());
             }

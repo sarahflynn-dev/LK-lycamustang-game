@@ -92,7 +92,7 @@ class Mustang extends Model {
         'temperament'           => 'nullable|string|max:20',
         'genotype'              => 'nullable|string|max:500',
         'phenotype'             => 'nullable|string|max:500',
-        'anomaly'               => 'nullable|string|max:50',
+        'anomaly'               => 'nullable|string|max:255',
     ];
 
     /**
@@ -112,7 +112,7 @@ class Mustang extends Model {
         'temperament'           => 'nullable|string|max:20',
         'genotype'              => 'nullable|string|max:500',
         'phenotype'             => 'nullable|string|max:500',
-        'anomaly'               => 'nullable|string|max:50',
+        'anomaly'               => 'nullable|string|max:255',
     ];
 
     /**
@@ -135,7 +135,7 @@ class Mustang extends Model {
         'temperament'           => 'nullable|string|max:20',
         'genotype'              => 'nullable|string|max:500',
         'phenotype'             => 'nullable|string|max:500',
-        'anomaly'               => 'nullable|string|max:50',
+        'anomaly'               => 'nullable|string|max:255',
     ];
 
     /**
@@ -283,11 +283,63 @@ class Mustang extends Model {
         return $this->hasOne(MustangLineage::class, 'mustang_id');
     }
 
+    /**
+     * Get the changes made to this Geno in the Geno Studio.
+     */
+    public function genoEdits() {
+        return $this->hasMany(GenoEdit::class, 'mustang_id')->orderByDesc('id');
+    }
+
     /**********************************************************************************************
 
         SCOPES
 
     **********************************************************************************************/
+
+    /**
+     * Get the horse's energy, training and care.
+     */
+    public function horseState() {
+        return $this->hasOne(\App\Models\Horse\HorseState::class, 'mustang_id');
+    }
+
+    /**
+     * Whether this is a Group Horse: one that belongs to the LCRF, and that anyone can use.
+     *
+     * @return bool
+     */
+    public function getIsGroupHorseAttribute() {
+        return !$this->is_geno && $this->category?->code == self::GROUP_CATEGORY;
+    }
+
+    /**
+     * Scope a query to only include Group Horses, or to leave them out.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param bool                                  $isGroupHorse
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeGroupHorse($query, $isGroupHorse = true) {
+        $category = MustangCategory::where('code', self::GROUP_CATEGORY)->select('id');
+
+        return $isGroupHorse
+            ? $query->where('is_geno', 0)->whereIn('mustang_category_id', $category)
+            : $query->where(fn ($query) => $query->whereNull('mustang_category_id')->orWhereNotIn('mustang_category_id', $category));
+    }
+
+    /**
+     * Scope a query to only include the horses a user can look after and play with: their own, visible, and not Genos,
+     * Group Horses or in a trade.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param User                                  $user
+     *
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeOwnHorses($query, $user) {
+        return $query->where('user_id', $user->id)->where('is_geno', 0)->where('is_visible', 1)->whereNull('trade_id')->groupHorse(false);
+    }
 
     /**
      * Scope a query to only include either mustangs of Genos.
@@ -416,16 +468,17 @@ class Mustang extends Model {
     }
 
     /**
-     * How many claims a Geno has used: pending and approved claims it's attached to. Drafts and rejected claims don't count.
+     * How many edits a Geno has used: changes in the Geno Studio, and the pending and approved claims it's attached to.
+     * Drafts and rejected claims don't count.
      *
      * @return int
      */
     public function getGenoEditsUsedAttribute() {
-        return Submission::where('geno_id', $this->id)->whereIn('status', ['Pending', 'Approved'])->count();
+        return Submission::where('geno_id', $this->id)->whereIn('status', ['Pending', 'Approved'])->count() + $this->genoEdits()->count();
     }
 
     /**
-     * How many claim edits a Geno has left, out of GENO_EDITS.
+     * How many edits a Geno has left, out of GENO_EDITS.
      *
      * @return int
      */
@@ -728,7 +781,11 @@ class Mustang extends Model {
         }
     }
     /**
-     * How many claims can edit a Geno. After that, it needs a design.
+     * The code of the Group Horse category.
+     */
+    public const GROUP_CATEGORY = 'G';
+    /**
+     * How many times a Geno can be edited, by claims or in the Geno Studio. After that, it needs a design.
      */
     public const GENO_EDITS = 3;
 }

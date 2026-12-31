@@ -619,6 +619,7 @@
                 this.action = null;
                 this.sound.setMusic(null);
                 this.showEffects([]);
+                if (state.status == 'art') return this.showArt(state.art);
                 return state.status == 'ending' ? this.showEnding(state.ending) : this.showWaiting();
             }
 
@@ -678,6 +679,44 @@
         showWaiting() {
             const inner = make('div', 'story-panel-inner');
             inner.append(make('h2', null, 'To be continued'), make('p', null, 'You\'ve reached the end of what\'s out so far. Your place is saved, and you\'ll carry on from here when the next part is released.'), this.exitLink());
+            this.openPanel('story-waiting').append(inner);
+        }
+
+        /** The story is waiting for a piece of art: pick one to send, or see how it's going. */
+        showArt(art) {
+            const inner = make('div', 'story-panel-inner');
+            inner.append(make('small', null, 'Your turn to draw'), make('h2', null, art.is_pending ? 'Waiting for approval' : 'This part needs your art'), make('p', 'story-ending-text', art.prompt));
+            const buttons = make('div', 'story-panel-buttons');
+            const button = (className, text, click) => {
+                const made = make('button', className, text);
+                made.addEventListener('click', click);
+                buttons.append(made);
+            };
+
+            if (art.is_pending) {
+                inner.append(make('p', null, 'You sent "' + (art.piece || 'a piece') + '". The story carries on once staff approve it, and you\'ll get a notification. You can keep playing everything else.'));
+                button('btn btn-secondary', 'Send a Different Piece', async () => this.show(await this.request(this.options.artUrl + '/cancel', {})));
+            } else {
+                if (art.rejected) inner.append(make('p', 'story-ending-text', 'Staff asked for a change to "' + (art.piece || 'your piece') + '": ' + art.rejected));
+                if (art.pieces.length) {
+                    const select = make('select', 'form-control');
+                    select.setAttribute('aria-label', 'Your gallery pieces');
+                    art.pieces.forEach(piece => {
+                        const option = make('option', null, piece.title);
+                        option.value = piece.id;
+                        select.append(option);
+                    });
+                    inner.append(select);
+                    button('btn btn-primary', 'Send for Approval', async () => this.show(await this.request(this.options.artUrl, { piece: select.value })));
+                } else {
+                    inner.append(make('p', null, 'Post it to a gallery first, then come back here to send it.'));
+                }
+                const gallery = make('a', 'btn btn-secondary', 'Open the Gallery');
+                gallery.href = this.options.galleryUrl;
+                buttons.append(gallery);
+            }
+            buttons.append(this.exitLink());
+            inner.append(buttons);
             this.openPanel('story-waiting').append(inner);
         }
 

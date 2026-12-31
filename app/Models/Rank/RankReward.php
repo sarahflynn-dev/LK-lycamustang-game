@@ -46,7 +46,7 @@ class RankReward extends Model {
         'rank_id'           => 'required|exists:ranks,id',
         'reward_time'       => 'required|in:1,2,3',
         'rewardable_type'   => 'required|array',
-        'rewardable_type.*' => 'required|in:Item,Currency,LootTable,Raffle',
+        'rewardable_type.*' => 'required|in:Item,Currency,LootTable,Raffle,Geno',
         'rewardable_id'     => 'required|array',
         'rewardable_id.*'   => 'required|integer',
         'quantity'          => 'required|array',
@@ -105,6 +105,7 @@ class RankReward extends Model {
                 'Currency'  => \App\Models\Currency\Currency::class,
                 'LootTable' => \App\Models\Loot\LootTable::class,
                 'Raffle'    => \App\Models\Raffle\Raffle::class,
+                'Geno'      => \App\Models\Mustang\GenoPreset::class,
                 default     => null,
             };
             if ($class && $asset = $class::find($row->rewardable_id)) {

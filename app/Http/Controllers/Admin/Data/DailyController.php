@@ -139,10 +139,11 @@ class DailyController extends Controller {
      */
     private function formOptions() {
         return [
-            'items'      => Item::orderBy('name')->pluck('name', 'id'),
-            'currencies' => Currency::where('is_user_owned', 1)->orderBy('name')->pluck('name', 'id'),
-            'tables'     => LootTable::orderBy('name')->pluck('name', 'id'),
-            'raffles'    => Raffle::whereNull('rolled_at')->where('is_active', 1)->orderBy('name')->pluck('name', 'id'),
+            'items'       => Item::orderBy('name')->pluck('name', 'id'),
+            'currencies'  => Currency::where('is_user_owned', 1)->orderBy('name')->pluck('name', 'id'),
+            'tables'      => LootTable::orderBy('name')->pluck('name', 'id'),
+            'genoPresets' => \App\Models\Mustang\GenoPreset::orderBy('name')->pluck('name', 'id'),
+            'raffles'     => Raffle::whereNull('rolled_at')->where('is_active', 1)->orderBy('name')->pluck('name', 'id'),
         ];
     }
 }

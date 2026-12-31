@@ -875,6 +875,8 @@ a.dashboard-row:hover { background-color: rgba(255, 239, 214, .45); color: var(-
 .staff-activity-time { color: #6f625b; flex: 0 0 auto; font-size: 14px; white-space: nowrap; }
 @media (max-width: 575.98px) {
     .admin-dashboard .dashboard-row { flex-wrap: wrap; }
+    .approval-rows .dashboard-row { flex-wrap: wrap; gap: .4rem 1.25rem; }
+    .approval-rows .dashboard-row-text { flex-basis: 100%; }
     .queue-age { min-width: 0; }
 }
 
@@ -1338,3 +1340,34 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
    Used like a Font Awesome icon: <i class="fas fa-star-round"></i> */
 .fa-star-round { --fa: ""; white-space: nowrap; }
 .fa-star-round::before { background-color: currentColor; display: inline-block; height: 1em; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cpath fill-rule='evenodd' d='M256 0a256 256 0 1 0 0 512 256 256 0 1 0 0-512zM241.5 114.3A16 16 0 0 1 270.5 114.3L305.9 190.4L389.2 200.5A16 16 0 0 1 398.1 228.1L336.7 285.2L352.8 367.6A16 16 0 0 1 329.3 384.6L256 343.8L182.7 384.6A16 16 0 0 1 159.2 367.6L175.3 285.2L113.9 228.1A16 16 0 0 1 122.8 200.5L206.1 190.4z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cpath fill-rule='evenodd' d='M256 0a256 256 0 1 0 0 512 256 256 0 1 0 0-512zM241.5 114.3A16 16 0 0 1 270.5 114.3L305.9 190.4L389.2 200.5A16 16 0 0 1 398.1 228.1L336.7 285.2L352.8 367.6A16 16 0 0 1 329.3 384.6L256 343.8L182.7 384.6A16 16 0 0 1 159.2 367.6L175.3 285.2L113.9 228.1A16 16 0 0 1 122.8 200.5L206.1 190.4z'/%3E%3C/svg%3E") center / contain no-repeat; vertical-align: -.125em; width: 1em; }
+
+/* The herd page: a card for each horse, with its energy, care and training */
+.horse-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); margin-bottom: 1rem; }
+.horse-card.card { margin: 0; }
+.horse-card.is-busy { opacity: .7; }
+.horse-card .card-body { padding: 1rem; }
+.horse-top { display: flex; gap: .75rem; }
+.horse-picture { flex: 0 0 110px; }
+.horse-about { flex: 1; min-width: 0; }
+.horse-name { align-items: flex-start; display: flex; gap: .5rem; justify-content: space-between; overflow-wrap: anywhere; }
+.horse-handle { cursor: grab; touch-action: none; }
+.horse-section { align-items: baseline; border-top: 1px solid var(--lw-line); display: flex; flex-wrap: wrap; gap: 0 .5rem; justify-content: space-between; margin: .75rem 0 .4rem; padding-top: .6rem; }
+.horse-care { display: flex; flex-wrap: wrap; gap: .4rem; }
+.horse-care .btn i, .horse-care-done i { margin-right: .35rem; }
+.horse-care-done { background-color: var(--lw-success); border-radius: var(--lw-radius-pill); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.5; padding: .3rem .75rem; }
+.horse-bar { align-items: center; display: flex; gap: .6rem; margin-bottom: .3rem; }
+.horse-bar > span { flex: 0 0 64px; font-size: 14px; }
+.horse-bar .progress { box-shadow: inset 0 0 0 1px var(--lw-line); flex: 1; height: 8px; margin: 0; }
+.horse-bar > strong { flex: 0 0 28px; font-size: 14px; text-align: right; }
+.horse-bar .btn { min-width: 62px; }
+.horse-result:empty { display: none; }
+.facility-progress .progress { max-width: none; }
+.horse-stats { max-width: 420px; }
+
+/* Trail Patrols */
+.patrol-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-bottom: 1.5rem; }
+.patrol-cards .card { margin: 0; }
+.patrol-facts li { margin-bottom: .2rem; }
+.patrol-facts i { margin-right: .4rem; }
+.patrol-choices { display: flex; flex-direction: column; gap: .5rem; }
+.patrol-choices .btn { text-align: left; white-space: normal; }

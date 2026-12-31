@@ -1,22 +1,19 @@
-<div id="sortable" class="row sortable">
+<p>Horses do better with all four kinds of care every day: after {{ \App\Helpers\Game::setting('care_streak_days') }} days in a row, training works more often. They never get sick or leave if you miss a day. Drag the arrows to rearrange them.</p>
+
+<div id="sortable" class="horse-cards">
     @foreach ($mustangs as $mustang)
-        <div class="col-md-3 col-6 text-center mb-2" data-id="{{ $mustang->id }}">
-            <div>
-                <a href="{{ $mustang->url }}"><img src="{{ $mustang->image->thumbnailUrl }}" class="img-thumbnail mustang-thumb" {!! $mustang->backdrop !!} alt="Thumbnail for {{ $mustang->fullName }}" /></a>
-            </div>
-            <div class="mt-1 h5">
-                @if (Auth::user()->settings->selected_mustang_id == $mustang->id)
-                    <i class="fas fa-star text-warning" data-toggle="tooltip" title="Featured on your profile"></i>
-                @endif
-                {!! $mustang->displayName !!}
-            </div>
+        <div class="card horse-card" id="horse-{{ $mustang->id }}" data-id="{{ $mustang->id }}">
+            @include('home._horse_card')
         </div>
     @endforeach
 </div>
-{!! Form::open(['url' => 'mustangs/sort', 'class' => 'text-right']) !!}
-{!! Form::hidden('sort', null, ['id' => 'sortableOrder']) !!}
-{!! Form::submit('Save Order', ['class' => 'btn btn-primary']) !!}
-{!! Form::close() !!}
+<div class="sr-only" id="horseStatus" role="status"></div>
+@if ($mustangs->count() > 1)
+    {!! Form::open(['url' => 'mustangs/sort', 'class' => 'text-right']) !!}
+    {!! Form::hidden('sort', $mustangs->pluck('id')->implode(','), ['id' => 'sortableOrder']) !!}
+    {!! Form::submit('Save Order', ['class' => 'btn btn-primary']) !!}
+    {!! Form::close() !!}
+@endif
 
 {{-- Selected Character extension --}}
 @if ($mustangs->where('is_visible', 1)->count())
@@ -32,21 +29,51 @@
     @parent
     <script>
         $(document).ready(function() {
-            $("#sortable").sortable({
-                mustangs: '.sort-item',
-                placeholder: "sortable-placeholder col-md-3 col-6",
-                stop: function(event, ui) {
-                    $('#sortableOrder').val($(this).sortable("toArray", {
-                        attribute: "data-id"
-                    }));
-                },
-                create: function() {
-                    $('#sortableOrder').val($(this).sortable("toArray", {
-                        attribute: "data-id"
+            $('#sortable').sortable({
+                items: '.horse-card',
+                handle: '.horse-handle',
+                tolerance: 'pointer',
+                stop: function() {
+                    $('#sortableOrder').val($(this).sortable('toArray', {
+                        attribute: 'data-id'
                     }));
                 }
             });
-            $("#sortable").disableSelection();
+
+            // Care and training only redraw that horse's card. Each button's form also works on its own.
+            $('#sortable').on('submit', '.horse-form', function(e) {
+                e.preventDefault();
+                var $card = $(this).closest('.horse-card');
+                if ($card.data('busy')) return;
+                var submitter = e.originalEvent && e.originalEvent.submitter;
+                var data = $(this).serializeArray();
+                if (submitter && submitter.name) data.push({
+                    name: submitter.name,
+                    value: submitter.value
+                });
+                var focus = submitter ? submitter.dataset.focus : null;
+                $card.data('busy', true).addClass('is-busy');
+                $.ajax({
+                    // Not this.action: the care buttons are named "action"
+                    url: $(this).attr('action'),
+                    method: 'POST',
+                    data: data,
+                    dataType: 'json'
+                }).done(function(result) {
+                    if (result.html) $card.html(result.html);
+                    show($card, result.error || result.message, Boolean(result.error));
+                    if (focus) $card.find('[data-focus="' + focus + '"]:enabled').trigger('focus');
+                }).fail(function() {
+                    show($card, 'That didn\'t go through. Please reload the page and try again.', true);
+                }).always(function() {
+                    $card.data('busy', false).removeClass('is-busy');
+                });
+            });
+
+            function show($card, text, isError) {
+                $card.find('.horse-result').text(text).toggleClass('text-danger', isError).toggleClass('text-success', !isError);
+                $('#horseStatus').text(text);
+            }
         });
     </script>
 @endsection

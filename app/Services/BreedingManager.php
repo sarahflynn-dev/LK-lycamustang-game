@@ -7,6 +7,7 @@ use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangBreeding;
 use App\Models\Mustang\MustangCategory;
 use App\Models\Species\Species;
+use App\Models\Species\Subtype;
 use App\Models\User\UserItem;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,10 @@ class BreedingManager extends Service {
      * @return int
      */
     public static function slotsLeft($mustang) {
+        // Group Horses can be bred as often as players have the item for it
+        if ($mustang->isGroupHorse) {
+            return PHP_INT_MAX;
+        }
         // Staff can reset the owner's cooldowns, which gives back the slots used before then
         $since = now()->startOfMonth();
         $reset = $mustang->user?->settings?->cooldowns_reset_at;
@@ -62,10 +67,11 @@ class BreedingManager extends Service {
             ->values();
 
         return [
-            'stallions' => $horses->where('sex', 'Stallion')->values(),
-            'mares'     => $horses->where('sex', 'Mare')->values(),
-            'items'     => $items,
-            'breedings' => MustangBreeding::thisMonth()->where('user_id', $user->id)->with('sire', 'dam')->orderBy('id', 'DESC')->get(),
+            'stallions'  => $horses->where('sex', 'Stallion')->values(),
+            'mares'      => $horses->where('sex', 'Mare')->values(),
+            'items'      => $items,
+            'groupItems' => collect(self::GROUP_TAGS)->map(fn ($tag) => $this->groupStack($user, $tag)?->item->name),
+            'breedings'  => MustangBreeding::thisMonth()->where('user_id', $user->id)->with('sire', 'dam')->orderBy('id', 'DESC')->get(),
         ];
     }
 
@@ -112,7 +118,7 @@ class BreedingManager extends Service {
             $sire = $this->eligible($user)->where('id', (int) ($data['sire_id'] ?? 0))->first();
             $dam = $this->eligible($user)->where('id', (int) ($data['dam_id'] ?? 0))->first();
             if (!$sire || !$dam) {
-                throw new \Exception('Please pick one of your own mustangs as the sire and another as the dam.');
+                throw new \Exception('Please pick a stallion and a mare. Each can be your own or a Group Horse.');
             }
             if ($sire->sex != 'Stallion' || $dam->sex != 'Mare') {
                 throw new \Exception('The sire must be a stallion and the dam a mare.');
@@ -128,9 +134,19 @@ class BreedingManager extends Service {
                 throw new \Exception(($sireGenes ? $dam : $sire)->fullName.'\'s genotype can\'t be read, so it can\'t be bred. Please ask staff to check it.');
             }
 
+            // Group Horses use up an item of their own, which doesn't count towards the two below
+            $groupItem = null;
+            if ($groupCount = (int) $sire->isGroupHorse + (int) $dam->isGroupHorse) {
+                $tag = self::GROUP_TAGS[$groupCount];
+                $groupItem = $this->groupStack($user, $tag);
+                if (!$groupItem) {
+                    throw new \Exception('You do not have any items to breed Group Horses.');
+                }
+                HorseManager::spendItem($user, $groupItem->item_id, 'Used in Breeding', 'Used breeding '.$sire->fullName.' and '.$dam->fullName);
+            }
+
             // Items
             [$stacks, $used] = $this->readItems($data['items'] ?? [], $user, $sire, $dam, $sireGenes, $damGenes);
-            $tags = array_column($used, 'tag');
             foreach ($stacks as $stack) {
                 if (!(new InventoryManager)->debitStack($user, 'Used in Breeding', ['data' => 'Used breeding '.$sire->fullName.' and '.$dam->fullName], $stack, 1)) {
                     throw new \Exception('Failed to use '.$stack->item->name.'.');
@@ -138,27 +154,15 @@ class BreedingManager extends Service {
             }
 
             // Foals: Lyca Mustangs, numbered in the Lineaged (L) sequence, with a build from one of the parents
-            $count = in_array('triplet', $tags) ? 3 : (in_array('twin', $tags) ? 2 : 1);
+            $count = self::litterSize($used);
             $category = MustangCategory::where('code', self::CATEGORY_CODE)->first();
             if (!$category) {
                 throw new \Exception('The Lineaged ('.self::CATEGORY_CODE.') category is missing, so Genos can\'t be numbered. Please let staff know.');
             }
             $speciesId = Species::where('name', config('lorekeeper.genetics.breed'))->value('id');
-            $builds = array_values(array_filter([$sire->image?->subtype_id, $dam->image?->subtype_id]));
-            $wildParents = ($sire->temperament == 'Domestic' ? 0 : 1) + ($dam->temperament == 'Domestic' ? 0 : 1);
             $genos = collect();
             for ($i = 0; $i < $count; $i++) {
-                $genes = $this->roll($sireGenes, $damGenes, $used);
-                $anomalies = [];
-                foreach ($used as $use) {
-                    if ($use['tag'] == 'passing_abnormality') {
-                        $anomalies[] = $use['gene'];
-                    }
-                }
-                if (in_array('wildcard', $tags)) {
-                    $choices = array_values(array_diff(array_keys(config('lorekeeper.genetics.anomalies')), $anomalies));
-                    $anomalies[] = $choices[random_int(0, count($choices) - 1)];
-                }
+                $foal = $this->foal($sire, $dam, $sireGenes, $damGenes, $used);
 
                 $manager = new MustangManager;
                 // The next number in the Lineaged sequence, counting deleted mustangs so no number is used twice
@@ -168,16 +172,16 @@ class BreedingManager extends Service {
                     'number'              => $number,
                     'slug'                => str_replace(['{category}', '{number}', '{year}'], [$category->code, str_pad($number, 3, '0', STR_PAD_LEFT), date('Y')], config('lorekeeper.settings.mustang_codes')),
                     'species_id'          => $speciesId,
-                    'subtype_id'          => $builds ? $builds[random_int(0, count($builds) - 1)] : null,
+                    'subtype_id'          => $foal['subtype_id'],
                     'user_id'             => $user->id,
                     'name'                => 'Geno',
                     'description'         => null,
                     'breed'               => config('lorekeeper.genetics.breed'),
-                    'sex'                 => random_int(0, 1) ? 'Stallion' : 'Mare',
-                    'temperament'         => random_int(1, 100) <= self::WILD_CHANCE[$wildParents] ? 'Wild' : 'Domestic',
-                    'genotype'            => Genetics::write($genes),
+                    'sex'                 => $foal['sex'],
+                    'temperament'         => $foal['temperament'],
+                    'genotype'            => $foal['genotype'],
                     'phenotype'           => null,
-                    'anomaly'             => $anomalies ? mb_substr(implode(', ', $anomalies), 0, 50) : null,
+                    'anomaly'             => $foal['anomaly'],
                     'transferrable_at'    => null,
                     'is_sellable'         => true,
                     'is_tradeable'        => true,
@@ -204,7 +208,7 @@ class BreedingManager extends Service {
                 'user_id'  => $user->id,
                 'sire_id'  => $sire->id,
                 'dam_id'   => $dam->id,
-                'items'    => array_map(fn ($use) => ['item' => $use['item'], 'tag' => $use['tag'], 'gene' => $use['gene']], $used),
+                'items'    => array_merge(array_map(fn ($use) => ['item' => $use['item'], 'tag' => $use['tag'], 'gene' => $use['gene']], $used), $groupItem ? [['item' => $groupItem->item->name, 'tag' => self::GROUP_TAGS[$groupCount], 'gene' => null]] : []),
                 'geno_ids' => $genos->pluck('id')->all(),
             ]);
 
@@ -217,14 +221,78 @@ class BreedingManager extends Service {
     }
 
     /**
-     * The user's mustangs that can be bred: their own, visible, and not Genos or in a trade.
+     * Draws foals a pair could have, the same way breeding does. Nothing is saved or used up.
+     *
+     * @param array $data as for breed()
+     * @param User  $user
+     *
+     * @return array|bool each foal's sex, temperament, build, genotype, phenotype and anomaly
+     */
+    public function sample($data, $user) {
+        try {
+            if ($user->isWildHerd) {
+                throw new \Exception('You need an open Facility to breed.');
+            }
+            $sire = $this->eligible($user)->where('id', (int) ($data['sire_id'] ?? 0))->where('sex', 'Stallion')->first();
+            $dam = $this->eligible($user)->where('id', (int) ($data['dam_id'] ?? 0))->where('sex', 'Mare')->first();
+            if (!$sire || !$dam) {
+                throw new \Exception('Please pick a stallion and a mare first.');
+            }
+            $sireGenes = Genetics::parse($sire->genotype);
+            $damGenes = Genetics::parse($dam->genotype);
+            if (!$sireGenes || !$damGenes) {
+                throw new \Exception(($sireGenes ? $dam : $sire)->fullName.'\'s genotype can\'t be read.');
+            }
+            [, $used] = $this->readItems($data['items'] ?? [], $user, $sire, $dam, $sireGenes, $damGenes);
+
+            return array_map(function () use ($sire, $dam, $sireGenes, $damGenes, $used) {
+                $foal = $this->foal($sire, $dam, $sireGenes, $damGenes, $used);
+
+                return $foal + [
+                    'phenotype' => Genetics::read($foal['genotype'])['phenotype'],
+                    'build'     => Subtype::where('id', $foal['subtype_id'])->value('name'),
+                ];
+            }, range(1, self::litterSize($used)));
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return false;
+    }
+
+    /**
+     * Draws one foal of two horses, with no items. Nothing is saved.
+     *
+     * @param Mustang $sire
+     * @param Mustang $dam
+     *
+     * @return array sex, temperament, subtype_id, genotype and anomaly
+     */
+    public function offspring($sire, $dam) {
+        return $this->foal($sire, $dam, Genetics::parse($sire->genotype), Genetics::parse($dam->genotype), []);
+    }
+
+    /**
+     * The horses a user can breed: their own that aren't Genos or in a trade, and every visible Group Horse.
      *
      * @param \App\Models\User\User $user
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     private function eligible($user) {
-        return Mustang::where('user_id', $user->id)->where('is_geno', 0)->where('is_visible', 1)->whereNull('trade_id')->orderBy('sort', 'DESC')->orderBy('id');
+        return Mustang::with('category')->where(fn ($query) => $query->ownHorses($user)->orWhere(fn ($query) => $query->groupHorse()->where('is_visible', 1)))->orderBy('sort', 'DESC')->orderBy('id');
+    }
+
+    /**
+     * Finds one of the user's items with a Group Horse tag.
+     *
+     * @param \App\Models\User\User $user
+     * @param string                $tag
+     *
+     * @return UserItem|null
+     */
+    private function groupStack($user, $tag) {
+        return UserItem::where('user_id', $user->id)->where('count', '>', 0)->whereHas('item.tags', fn ($query) => $query->where('tag', $tag)->where('is_active', 1))->with('item')->get()->first(fn ($stack) => $stack->availableQuantity > 0);
     }
 
     /**
@@ -315,6 +383,53 @@ class BreedingManager extends Service {
     }
 
     /**
+     * How many foals are born, from the items used.
+     *
+     * @param array $used
+     *
+     * @return int
+     */
+    private static function litterSize($used) {
+        $tags = array_column($used, 'tag');
+
+        return in_array('triplet', $tags) ? 3 : (in_array('twin', $tags) ? 2 : 1);
+    }
+
+    /**
+     * Draws one foal: its genes, sex, temperament and abnormalities, with a build from one of the parents.
+     *
+     * @param Mustang $sire
+     * @param Mustang $dam
+     * @param array   $sireGenes
+     * @param array   $damGenes
+     * @param array   $used      the items, from readItems()
+     *
+     * @return array
+     */
+    private function foal($sire, $dam, $sireGenes, $damGenes, $used) {
+        $builds = array_values(array_filter([$sire->image?->subtype_id, $dam->image?->subtype_id]));
+        $wildParents = ($sire->temperament == 'Domestic' ? 0 : 1) + ($dam->temperament == 'Domestic' ? 0 : 1);
+        $anomalies = [];
+        foreach ($used as $use) {
+            if ($use['tag'] == 'passing_abnormality') {
+                $anomalies[] = $use['gene'];
+            }
+        }
+        if (in_array('wildcard', array_column($used, 'tag'))) {
+            $choices = array_values(array_diff(array_keys(config('lorekeeper.genetics.anomalies')), $anomalies));
+            $anomalies[] = $choices[random_int(0, count($choices) - 1)];
+        }
+
+        return [
+            'genotype'    => Genetics::write($this->roll($sireGenes, $damGenes, $used)),
+            'subtype_id'  => $builds ? $builds[random_int(0, count($builds) - 1)] : null,
+            'sex'         => random_int(0, 1) ? 'Stallion' : 'Mare',
+            'temperament' => random_int(1, 100) <= self::WILD_CHANCE[$wildParents] ? 'Wild' : 'Domestic',
+            'anomaly'     => $anomalies ? implode(', ', $anomalies) : null,
+        ];
+    }
+
+    /**
      * Rolls one foal's genes: one random allele from each parent at every locus,
      * except that a guaranteed allele always comes from a parent that has it.
      *
@@ -386,6 +501,11 @@ class BreedingManager extends Service {
         'triplet'             => null,
         'wildcard'            => null,
     ];
+
+    /**
+     * The item tag needed to breed Group Horses, by how many of the parents are one.
+     */
+    public const GROUP_TAGS = [1 => 'group-horse-single', 2 => 'group-horse-pair'];
 
     /**
      * Each horse's breedings a month, by temperament. Anything else counts as wild.

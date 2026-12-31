@@ -274,6 +274,7 @@ class UserService extends Service {
                     throw new \Exception('Your Facility is already open.');
                 }
                 $user->settings->update(['has_facility' => 1, 'facility_opened_at' => Carbon::now()] + $this->facilityDetails($data, $user));
+                (new FacilityLevelService)->giveRewards($user);
             } else {
                 $user->settings->update(['has_facility' => 0, 'facility_name' => null, 'facility_submission_id' => null, 'facility_opened_at' => null]);
             }
@@ -825,7 +826,7 @@ class UserService extends Service {
      *
      * @return array the fields to save
      */
-    private function facilityDetails($data, $user) {
+    public function facilityDetails($data, $user) {
         $name = trim(strip_tags($data['facility_name'] ?? ''));
         if ($name === '') {
             throw new \Exception('Please name your Facility.');

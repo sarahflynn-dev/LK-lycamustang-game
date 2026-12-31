@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Facades\Settings;
+use App\Helpers\Game;
 use App\Helpers\Genetics;
 use App\Http\Controllers\Controller;
 use App\Models\Gallery\Gallery;
@@ -144,6 +145,10 @@ class SightingController extends Controller {
         $data = $request->validate([
             'sighting_gallery_id' => ['required', 'integer', Rule::when((int) $request->input('sighting_gallery_id') !== 0, [Rule::exists('galleries', 'id')])],
         ]);
+        if (!(int) Settings::get('sighting_gallery_id') && (int) $data['sighting_gallery_id']) {
+            // Nobody could claim until now, so everyone who caught a mustang gets the full time
+            Sighting::where('status', 'caught')->update(['claim_by' => now()->addDays(Game::setting('sighting_claim_days')), 'warned_at' => null]);
+        }
         DB::table('site_settings')->where('key', 'sighting_gallery_id')->update(['value' => (int) $data['sighting_gallery_id']]);
         flash('Claim art gallery saved.')->success();
 

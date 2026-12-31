@@ -31,7 +31,8 @@ class LineageManager extends Service {
         DB::beginTransaction();
 
         try {
-            if (!$user->hasPower('manage_mustangs')) {
+            // Players' Genos get their parents when they're born. Only staff can change a lineage after that.
+            if (!$mustang->wasRecentlyCreated && !$user->hasPower('manage_mustangs')) {
                 throw new \Exception('You do not have the required permissions to do this.');
             }
             if (MustangLineageRestriction::levelFor($mustang) >= MustangLineageRestriction::NO_LINEAGE) {

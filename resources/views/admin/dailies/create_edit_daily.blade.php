@@ -71,14 +71,14 @@
     {!! Form::close() !!}
 
     @if ($daily->id)
-        @include('admin.dailies._loot_select_row', ['items' => $items, 'currencies' => $currencies, 'tables' => $tables, 'raffles' => $raffles])
+        @include('admin.dailies._loot_select_row', ['items' => $items, 'currencies' => $currencies, 'tables' => $tables, 'raffles' => $raffles, 'genoPresets' => $genoPresets])
     @endif
 @endsection
 
 @section('scripts')
     @parent
     @if ($daily->id)
-        @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true])
+        @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true, 'showGenos' => true])
     @endif
     <script>
         $(document).ready(function() {

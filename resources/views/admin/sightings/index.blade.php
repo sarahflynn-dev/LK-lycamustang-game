@@ -7,9 +7,9 @@
 @section('admin-content')
     {!! breadcrumbs(['Admin Panel' => 'admin', 'Sightings' => 'admin/sightings']) !!}
     <h1>Sightings</h1>
-    <p>Add wild mustangs to the pool. Each Monday, {{ Settings::get('sightings_per_week') ?? 5 }} of them are picked at random for the <a href="{{ url('sightings') }}">Sightings feed</a>, or you can release them yourself.</p>
+    <p>Add wild mustangs to the pool. Each Monday, {{ App\Helpers\Game::setting('sightings_per_week') }} of them are picked at random for the <a href="{{ url('sightings') }}">Sightings feed</a>, or you can release them yourself.</p>
     @if (Auth::user()->hasPower('edit_site_settings'))
-        <p>The weekly number, catch chance and cooldown are in <a href="{{ url('admin/settings') }}">Site Settings</a>.</p>
+        <p>The weekly number, catch chance, cooldown and drawing time are in <a href="{{ url('admin/game-settings') }}">Game Settings</a>.</p>
     @endif
 
     <div class="card mb-3">
@@ -70,7 +70,7 @@
                                 {!! pretty_date($claim->created_at) !!}
                             </div>
                         @else
-                            <div class="mt-1 text-muted">Waiting for the player to link claim art.</div>
+                            <div class="mt-1 text-muted">Waiting for the player to link claim art{!! $sighting->claim_by ? ', due ' . pretty_date($sighting->claim_by) : '' !!}.</div>
                         @endif
                     @endif
                 </div>

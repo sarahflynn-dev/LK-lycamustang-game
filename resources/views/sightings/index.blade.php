@@ -15,7 +15,7 @@
 
     @if ($catches->count())
         <h2>Your Catches</h2>
-        <p>Link your claim art on each one. Once staff approve it, the mustang is added to your Genos.</p>
+        <p>Link your claim art on each one before its time runs out. Once staff approve it, the mustang is added to your Genos.</p>
         <div class="sighting-grid mb-4">
             @foreach ($catches as $sighting)
                 @include('sightings._card')

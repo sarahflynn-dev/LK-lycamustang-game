@@ -17,6 +17,8 @@
             playUrl: @json($playUrl),
             advanceUrl: @json($advanceUrl),
             logUrl: @json($logUrl),
+            artUrl: @json($artUrl ?? null),
+            galleryUrl: @json(url('gallery')),
             exitUrl: @json($exitUrl),
             startLabel: @json($startLabel),
             title: @json($storyline->name),

@@ -1,3 +1,18 @@
+@if (!$mustang->is_geno)
+    <div class="horse-stats mb-3">
+        <h5>Training</h5>
+        @foreach (\App\Models\Horse\HorseState::STATS as $stat => $name)
+            @php $value = $mustang->isGroupHorse ? \App\Models\Horse\HorseState::MAX_STAT : $mustang->horseState->$stat ?? 0; @endphp
+            <div class="horse-bar">
+                <span>{{ $name }}</span>
+                <div class="progress" role="progressbar" aria-label="{{ $name }}" aria-valuenow="{{ $value }}" aria-valuemin="0" aria-valuemax="{{ \App\Models\Horse\HorseState::MAX_STAT }}">
+                    <div class="progress-bar" style="width: {{ $value }}%;"></div>
+                </div>
+                <strong>{{ $value }}</strong>
+            </div>
+        @endforeach
+    </div>
+@endif
 <h5>
     <i class="text-{{ $mustang->is_giftable ? 'success far fa-circle' : 'danger fas fa-times' }} fa-fw mr-2"></i> {{ $mustang->is_giftable ? 'Can' : 'Cannot' }} be gifted
 </h5>

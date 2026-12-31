@@ -57,6 +57,34 @@ class AccountController extends Controller {
     }
 
     /**
+     * Saves how the staff member hears about new approvals, and sends a test if asked.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postAlerts(Request $request, \App\Services\StaffAlertService $service) {
+        $data = $request->validate([
+            'alert_email' => 'nullable|email|max:191',
+            'is_phone'    => 'nullable|boolean',
+            'kinds'       => 'nullable|array',
+            'kinds.*'     => 'string|max:30',
+            'phone_topic' => 'nullable|string|max:64',
+        ], [], ['alert_email' => 'email']);
+
+        $alert = $service->save(['email' => $data['alert_email'] ?? null] + $data, Auth::user());
+        if (!$request->get('test')) {
+            flash('Approval alerts saved.')->success();
+        } elseif (!$alert->email && !$alert->is_phone) {
+            flash('Saved, but there\'s nowhere to send a test. Enter an email address or switch on phone alerts.')->warning();
+        } elseif ($error = $service->send($alert, 'Test alert', 'Approval alerts are working.', true)) {
+            flash('Saved, but the test didn\'t go through. '.$error)->error();
+        } else {
+            flash('Saved, and a test is on its way. If it doesn\'t arrive, check your spam folder or the topic in the ntfy app.')->success();
+        }
+
+        return redirect()->to('account/settings#approval-alerts');
+    }
+
+    /**
      * Shows the user settings page.
      *
      * @return \Illuminate\Contracts\Support\Renderable
@@ -513,5 +541,17 @@ class AccountController extends Controller {
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * Hides the Getting Started list on Home.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postHideGettingStarted() {
+        Auth::user()->settings->update(['hide_getting_started' => 1]);
+        flash('Getting Started hidden.')->success();
+
+        return redirect()->to('/');
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Currency\Currency;
 use App\Models\Item\Item;
 use App\Models\Loot\LootTable;
 use App\Models\Model;
+use App\Models\Mustang\GenoPreset;
 
 class Level extends Model {
     /**
@@ -43,6 +44,7 @@ class Level extends Model {
             'Item'      => Item::orderBy('name')->pluck('name', 'id'),
             'Currency'  => Currency::where('is_user_owned', 1)->orderBy('name')->pluck('name', 'id'),
             'LootTable' => LootTable::orderBy('name')->pluck('name', 'id'),
+            'Geno'      => GenoPreset::orderBy('name')->pluck('name', 'id'),
         ];
     }
 
@@ -52,8 +54,28 @@ class Level extends Model {
      * @return array
      */
     public function getRewardAssetsAttribute() {
+        return self::rewardsToAssets($this->rewards);
+    }
+
+    /**
+     * Gets the rewards in words, or null if there are none.
+     *
+     * @return string|null
+     */
+    public function getRewardTextAttribute() {
+        return self::rewardsToText($this->rewards);
+    }
+
+    /**
+     * Turns a saved list of rewards into an assets array, skipping anything that's since been deleted.
+     *
+     * @param array|null $rewards
+     *
+     * @return array
+     */
+    public static function rewardsToAssets($rewards) {
         $assets = createAssetsArray();
-        foreach ($this->rewards ?? [] as $reward) {
+        foreach ($rewards ?? [] as $reward) {
             $class = self::REWARD_TYPES[$reward['type']] ?? null;
             if ($class && $asset = $class::find($reward['id'])) {
                 addAsset($assets, $asset, $reward['quantity']);
@@ -64,12 +86,14 @@ class Level extends Model {
     }
 
     /**
-     * Gets the rewards in words, or null if there are none.
+     * Writes out a saved list of rewards, or null if there are none.
+     *
+     * @param array|null $rewards
      *
      * @return string|null
      */
-    public function getRewardTextAttribute() {
-        $assets = $this->rewardAssets;
+    public static function rewardsToText($rewards) {
+        $assets = self::rewardsToAssets($rewards);
 
         return array_filter($assets) ? createRewardsString($assets) : null;
     }
@@ -78,5 +102,6 @@ class Level extends Model {
         'Item'      => Item::class,
         'Currency'  => Currency::class,
         'LootTable' => LootTable::class,
+        'Geno'      => GenoPreset::class,
     ];
 }

@@ -32,6 +32,11 @@
         {!! Form::label('mission_id', 'Mission') !!} {!! add_help('Missions with requirements you haven\'t met yet aren\'t listed.') !!}
         {!! Form::select('mission_id', $missions, isset($submission->mission_id) ? $submission->mission_id : old('mission_id') ?? Request::get('mission_id'), ['class' => 'form-control selectize', 'id' => 'mission', 'placeholder' => '']) !!}
     </div>
+    <div class="form-group">
+        {!! Form::label('gallery_submission_id', 'Gallery Piece') !!} {!! add_help('Your newest 100 pieces, including ones you\'re credited on. If your entry is hosted somewhere else, leave this empty and enter its URL below.') !!}
+        {!! Form::select('gallery_submission_id', ['' => 'None'] + $pieces->all(), old('gallery_submission_id', $submission->gallery_submission_id), ['class' => 'form-control']) !!}
+        <small class="form-text text-muted">Not posted yet? <a href="{{ url('gallery') }}">Submit it to a gallery</a> first, then come back.</small>
+    </div>
 @endif
 
 <div class="form-group">

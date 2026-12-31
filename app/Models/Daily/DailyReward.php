@@ -39,6 +39,7 @@ class DailyReward extends Model {
             'Currency'  => $this->belongsTo(Currency::class, 'rewardable_id'),
             'LootTable' => $this->belongsTo(LootTable::class, 'rewardable_id'),
             'Raffle'    => $this->belongsTo(Raffle::class, 'rewardable_id'),
+            'Geno'      => $this->belongsTo(\App\Models\Mustang\GenoPreset::class, 'rewardable_id'),
             default     => $this->belongsTo(Item::class, 'rewardable_id'),
         };
     }
@@ -56,7 +57,7 @@ class DailyReward extends Model {
      */
     public function getRewardImageAttribute() {
         return match ($this->rewardable_type) {
-            'Item'      => $this->reward?->imageUrl,
+            'Item', 'Geno' => $this->reward?->imageUrl,
             'Currency'  => $this->reward?->currencyImageUrl,
             'LootTable' => asset('images/dailies/loot.png'),
             'Raffle'    => asset('images/dailies/raffle.png'),
@@ -78,5 +79,5 @@ class DailyReward extends Model {
      *
      * @var array
      */
-    public const TYPES = ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Raffle' => 'Raffle Ticket'];
+    public const TYPES = ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Raffle' => 'Raffle Ticket', 'Geno' => 'Random Geno'];
 }

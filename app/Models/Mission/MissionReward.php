@@ -63,6 +63,9 @@ class MissionReward extends Model {
             case 'Currency':
                 return $this->belongsTo(Currency::class, 'rewardable_id');
                 break;
+            case 'Geno':
+                return $this->belongsTo(\App\Models\Mustang\GenoPreset::class, 'rewardable_id');
+                break;
             case 'LootTable':
                 return $this->belongsTo(LootTable::class, 'rewardable_id');
                 break;

@@ -2,10 +2,7 @@
     <li class="sidebar-header"><a href="{{ url('/') }}" class="card-link"><i class="fas fa-home fa-fw" aria-hidden="true"></i>Home</a></li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">Inventory</div>
-        <div class="sidebar-item"><a href="{{ url('mustangs') }}" class="{{ set_active('mustangs') }}"><i class="fas fa-horse-head fa-fw" aria-hidden="true"></i>{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Mustangs' }}</a></div>
-        @if (!Auth::user()->isWildHerd)
-            <div class="sidebar-item"><a href="{{ url('mustangs/facility') }}" class="{{ set_active('mustangs/facility') }}"><i class="fas fa-warehouse fa-fw" aria-hidden="true"></i>My Facility</a></div>
-        @endif
+        <div class="sidebar-item"><a href="{{ url('mustangs') }}" class="{{ set_active('mustangs') }}"><i class="fas fa-horse-head fa-fw" aria-hidden="true"></i>{{ Auth::user()->isWildHerd ? 'My Herd' : 'My Facility' }}</a></div>
         <div class="sidebar-item"><a href="{{ url('mustangs/genos') }}" class="{{ set_active('mustangs/genos') }}"><i class="fas fa-dna fa-fw" aria-hidden="true"></i>My Genos</a></div>
         <div class="sidebar-item"><a href="{{ url('characters') }}" class="{{ set_active('characters*') }}"><i class="fas fa-users fa-fw" aria-hidden="true"></i>My Characters</a></div>
         <div class="sidebar-item"><a href="{{ url('character-creator') }}" class="{{ set_active('character-creator*') }}"><i class="fas fa-palette fa-fw" aria-hidden="true"></i>Character Creator</a></div>
@@ -16,7 +13,9 @@
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">Activity</div>
+        <div class="sidebar-item"><a href="{{ url('patrols') }}" class="{{ set_active('patrols*') }}"><i class="fas fa-route fa-fw" aria-hidden="true"></i>Trail Patrols</a></div>
         <div class="sidebar-item"><a href="{{ url('sightings') }}" class="{{ set_active('sightings*') }}"><i class="fas fa-binoculars fa-fw" aria-hidden="true"></i>Sightings</a></div>
+        <div class="sidebar-item"><a href="{{ url('imports') }}" class="{{ set_active('imports*') }}"><i class="fas fa-certificate fa-fw" aria-hidden="true"></i>Imports</a></div>
         <div class="sidebar-item"><a href="{{ url('submissions') }}" class="{{ set_active('submissions*') }}"><i class="fas fa-map-signs fa-fw" aria-hidden="true"></i>Mission Entries</a></div>
         <div class="sidebar-item"><a href="{{ url('claims') }}" class="{{ set_active('claims*') }}"><i class="fas fa-file-invoice fa-fw" aria-hidden="true"></i>Claims</a></div>
         <div class="sidebar-item"><a href="{{ url('mustangs/transfers/incoming') }}" class="{{ set_active('mustangs/transfers*') }}"><i class="fas fa-exchange-alt fa-fw" aria-hidden="true"></i>Transfers</a></div>

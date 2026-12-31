@@ -124,6 +124,10 @@
         {!! Form::close() !!}
     </div>
 
+    @if (Auth::user()->isStaff)
+        @include('account._alerts')
+    @endif
+
     <div class="card p-3 mb-2">
         <h3>Email Address</h3>
         <p>Changing your email address will require you to re-verify your email address.</p>

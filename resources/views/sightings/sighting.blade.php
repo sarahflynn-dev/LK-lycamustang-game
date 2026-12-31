@@ -65,6 +65,15 @@
                                 $lastRejected = $claims->firstWhere('status', 'rejected');
                             @endphp
                             <h4 class="mt-4">Claim Your Mustang</h4>
+                            @if ($claimGallery && $sighting->claim_by)
+                                <p class="{{ !$pendingClaim && $sighting->claim_by->lte(now()->addDays(2)) ? 'text-danger' : '' }}">
+                                    @if ($pendingClaim)
+                                        <i class="fas fa-pause fa-fw" aria-hidden="true"></i> The clock is stopped while staff review your art.
+                                    @else
+                                        <i class="fas fa-clock fa-fw" aria-hidden="true"></i> Link your art by <strong>{!! format_date($sighting->claim_by) !!}</strong> ({{ $sighting->claim_by->isPast() ? 'out of time' : $sighting->claim_by->diffForHumans(null, Carbon\CarbonInterface::DIFF_ABSOLUTE, false, 2) . ' left' }}), or this mustang returns to the wild.
+                                    @endif
+                                </p>
+                            @endif
                             @if ($pendingClaim)
                                 <p class="mb-0">Your claim art,
                                     @if ($pendingClaim->submission)

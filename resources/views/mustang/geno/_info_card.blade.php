@@ -10,7 +10,7 @@
     $genoTraits = trim($geno->temperament . ($sexIcon ? '' : ' ' . $geno->sex));
     $editsLeft = $geno->genoEditsLeft;
     $tabId = 'geno-' . $geno->id;
-    $editsPill = '<span class="badge badge-pill geno-edits ' . ($editsLeft ? 'badge-success' : 'badge-secondary') . '" title="Edits left: claims that can still edit this Geno"><i class="geno-edits-icon" aria-hidden="true"></i><span class="sr-only">Edits left:</span><span class="geno-edits-count">' . $editsLeft . '/' . \App\Models\Mustang\Mustang::GENO_EDITS . '</span></span>';
+    $editsPill = '<span class="badge badge-pill geno-edits ' . ($editsLeft ? 'badge-success' : 'badge-secondary') . '" title="Edits left: how many more times this Geno can be changed"><i class="geno-edits-icon" aria-hidden="true"></i><span class="sr-only">Edits left:</span><span class="geno-edits-count">' . $editsLeft . '/' . \App\Models\Mustang\Mustang::GENO_EDITS . '</span></span>';
 @endphp
 <div class="card mustang-bio geno-card {{ $iconLabels ? 'geno-card-compact' : '' }} w-100">
     <div class="card-header">

@@ -24,6 +24,14 @@
                 <div class="col-md-10">{!! $submission->mission->displayName !!}</div>
             </div>
         @endif
+        @if ($submission->piece)
+            <div class="row mb-2 no-gutters">
+                <div class="col-md-2">
+                    <h5 class="mb-0">Gallery Piece</h5>
+                </div>
+                <div class="col-md-10">{!! $submission->piece->displayName !!}</div>
+            </div>
+        @endif
         <div class="row mb-2 no-gutters">
             <div class="col-md-2">
                 <h5 class="mb-0">URL</h5>

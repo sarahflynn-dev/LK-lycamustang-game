@@ -6,6 +6,7 @@ use App\Models\Currency\Currency;
 use App\Models\Item\Item;
 use App\Models\Loot\LootTable;
 use App\Models\Model;
+use App\Models\Mustang\GenoPreset;
 
 class StoryEndingReward extends Model {
     /**
@@ -28,6 +29,6 @@ class StoryEndingReward extends Model {
      * Get the item, currency or loot table.
      */
     public function reward() {
-        return $this->belongsTo(['Item' => Item::class, 'Currency' => Currency::class, 'LootTable' => LootTable::class][$this->rewardable_type], 'rewardable_id');
+        return $this->belongsTo(['Item' => Item::class, 'Currency' => Currency::class, 'LootTable' => LootTable::class, 'Geno' => GenoPreset::class][$this->rewardable_type], 'rewardable_id');
     }
 }

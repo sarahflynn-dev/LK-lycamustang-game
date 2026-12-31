@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\ArtRequest;
 use App\Models\Currency\Currency;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Item\Item;
+use App\Models\Mustang\GenoPreset;
 use App\Models\Story\StoryCollection;
 use App\Models\Story\StoryEffect;
 use App\Models\Story\StoryEnding;
@@ -177,7 +180,8 @@ class StoryManager extends Service {
                 if ($page->collect_type) {
                     $this->collect($playthrough, $page, $user);
                 }
-                $this->leavePage($playthrough, $page);
+                // Staff trying the story out skip the art
+                $this->needsArt($playthrough, $page) ? $this->wait($playthrough, 'art', $page->id) : $this->leavePage($playthrough, $page);
             }
 
             return $this->commitReturn($playthrough);
@@ -301,7 +305,9 @@ class StoryManager extends Service {
             return $state + ['status' => 'ending', 'ending' => $this->getEndingState($playthrough)];
         }
         if ($this->isHeld($playthrough)) {
-            return $state + ['status' => 'waiting'];
+            return $state + ($playthrough->waiting_type == 'art' && ($page = StoryPage::find($playthrough->waiting_id))
+                ? ['status' => 'art', 'art' => $this->getArtState($playthrough, $page)]
+                : ['status' => 'waiting']);
         }
 
         $page = $playthrough->page;
@@ -357,7 +363,24 @@ class StoryManager extends Service {
      * @return Currency|Item|null
      */
     public static function findAsset($type, $id) {
-        return $type == 'Item' ? Item::find($id) : Currency::where('is_user_owned', 1)->find($id);
+        return match ($type) {
+            'Item'  => Item::find($id),
+            'Geno'  => GenoPreset::find($id),
+            default => Currency::where('is_user_owned', 1)->find($id),
+        };
+    }
+
+    /**
+     * Checks whether a page still needs a piece of art from the player. Once staff have approved one, replays don't ask again.
+     *
+     * @param StoryPlaythrough $playthrough
+     * @param StoryPage        $page
+     *
+     * @return bool
+     */
+    public function needsArt($playthrough, $page) {
+        return $page->art_prompt && !$this->isPreview
+            && !ArtRequest::where('type', 'story')->where('user_id', $playthrough->user_id)->where('target_id', $page->id)->where('status', 'Approved')->exists();
     }
 
     /**
@@ -415,12 +438,33 @@ class StoryManager extends Service {
             return [
                 'type'   => $reason ? 'skip' : 'collect',
                 'name'   => $page->collect_quantity.' '.$asset->name,
-                'image'  => $page->collect_type == 'Item' ? $asset->imageUrl : $asset->currencyIconUrl,
+                'image'  => $page->collect_type == 'Currency' ? $asset->currencyIconUrl : $asset->imageUrl,
                 'reason' => $reason,
             ];
         }
 
         return ['type' => 'next'];
+    }
+
+    /**
+     * Gets the screen that asks for art: what to draw, the piece staff are looking at, and the pieces that can be linked.
+     *
+     * @param StoryPlaythrough $playthrough
+     * @param StoryPage        $page
+     *
+     * @return array
+     */
+    private function getArtState($playthrough, $page) {
+        $request = ArtRequest::where('type', 'story')->where('user_id', $playthrough->user_id)->where('target_id', $page->id)->with('submission')->orderByDesc('id')->first();
+        $isPending = $request && $request->status == 'Pending';
+
+        return [
+            'prompt'     => str_replace('{player}', $playthrough->user->name, $page->art_prompt),
+            'is_pending' => $isPending,
+            'piece'      => $request?->submission?->title,
+            'rejected'   => $request && $request->status == 'Rejected' ? ($request->staff_comments ?: 'Staff didn\'t leave a comment.') : null,
+            'pieces'     => $isPending ? [] : GallerySubmission::entryChoices($playthrough->user)->orderByDesc('id')->take(100)->get(['id', 'title'])->map(fn ($piece) => ['id' => $piece->id, 'title' => $piece->title ?: 'Piece #'.$piece->id])->values(),
+        ];
     }
 
     /**
@@ -654,6 +698,15 @@ class StoryManager extends Service {
      * @param StoryPlaythrough $playthrough
      */
     private function stopWaiting($playthrough) {
+        if ($playthrough->waiting_type == 'art') {
+            $page = StoryPage::find($playthrough->waiting_id);
+            if ($page && !$this->needsArt($playthrough, $page)) {
+                $this->leavePage($playthrough, $page);
+            }
+
+            return;
+        }
+
         $target = $playthrough->waiting_type == 'route' ? StoryRoute::find($playthrough->waiting_id) : StoryEpisode::find($playthrough->waiting_id);
         if (!$target) {
             return;
@@ -856,6 +909,9 @@ class StoryManager extends Service {
             if ($page->collect_type == 'Item') {
                 $service = new InventoryManager;
                 $isDone = $service->creditItem(null, $user, 'Story Mode', ['data' => $note, 'notes' => null], $asset, $page->collect_quantity);
+            } elseif ($page->collect_type == 'Geno') {
+                $service = new GenoGenerator;
+                $isDone = $service->grantPreset($asset, 1, $user);
             } else {
                 $service = new CurrencyManager;
                 $isDone = $service->creditCurrency(null, $user, 'Story Mode', $note, $asset, $page->collect_quantity);

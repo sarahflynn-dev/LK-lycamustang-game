@@ -177,10 +177,16 @@ class Notification extends Model {
     public const SIGHTING_RETURNED = 600;
     public const SIGHTING_CLAIM_APPROVED = 601;
     public const SIGHTING_CLAIM_REJECTED = 602;
+    public const SIGHTING_DEADLINE = 603;
     public const BIRTHDAY_REWARDED = 1105;
     public const RANK_REWARD = 1107;
     public const RECIPE_GRANT = 1108;
     public const GALLERY_XP_AWARDED = 1109;
     public const GALLERY_XP_DENIED = 1110;
     public const LEVEL_REWARD = 1111;
+    public const FACILITY_ART_APPROVED = 1112;
+    public const FACILITY_ART_REJECTED = 1113;
+    public const STORY_ART_APPROVED = 1114;
+    public const STORY_ART_REJECTED = 1115;
+    public const FACILITY_LEVEL_REWARD = 1116;
 }

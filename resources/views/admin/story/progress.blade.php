@@ -39,6 +39,8 @@
                                     Finished: {{ $playthrough->ending->name ?? '?' }}
                                 @elseif ($playthrough->page)
                                     {{ $playthrough->page->episode->route->fullName }} / {{ $playthrough->page->episode->name }}
+                                @elseif ($playthrough->waiting_type == 'art')
+                                    Waiting for art
                                 @else
                                     Waiting for the next part
                                 @endif

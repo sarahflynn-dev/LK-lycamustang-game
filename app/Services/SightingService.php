@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Facades\Notifications;
 use App\Facades\Settings;
+use App\Helpers\Game;
 use App\Helpers\Genetics;
 use App\Models\Gallery\GallerySubmission;
 use App\Models\Rarity;
@@ -42,7 +43,7 @@ class SightingService extends Service {
      * @return \Carbon\Carbon|null
      */
     public function getCooldown($user) {
-        $minutes = max(0, (int) (Settings::get('sighting_cooldown') ?? 2));
+        $minutes = Game::setting('sighting_cooldown');
         $last = SightingAttempt::where('user_id', $user->id)->where('status', 'failed')
             // Staff can reset the user's cooldowns
             ->when($user->settings?->cooldowns_reset_at, fn ($query, $reset) => $query->where('ended_at', '>', $reset))
@@ -136,7 +137,7 @@ class SightingService extends Service {
                 throw new \Exception('You have already made that choice.');
             }
 
-            $chance = min(100, max(0, (int) (Settings::get('sighting_pass_chance') ?? 60)));
+            $chance = Game::setting('sighting_pass_chance');
             if (random_int(1, 100) > $chance) {
                 $attempt->update(['status' => 'failed', 'ended_at' => now()]);
 
@@ -151,7 +152,10 @@ class SightingService extends Service {
             }
 
             $attempt->update(['rolls_passed' => $passed, 'status' => 'caught', 'ended_at' => now()]);
-            $sighting->update(['status' => 'caught', 'user_id' => $user->id, 'caught_at' => now()]);
+            $sighting->update([
+                'status'    => 'caught', 'user_id' => $user->id, 'caught_at' => now(),
+                'claim_by'  => now()->addDays(Game::setting('sighting_claim_days')), 'warned_at' => null,
+            ]);
             $this->endChases($sighting);
 
             return $this->commitReturn('caught');
@@ -200,6 +204,9 @@ class SightingService extends Service {
 
             if (!$sighting || $sighting->status != 'caught' || $sighting->user_id != $user->id) {
                 throw new \Exception('You can only claim a mustang you caught.');
+            }
+            if ($sighting->claim_by?->isPast() && (int) Settings::get('sighting_gallery_id')) {
+                throw new \Exception('You\'re out of time to claim this mustang. It\'s on its way back to the wild.');
             }
             if (!(int) Settings::get('sighting_gallery_id')) {
                 throw new \Exception('Staff haven\'t chosen a gallery for claim art yet, so sightings can\'t be claimed right now.');
@@ -290,6 +297,13 @@ class SightingService extends Service {
 
             $comments = trim(strip_tags((string) $comments)) ?: null;
             $claim->update(['status' => 'rejected', 'staff_id' => $staff->id, 'staff_comments' => $comments]);
+
+            // The clock stood still while the claim was waiting, so the player gets back the time they had left
+            $sighting = Sighting::where('id', $claim->sighting_id)->lockForUpdate()->first();
+            if ($sighting?->status == 'caught' && $sighting->claim_by) {
+                $left = max(0, $claim->created_at->diffInSeconds($sighting->claim_by, false));
+                $sighting->update(['claim_by' => now()->addSeconds($left)->max(now()->addDays(Game::setting('sighting_retry_days'))), 'warned_at' => null]);
+            }
 
             Notifications::create('SIGHTING_CLAIM_REJECTED', $claim->user, [
                 'sighting_id'    => $claim->sighting_id,
@@ -416,7 +430,7 @@ class SightingService extends Service {
      * @return int the number released
      */
     public function releaseSightings($count = null, $id = null) {
-        $count ??= max(0, (int) (Settings::get('sightings_per_week') ?? 5));
+        $count ??= Game::setting('sightings_per_week');
 
         return DB::transaction(function () use ($count, $id) {
             $ids = $id ? [$id] : Sighting::where('status', 'pool')->inRandomOrder()->limit($count)->pluck('id');
@@ -426,10 +440,49 @@ class SightingService extends Service {
     }
 
     /**
+     * Returns caught mustangs whose players ran out of time, and reminds those who are nearly out.
+     * Nothing happens while a claim is waiting for staff, or while there's no gallery to claim with.
+     *
+     * @return array how many were returned, and how many players were reminded
+     */
+    public function checkDeadlines() {
+        if (!(int) Settings::get('sighting_gallery_id')) {
+            return [0, 0];
+        }
+
+        $caught = fn () => Sighting::where('status', 'caught')->whereNotNull('claim_by')->whereDoesntHave('claims', fn ($query) => $query->where('status', 'pending'));
+        $returned = 0;
+        foreach ($caught()->where('claim_by', '<=', now())->pluck('id') as $id) {
+            $returned += DB::transaction(function () use ($id, $caught) {
+                // The player is locked first, as when they link their art, so neither can overtake the other
+                User::where('id', Sighting::where('id', $id)->value('user_id'))->lockForUpdate()->first();
+                $sighting = $caught()->where('claim_by', '<=', now())->where('id', $id)->lockForUpdate()->first();
+
+                return $sighting && $this->returnToFeed($sighting, null) ? 1 : 0;
+            });
+        }
+
+        $warned = 0;
+        foreach ($caught()->whereNull('warned_at')->where('claim_by', '<=', now()->addDays(2))->with('user')->get() as $sighting) {
+            $sighting->update(['warned_at' => now()]);
+            if ($sighting->user) {
+                Notifications::create('SIGHTING_DEADLINE', $sighting->user, [
+                    'sighting_id'   => $sighting->id,
+                    'sighting_name' => e($sighting->name),
+                    'deadline'      => $sighting->claim_by->format('M j, g:i A T'),
+                ]);
+                $warned++;
+            }
+        }
+
+        return [$returned, $warned];
+    }
+
+    /**
      * Takes a caught mustang back from a player who hasn't finalized their claim, and returns it to the feed.
      *
-     * @param Sighting $sighting
-     * @param User     $user
+     * @param Sighting  $sighting
+     * @param User|null $user     the staff member, or null when the player ran out of time
      *
      * @return bool
      */
@@ -444,16 +497,16 @@ class SightingService extends Service {
 
             $catcher = $sighting->user;
             // A claim waiting for approval is closed; its piece stays used
-            $sighting->claims()->where('status', 'pending')->update(['status' => 'rejected', 'staff_id' => $user->id, 'staff_comments' => 'The mustang was returned to the wild.']);
-            $sighting->update(['status' => 'active', 'user_id' => null, 'caught_at' => null, 'released_at' => now()]);
+            $sighting->claims()->where('status', 'pending')->update(['status' => 'rejected', 'staff_id' => $user?->id, 'staff_comments' => 'The mustang was returned to the wild.']);
+            $sighting->update(['status' => 'active', 'user_id' => null, 'caught_at' => null, 'claim_by' => null, 'warned_at' => null, 'released_at' => now()]);
 
-            if ($catcher && $catcher->id != $user->id) {
+            if ($catcher && $catcher->id != $user?->id) {
                 Notifications::create('SIGHTING_RETURNED', $catcher, [
                     'sighting_id'   => $sighting->id,
                     'sighting_name' => e($sighting->name),
                 ]);
             }
-            if (!$this->logAdminAction($user, 'Returned Sighting', 'Returned '.$sighting->displayName.' to the feed')) {
+            if ($user && !$this->logAdminAction($user, 'Returned Sighting', 'Returned '.$sighting->displayName.' to the feed')) {
                 throw new \Exception('Failed to log admin action.');
             }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Users;
 use App\Facades\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
+use App\Models\Gallery\GallerySubmission;
 use App\Models\Item\Item;
 use App\Models\Item\ItemCategory;
 use App\Models\Mission\Mission;
@@ -91,6 +92,7 @@ class SubmissionController extends Controller {
             'isClaim' => false,
         ] + ($closed ? [] : [
             'submission'           => new Submission,
+            'pieces'               => GallerySubmission::entryChoices(Auth::user())->orderBy('id', 'DESC')->take(100)->pluck('title', 'id'),
             'missions'             => Mission::getEnterable(Auth::user()),
             'mustangCurrencies'    => Currency::where('is_mustang_owned', 1)->orderBy('sort_mustang', 'DESC')->pluck('name', 'id'),
             'categories'           => ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get(),
@@ -124,6 +126,7 @@ class SubmissionController extends Controller {
             'isClaim'             => false,
         ] + ($closed ? [] : [
             'submission'           => $submission,
+            'pieces'               => GallerySubmission::entryChoices(Auth::user())->orderBy('id', 'DESC')->take(100)->pluck('title', 'id'),
             'missions'             => Mission::getEnterable(Auth::user(), $submission->mission_id),
             'mustangCurrencies'    => Currency::where('is_mustang_owned', 1)->orderBy('sort_mustang', 'DESC')->pluck('name', 'id'),
             'categories'           => ItemCategory::orderBy('sort', 'DESC')->get(),
@@ -197,7 +200,7 @@ class SubmissionController extends Controller {
      */
     public function postNewSubmission(Request $request, SubmissionManager $service, $draft = false) {
         $request->validate(Submission::$createRules);
-        if ($submission = $service->createSubmission($request->only(['url', 'mission_id', 'comments', 'slug', 'character_ids', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user(), false, $draft)) {
+        if ($submission = $service->createSubmission($request->only(['url', 'mission_id', 'gallery_submission_id', 'comments', 'slug', 'character_ids', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user(), false, $draft)) {
             if ($submission->status == 'Draft') {
                 flash('Draft created successfully.')->success();
 
@@ -234,9 +237,9 @@ class SubmissionController extends Controller {
         }
 
         $request->validate(Submission::$updateRules);
-        if ($submit && $service->editSubmission($submission, $request->only(['url', 'mission_id', 'comments', 'slug', 'character_ids', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user(), false, $submit)) {
+        if ($submit && $service->editSubmission($submission, $request->only(['url', 'mission_id', 'gallery_submission_id', 'comments', 'slug', 'character_ids', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user(), false, $submit)) {
             flash('Draft submitted successfully.')->success();
-        } elseif ($service->editSubmission($submission, $request->only(['url', 'mission_id', 'comments', 'slug', 'character_ids', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user())) {
+        } elseif ($service->editSubmission($submission, $request->only(['url', 'mission_id', 'gallery_submission_id', 'comments', 'slug', 'character_ids', 'mustang_rewardable_type', 'mustang_rewardable_id', 'mustang_rewardable_quantity', 'rewardable_type', 'rewardable_id', 'quantity', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity']), Auth::user())) {
             flash('Draft saved successfully.')->success();
 
             return redirect()->back();

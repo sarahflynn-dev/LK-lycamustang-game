@@ -58,34 +58,14 @@ class XpService extends Service {
                 XpOption::where('xp_field_id', $field->id)->whereNotIn('id', $keep)->delete();
             }
 
-            $levels = [];
-            foreach ((array) ($data['levels'] ?? []) as $level) {
-                $xp = $this->xp($level['xp'] ?? null, 'Every level');
-                if (isset($levels[$xp])) {
-                    throw new \Exception('Two levels can\'t need the same XP ('.$xp.').');
-                }
-                $name = $this->name($level['name'] ?? null, 'Every level');
-                $levels[$xp] = [
-                    'id'      => (int) ($level['id'] ?? 0),
-                    'name'    => $name,
-                    'rewards' => $this->rewards($level['rewards'] ?? [], $name),
-                ];
-            }
+            $levels = $this->readLevels($data['levels'] ?? []);
             if (!isset($levels[0])) {
                 throw new \Exception('One level has to start at 0 XP, for characters who haven\'t earned any yet.');
             }
             if ($levels[0]['rewards']) {
                 throw new \Exception($levels[0]['name'].' starts at 0 XP, so nobody levels up to it. Please move its rewards to another level.');
             }
-            // Levels are updated rather than replaced, as the log of rewards given points at them.
-            // Their XP is moved out of the way first, so that two can swap without clashing.
-            Level::whereNotIn('id', array_column($levels, 'id'))->delete();
-            Level::query()->update(['xp' => DB::raw('id + 2000000000')]);
-            foreach ($levels as $xp => $level) {
-                $values = ['name' => $level['name'], 'xp' => $xp, 'rewards' => $level['rewards'] ?: null];
-                $current = Level::find($level['id']);
-                $current ? $current->update($values) : Level::create($values);
-            }
+            $this->saveLevels(Level::class, $levels);
 
             if (!$this->logAdminAction($user, 'Edited XP & Levels', 'Edited the XP values and levels')) {
                 throw new \Exception('Failed to log admin action.');
@@ -100,6 +80,49 @@ class XpService extends Service {
     }
 
     /**
+     * Checks a form's levels.
+     *
+     * @param mixed $rows
+     *
+     * @return array by the XP each one needs
+     */
+    protected function readLevels($rows) {
+        $levels = [];
+        foreach ((array) $rows as $level) {
+            $xp = $this->xp($level['xp'] ?? null, 'Every level');
+            if (isset($levels[$xp])) {
+                throw new \Exception('Two levels can\'t need the same XP ('.$xp.').');
+            }
+            $name = $this->name($level['name'] ?? null, 'Every level');
+            $levels[$xp] = [
+                'id'      => (int) ($level['id'] ?? 0),
+                'name'    => $name,
+                'rewards' => $this->rewards($level['rewards'] ?? [], $name),
+            ];
+        }
+
+        return $levels;
+    }
+
+    /**
+     * Saves a set of levels, and removes any that were left out.
+     *
+     * @param string $class
+     * @param array  $levels
+     */
+    protected function saveLevels($class, $levels) {
+        // Levels are updated rather than replaced, as the log of rewards given points at them.
+        // Their XP is moved out of the way first, so that two can swap without clashing.
+        $class::whereNotIn('id', array_column($levels, 'id'))->delete();
+        $class::query()->update(['xp' => DB::raw('id + 2000000000')]);
+        foreach ($levels as $xp => $level) {
+            $values = ['name' => $level['name'], 'xp' => $xp, 'rewards' => $level['rewards'] ?: null];
+            $current = $class::find($level['id']);
+            $current ? $current->update($values) : $class::create($values);
+        }
+    }
+
+    /**
      * Checks a level's rewards.
      *
      * @param mixed  $rewards
@@ -107,7 +130,7 @@ class XpService extends Service {
      *
      * @return array
      */
-    private function rewards($rewards, $level) {
+    protected function rewards($rewards, $level) {
         $this->choices ??= Level::rewardChoices();
         $checked = [];
         foreach ((array) $rewards as $reward) {

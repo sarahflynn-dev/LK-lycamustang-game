@@ -1,4 +1,4 @@
-{{-- A Facility's name and art. Used to open one (My Herd) and to change an open one (My Mustangs) --}}
+{{-- A Facility's name and art. Used to open one and to change an open one --}}
 @php $chosenArt = (int) old('facility_submission_id', Auth::user()->settings->facility_submission_id); @endphp
 <div class="form-group">
     {!! Form::label('facility_name', 'Facility Name') !!}
@@ -7,7 +7,7 @@
 <div class="form-group">
     <label>Facility Art</label>
     <p class="small text-muted mb-2">
-        Choose one of your accepted pieces from the <a href="{{ $facilityGallery->url }}">{{ $facilityGallery->name }}</a> gallery, including pieces you're credited on as a collaborator.
+        Choose one of your pieces from the <a href="{{ $facilityGallery->url }}">{{ $facilityGallery->name }}</a> gallery, including pieces you're credited on as a collaborator.
     </p>
     <div class="facility-art-choices">
         @foreach ($facilityChoices as $piece)

@@ -7,6 +7,7 @@ use App\Models\Currency\Currency;
 use App\Models\Item\Item;
 use App\Models\Item\ItemCategory;
 use App\Models\Loot\LootTable;
+use App\Models\Mustang\GenoPreset;
 use App\Services\LootService;
 use Illuminate\Http\Request;
 
@@ -41,12 +42,13 @@ class LootTableController extends Controller {
         sort($rarities);
 
         return view('admin.loot_tables.create_edit_loot_table', [
-            'table'      => new LootTable,
-            'items'      => Item::orderBy('name')->pluck('name', 'id'),
-            'categories' => ItemCategory::orderBy('sort', 'DESC')->pluck('name', 'id'),
-            'currencies' => Currency::orderBy('name')->pluck('name', 'id'),
-            'tables'     => LootTable::orderBy('name')->pluck('name', 'id'),
-            'rarities'   => array_filter($rarities),
+            'table'       => new LootTable,
+            'items'       => Item::orderBy('name')->pluck('name', 'id'),
+            'categories'  => ItemCategory::orderBy('sort', 'DESC')->pluck('name', 'id'),
+            'currencies'  => Currency::orderBy('name')->pluck('name', 'id'),
+            'tables'      => LootTable::orderBy('name')->pluck('name', 'id'),
+            'genoPresets' => GenoPreset::orderBy('name')->pluck('name', 'id'),
+            'rarities'    => array_filter($rarities),
         ]);
     }
 
@@ -67,12 +69,13 @@ class LootTableController extends Controller {
         sort($rarities);
 
         return view('admin.loot_tables.create_edit_loot_table', [
-            'table'      => $table,
-            'items'      => Item::orderBy('name')->pluck('name', 'id'),
-            'categories' => ItemCategory::orderBy('sort', 'DESC')->pluck('name', 'id'),
-            'currencies' => Currency::orderBy('name')->pluck('name', 'id'),
-            'tables'     => LootTable::orderBy('name')->pluck('name', 'id'),
-            'rarities'   => array_filter($rarities),
+            'table'       => $table,
+            'items'       => Item::orderBy('name')->pluck('name', 'id'),
+            'categories'  => ItemCategory::orderBy('sort', 'DESC')->pluck('name', 'id'),
+            'currencies'  => Currency::orderBy('name')->pluck('name', 'id'),
+            'tables'      => LootTable::orderBy('name')->pluck('name', 'id'),
+            'genoPresets' => GenoPreset::orderBy('name')->pluck('name', 'id'),
+            'rarities'    => array_filter($rarities),
         ]);
     }
 

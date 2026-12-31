@@ -459,6 +459,13 @@ return [
         'url'     => 'sightings/{sighting_id}',
     ],
 
+    // SIGHTING_DEADLINE
+    603 => [
+        'name'    => 'Sighting Claim Reminder',
+        'message' => 'You have until <strong>{deadline}</strong> to link your art of <strong>{sighting_name}</strong>, or the mustang returns to the wild. (<a href="{url}">View Sighting</a>)',
+        'url'     => 'sightings/{sighting_id}',
+    ],
+
     // BIRTHDAY_REWARDED (Birthday Rewards extension)
     1105 => [
         'name'    => 'Happy Birthday to You',
@@ -499,5 +506,40 @@ return [
         'name'    => 'Level Reward',
         'message' => '{character_name} reached <strong>{level_name}</strong>! You received: {rewards}. (<a href="{url}">View Inventory</a>)',
         'url'     => 'inventory',
+    ],
+
+    // FACILITY_ART_APPROVED
+    1112 => [
+        'name'    => 'Facility Approved',
+        'message' => 'Your Facility <strong>{title}</strong> is open! (<a href="{url}">View Facility</a>)',
+        'url'     => 'mustangs',
+    ],
+
+    // FACILITY_ART_REJECTED
+    1113 => [
+        'name'    => 'Facility Not Approved',
+        'message' => 'Your art for the Facility <strong>{title}</strong> was not accepted{staff_comments}. You can send another piece. (<a href="{url}">View Herd</a>)',
+        'url'     => 'mustangs',
+    ],
+
+    // STORY_ART_APPROVED
+    1114 => [
+        'name'    => 'Story Art Approved',
+        'message' => 'Your art for <strong>{title}</strong> was approved, and the story goes on. (<a href="{url}">Continue the Story</a>)',
+        'url'     => 'story/{story_id}/play',
+    ],
+
+    // STORY_ART_REJECTED
+    1115 => [
+        'name'    => 'Story Art Not Approved',
+        'message' => 'Your art for <strong>{title}</strong> was not accepted{staff_comments}. You can link another piece. (<a href="{url}">Back to the Story</a>)',
+        'url'     => 'story/{story_id}/play',
+    ],
+
+    // FACILITY_LEVEL_REWARD
+    1116 => [
+        'name'    => 'Facility Level Reward',
+        'message' => 'Your Facility reached <strong>{level_name}</strong>. You received {rewards}. (<a href="{url}">My Facility</a>)',
+        'url'     => 'mustangs',
     ],
 ];

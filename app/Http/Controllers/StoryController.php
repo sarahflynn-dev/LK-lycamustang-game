@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ArtRequest;
 use App\Models\Story\StoryEndingClaim;
 use App\Models\Story\StoryPage;
 use App\Models\Story\StoryPlaythrough;
 use App\Models\Story\StoryStoryline;
+use App\Services\ArtRequestService;
 use App\Services\StoryManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -105,6 +107,43 @@ class StoryController extends Controller {
         $playthrough = $manager->getActive($this->findStoryline($id), Auth::user());
 
         return response()->json($playthrough ? $manager->getLog($playthrough) : []);
+    }
+
+    /**
+     * Sends staff the piece of art the story is waiting for.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function postArt(Request $request, StoryManager $manager, ArtRequestService $service, $id) {
+        $data = $request->validate(['piece' => 'required|integer']);
+        $playthrough = $manager->getActive($this->findStoryline($id), Auth::user());
+        if (!$playthrough || !$service->requestStory($playthrough, $data['piece'], Auth::user())) {
+            return response()->json(['error' => $service->errors()->first() ?: 'This playthrough was reset. Please refresh the page to start again.'], 422);
+        }
+
+        return $this->sendState($manager, $playthrough->fresh());
+    }
+
+    /**
+     * Takes the piece back, so the user can link another.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function postCancelArt(StoryManager $manager, ArtRequestService $service, $id) {
+        $playthrough = $manager->getActive($this->findStoryline($id), Auth::user());
+        if (!$playthrough) {
+            return response()->json(['error' => 'This playthrough was reset. Please refresh the page to start again.'], 422);
+        }
+        if ($playthrough->waiting_type == 'art' && $request = ArtRequest::waiting('story')->where('user_id', Auth::user()->id)->where('target_id', $playthrough->waiting_id)->first()) {
+            $service->cancel($request->id, Auth::user());
+        }
+
+        // Staff may have answered in the meantime
+        return $this->sendState($manager, $manager->resume($playthrough));
     }
 
     /**

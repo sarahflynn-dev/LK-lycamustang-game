@@ -41,6 +41,19 @@
                     <div class="col-md-10 col-8">{{ $count }} {!! add_help('This is the number of times the user has submitted this mission before and had their submission approved.') !!}</div>
                 </div>
             @endif
+            @if ($submission->piece)
+                <div class="row">
+                    <div class="col-md-2 col-4">
+                        <h5>Gallery Piece</h5>
+                    </div>
+                    <div class="col-md-10 col-8">
+                        {!! $submission->piece->displayName !!}
+                        @if ($submission->piece->hash)
+                            <div class="my-2"><a href="{{ $submission->piece->url }}"><img src="{{ $submission->piece->thumbnailUrl }}" class="img-thumbnail" alt="" /></a></div>
+                        @endif
+                    </div>
+                </div>
+            @endif
             <div class="row">
                 <div class="col-md-2 col-4">
                     <h5>URL</h5>
@@ -80,7 +93,7 @@
         {!! Form::open(['url' => url()->current(), 'id' => 'submissionForm']) !!}
 
         <h2>Rewards</h2>
-        @include('widgets._loot_select', ['loots' => $submission->rewards, 'showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true])
+        @include('widgets._loot_select', ['loots' => $submission->rewards, 'showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true, 'showGenos' => true])
         @if ($submission->mission_id)
             <div class="mb-3">
                 @include('home._mission', ['mission' => $submission->mission, 'staffView' => true])
@@ -252,7 +265,7 @@
                 </tr>
             </table>
         </div>
-        @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true])
+        @include('widgets._loot_select_row', ['showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true, 'showGenos' => true])
 
         <div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog">
             <div class="modal-dialog" role="document">
@@ -304,7 +317,7 @@
 @section('scripts')
     @parent
     @if ($submission->status == 'Pending')
-        @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true])
+        @include('js._loot_js', ['showLootTables' => true, 'showRaffles' => true, 'showRecipes' => true, 'showGenos' => true])
         @include('js._mustang_select_js')
 
         <script>

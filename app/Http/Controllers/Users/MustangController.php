@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Users;
 
 use App\Facades\Settings;
 use App\Http\Controllers\Controller;
+use App\Models\ArtRequest;
 use App\Models\Gallery\Gallery;
 use App\Models\Gallery\GallerySubmission;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangTransfer;
 use App\Models\User\User;
+use App\Services\ArtRequestService;
 use App\Services\BreedingManager;
+use App\Services\FacilityLevelService;
+use App\Services\HorseManager;
 use App\Services\MustangManager;
 use App\Services\UserService;
 use Illuminate\Http\Request;
@@ -26,40 +30,76 @@ class MustangController extends Controller {
     */
 
     /**
-     * Shows the user's mustangs, as a wild herd unless they have a Facility.
+     * Shows the user's horses: their care, training and order. An open Facility adds breeding and its details as tabs.
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getIndex() {
-        $mustangs = Auth::user()->mustangs()->with('image', 'background.stack.item')->visible()->whereNull('trade_id')->get();
+    public function getIndex(Request $request, HorseManager $horses) {
+        $user = Auth::user();
+        $isOpen = !$user->isWildHerd;
+        if ($isOpen) {
+            // Pays for any level the Facility reached some other way, such as by a horse being traded in
+            try {
+                (new FacilityLevelService)->giveRewards($user);
+            } catch (\Exception $e) {
+                report($e);
+            }
+        }
 
+        $mustangs = $user->mustangs()->groupHorse(false)->with('image', 'category', 'background.stack.item')->visible()->whereNull('trade_id')->get();
         $gallery = Gallery::find((int) Settings::get('facility_gallery_id'));
+        $tabs = $isOpen ? ['herd', 'breeding', 'facility'] : ['herd', 'facility'];
 
-        return view(Auth::user()->isWildHerd ? 'home.herd' : 'home.mustangs', [
+        return view('home.herd', [
             'mustangs'        => $mustangs,
+            'herd'            => $horses->herd($mustangs, $user),
+            'isOpen'          => $isOpen,
+            'tab'             => in_array($request->input('tab'), $tabs, true) ? $request->input('tab') : 'herd',
             'facilityGallery' => $gallery,
-            'facilityChoices' => $gallery ? GallerySubmission::facilityChoices(Auth::user())->orderBy('created_at', 'DESC')->get() : collect(),
-        ]);
+            'facilityChoices' => $gallery ? GallerySubmission::facilityChoices($user)->orderBy('created_at', 'DESC')->get() : collect(),
+            'facilityRequest' => ArtRequest::where('type', 'facility')->where('user_id', $user->id)->with('submission')->latest('id')->first(),
+        ] + ($isOpen ? [
+            'progress'       => FacilityLevelService::progress($user),
+            'breeding'       => (new BreedingManager)->options($user),
+            'breedingGroups' => BreedingManager::groups(),
+        ] : []));
     }
 
     /**
-     * Shows the user's open Facility: its name and art, and closing it. Without one, the herd page offers to open one.
+     * Cares for one of the user's horses.
      *
-     * @return \Illuminate\Contracts\Support\Renderable|\Illuminate\Http\RedirectResponse
+     * @param int $id
+     *
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
-    public function getFacility() {
-        if (Auth::user()->isWildHerd) {
-            return redirect()->to('mustangs');
-        }
+    public function postCare(Request $request, HorseManager $service, $id) {
+        $data = $request->validate(['action' => 'required|string', 'item_id' => 'nullable|integer']);
 
-        $gallery = Gallery::find((int) Settings::get('facility_gallery_id'));
+        return $this->horseResult($request, $service, $id, $service->care($id, $data['action'], $data['item_id'] ?? null, Auth::user()));
+    }
 
-        return view('home.facility', [
-            'facilityGallery' => $gallery,
-            'facilityChoices' => $gallery ? GallerySubmission::facilityChoices(Auth::user())->orderBy('created_at', 'DESC')->get() : collect(),
-            'breeding'        => (new BreedingManager)->options(Auth::user()),
-            'breedingGroups'  => BreedingManager::groups(),
-        ]);
+    /**
+     * Trains one of the user's horses.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function postTrain(Request $request, HorseManager $service, $id) {
+        $data = $request->validate(['stat' => 'required|string']);
+
+        return $this->horseResult($request, $service, $id, $service->train($id, $data['stat'], Auth::user()));
+    }
+
+    /**
+     * Draws an example of the foals a pair could have. Nothing is saved.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getOffspring(Request $request, BreedingManager $service) {
+        $foals = $service->sample($request->only(['sire_id', 'dam_id', 'items']), Auth::user());
+
+        return response()->json($foals ? ['foals' => $foals] : ['error' => $service->errors()->first()]);
     }
 
     /**
@@ -84,10 +124,10 @@ class MustangController extends Controller {
                 flash($error)->error();
             }
 
-            return redirect()->to('mustangs/facility')->withInput();
+            return redirect()->to('mustangs?tab=breeding')->withInput();
         }
 
-        return redirect()->to('mustangs/facility');
+        return redirect()->to('mustangs?tab=breeding');
     }
 
     /**
@@ -137,24 +177,47 @@ class MustangController extends Controller {
     }
 
     /**
-     * Opens or closes the user's Facility.
+     * Asks staff to open the user's Facility, or closes it.
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function postFacility(Request $request, UserService $service) {
+    public function postFacility(Request $request, UserService $service, ArtRequestService $requests) {
         $data = $request->validate(['open' => 'required|boolean', 'facility_name' => 'nullable|string|max:50', 'facility_submission_id' => 'nullable|integer']);
 
-        if ($service->updateFacility((bool) $data['open'], Auth::user(), $data)) {
-            flash($data['open'] ? 'Your Facility is open.' : 'Your Facility is closed, and your herd is back.')->success();
+        if ($data['open']) {
+            $service = $requests;
+            $isDone = $requests->requestFacility($data, Auth::user());
+        } else {
+            $isDone = $service->updateFacility(false, Auth::user());
+        }
+        if ($isDone) {
+            flash($data['open'] ? 'Your Facility has been sent to staff. It opens once they approve your art.' : 'Your Facility is closed. All your mustangs are still in your herd.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();
             }
 
-            return redirect()->back()->withInput();
+            return redirect()->to('mustangs?tab=facility')->withInput();
         }
 
-        return redirect()->to($data['open'] ? 'mustangs/facility' : 'mustangs');
+        return redirect()->to($data['open'] ? 'mustangs?tab=facility' : 'mustangs');
+    }
+
+    /**
+     * Takes back a Facility that staff haven't answered yet.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postCancelFacility(ArtRequestService $service, $id) {
+        if ($service->cancel($id, Auth::user())) {
+            flash('Your Facility request has been taken back.')->success();
+        } else {
+            flash('That request has already been answered.')->error();
+        }
+
+        return redirect()->to('mustangs?tab=facility');
     }
 
     /**
@@ -172,10 +235,10 @@ class MustangController extends Controller {
                 flash($error)->error();
             }
 
-            return redirect()->to('mustangs/facility')->withInput();
+            return redirect()->to('mustangs?tab=facility')->withInput();
         }
 
-        return redirect()->to('mustangs/facility');
+        return redirect()->to('mustangs?tab=facility');
     }
 
     /**
@@ -277,5 +340,31 @@ class MustangController extends Controller {
         }
 
         return redirect()->back();
+    }
+
+    /**
+     * Shows what caring for or training a horse did: its new card, or the whole page without JavaScript.
+     *
+     * @param Request      $request
+     * @param HorseManager $service
+     * @param int          $id
+     * @param bool|string  $message
+     *
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    private function horseResult($request, $service, $id, $message) {
+        $error = $message === false ? $service->errors()->first() : null;
+        if (!$request->ajax()) {
+            $error ? flash($error)->error() : flash($message)->success();
+
+            return redirect()->to('mustangs#horse-'.(int) $id);
+        }
+        $mustangs = Mustang::ownHorses(Auth::user())->where('id', $id)->with('image', 'category', 'background.stack.item')->get();
+
+        return response()->json([
+            'error'   => $error,
+            'message' => $message ?: null,
+            'html'    => $mustangs->isEmpty() ? null : view('home._horse_card', ['mustang' => $mustangs[0], 'herd' => $service->herd($mustangs, Auth::user())])->render(),
+        ]);
     }
 }

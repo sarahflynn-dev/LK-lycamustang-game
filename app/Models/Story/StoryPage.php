@@ -12,7 +12,7 @@ class StoryPage extends Model {
      */
     protected $fillable = [
         'episode_id', 'sort', 'background_id', 'speaker', 'text', 'music_action', 'music_id', 'sound_id',
-        'collect_type', 'collect_id', 'collect_quantity', 'collect_once',
+        'collect_type', 'collect_id', 'collect_quantity', 'collect_once', 'art_prompt',
     ];
 
     /**

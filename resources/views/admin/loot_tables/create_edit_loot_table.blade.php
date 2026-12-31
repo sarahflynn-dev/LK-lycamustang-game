@@ -57,8 +57,8 @@
                         <td>{!! Form::select(
                             'rewardable_type[]',
                             config('lorekeeper.extensions.item_entry_expansion.loot_tables.enable')
-                                ? ['Item' => 'Item', 'ItemRarity' => 'Item Rarity', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'ItemCategory' => 'Item Category', 'ItemCategoryRarity' => 'Item Category (Conditional)', 'None' => 'None']
-                                : ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'ItemCategory' => 'Item Category', 'None' => 'None'],
+                                ? ['Item' => 'Item', 'ItemRarity' => 'Item Rarity', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Geno' => 'Random Geno', 'ItemCategory' => 'Item Category', 'ItemCategoryRarity' => 'Item Category (Conditional)', 'None' => 'None']
+                                : ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Geno' => 'Random Geno', 'ItemCategory' => 'Item Category', 'None' => 'None'],
                             $loot->rewardable_type,
                             ['class' => 'form-control reward-type', 'placeholder' => 'Select Reward Type'],
                         ) !!}</td>
@@ -82,6 +82,8 @@
                                 </div>
                             @elseif($loot->rewardable_type == 'ItemCategory')
                                 {!! Form::select('rewardable_id[]', $categories, $loot->rewardable_id, ['class' => 'form-control item-select selectize', 'placeholder' => 'Select Item']) !!}
+                            @elseif($loot->rewardable_type == 'Geno')
+                                {!! Form::select('rewardable_id[]', $genoPresets, $loot->rewardable_id, ['class' => 'form-control geno-select selectize', 'placeholder' => 'Select Random Geno']) !!}
                             @elseif($loot->rewardable_type == 'None')
                                 {!! Form::select('rewardable_id[]', [1 => 'No reward given.'], $loot->rewardable_id, ['class' => 'form-control']) !!}
                             @endif
@@ -109,8 +111,8 @@
                     <td>{!! Form::select(
                         'rewardable_type[]',
                         config('lorekeeper.extensions.item_entry_expansion.loot_tables.enable')
-                            ? ['Item' => 'Item', 'ItemRarity' => 'Item Rarity', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'ItemCategory' => 'Item Category', 'ItemCategoryRarity' => 'Item Category (Conditional)', 'None' => 'None']
-                            : ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'ItemCategory' => 'Item Category', 'None' => 'None'],
+                            ? ['Item' => 'Item', 'ItemRarity' => 'Item Rarity', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Geno' => 'Random Geno', 'ItemCategory' => 'Item Category', 'ItemCategoryRarity' => 'Item Category (Conditional)', 'None' => 'None']
+                            : ['Item' => 'Item', 'Currency' => 'Currency', 'LootTable' => 'Loot Table', 'Geno' => 'Random Geno', 'ItemCategory' => 'Item Category', 'None' => 'None'],
                         null,
                         ['class' => 'form-control reward-type', 'placeholder' => 'Select Reward Type'],
                     ) !!}</td>
@@ -128,6 +130,7 @@
             {!! Form::select('rarity[]', $rarities, null, ['class' => 'form-control criteria-select', 'placeholder' => 'Rarity']) !!}
         </div>
         {!! Form::select('rewardable_id[]', $currencies, null, ['class' => 'form-control currency-select', 'placeholder' => 'Select Currency']) !!}
+        {!! Form::select('rewardable_id[]', $genoPresets, null, ['class' => 'form-control geno-select', 'placeholder' => 'Select Random Geno']) !!}
         {!! Form::select('rewardable_id[]', $tables, null, ['class' => 'form-control table-select', 'placeholder' => 'Select Loot Table']) !!}
         {!! Form::select('rewardable_id[]', $categories, null, ['class' => 'form-control category-select', 'placeholder' => 'Select Item Category']) !!}
         <div class="category-rarity-select d-flex">
@@ -166,6 +169,7 @@
             var $tableSelect = $('#lootRowData').find('.table-select');
             var $categorySelect = $('#lootRowData').find('.category-select');
             var $categoryRaritySelect = $('#lootRowData').find('.category-rarity-select');
+            var $genoSelect = $('#lootRowData').find('.geno-select');
             var $noneSelect = $('#lootRowData').find('.none-select');
 
             refreshChances();
@@ -203,6 +207,7 @@
                 else if (val == 'ItemCategory') $clone = $categorySelect.clone();
                 else if (val == 'ItemCategoryRarity') $clone = $categoryRaritySelect.clone();
                 else if (val == 'LootTable') $clone = $tableSelect.clone();
+                else if (val == 'Geno') $clone = $genoSelect.clone();
                 else if (val == 'None') $clone = $noneSelect.clone();
 
                 $cell.html('');
@@ -227,7 +232,8 @@
                     else if (val == 'ItemCategoryRarity') $clone = $categoryRaritySelect.clone();
                     else if (val == 'Currency') $clone = $currencySelect.clone();
                     else if (val == 'LootTable') $clone = $tableSelect.clone();
-                    else if (val == 'None') $clone = $noneSelect.clone();
+                    else if (val == 'Geno') $clone = $genoSelect.clone();
+                else if (val == 'None') $clone = $noneSelect.clone();
 
                     $cell.html('');
                     $cell.append($clone);

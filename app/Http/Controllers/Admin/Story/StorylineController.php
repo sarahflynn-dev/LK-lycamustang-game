@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Story;
 
 use App\Models\Currency\Currency;
 use App\Models\Item\Item;
+use App\Models\Mustang\GenoPreset;
 use App\Models\Prerequisite\Prerequisite;
 use App\Models\Story\StoryBackground;
 use App\Models\Story\StoryChoice;
@@ -244,7 +245,7 @@ class StorylineController extends StoryAdminController {
             'image'             => $this->imageRules(),
             'remove_image'      => 'nullable',
             'rewardable_type'   => 'nullable|array',
-            'rewardable_type.*' => ['nullable', Rule::in(['Item', 'Currency', 'LootTable'])],
+            'rewardable_type.*' => ['nullable', Rule::in(['Item', 'Currency', 'LootTable', 'Geno'])],
             'rewardable_id'     => 'nullable|array',
             'rewardable_id.*'   => 'nullable|integer',
             'quantity'          => 'nullable|array',
@@ -323,6 +324,7 @@ class StorylineController extends StoryAdminController {
                 'Items'      => Item::orderBy('name')->get(['id', 'name'])->mapWithKeys(fn ($item) => ['Item:'.$item->id => $item->name])->all(),
                 'Currencies' => Currency::where('is_user_owned', 1)->orderBy('name')->get(['id', 'name'])->mapWithKeys(fn ($currency) => ['Currency:'.$currency->id => $currency->name])->all(),
             ],
+            'genoPresets' => GenoPreset::orderBy('name')->get(['id', 'name'])->mapWithKeys(fn ($preset) => ['Geno:'.$preset->id => $preset->name])->all(),
             'storyItems'  => Item::whereHas('category', fn ($query) => $query->where('is_story_mode', 1))->pluck('id')->map(fn ($id) => 'Item:'.$id),
             'music'       => StoryTrack::where('type', 'music')->orderBy('name')->pluck('name', 'id'),
             'sounds'      => StoryTrack::where('type', 'sound')->orderBy('name')->pluck('name', 'id'),
@@ -382,6 +384,8 @@ class StorylineController extends StoryAdminController {
             'collect'                    => 'nullable|string',
             'collect_quantity'           => 'nullable|integer|between:1,1000000',
             'collect_once'               => 'nullable',
+            'asks_art'                   => 'nullable',
+            'art_prompt'                 => 'nullable|string|max:1000',
             'choices'                    => 'nullable|array',
             'choices.*.id'               => 'nullable|integer',
             'choices.*.text'             => 'nullable|string|max:200',

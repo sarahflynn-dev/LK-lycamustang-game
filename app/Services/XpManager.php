@@ -201,6 +201,7 @@ class XpManager extends Service {
             $data = $this->withoutMissing($submission, $row->data);
             $this->release($submission, $this->addonDifference($row->data, $data));
 
+            $earners = [];
             foreach (GalleryXp::calculate($data) as $character) {
                 if (!$character['total']) {
                     continue;
@@ -210,6 +211,9 @@ class XpManager extends Service {
                 $before = (int) DB::table($table)->where('id', $character['id'])->lockForUpdate()->value('xp');
                 DB::table($table)->where('id', $character['id'])->increment('xp', $character['total']);
                 $this->giveLevelRewards($character['type'], $character['id'], $before, $before + $character['total']);
+                if ($character['type'] == 'mustang') {
+                    $earners[] = $character['id'];
+                }
                 XpLog::create([
                     'character_type'        => $character['type'],
                     'character_id'          => $character['id'],
@@ -217,6 +221,10 @@ class XpManager extends Service {
                     'xp'                    => $character['total'],
                     'staff_id'              => $user->id,
                 ]);
+            }
+
+            foreach (User::whereIn('id', Mustang::whereIn('id', $earners)->select('user_id'))->get() as $owner) {
+                (new FacilityLevelService)->giveRewards($owner);
             }
 
             // The items were only held until now
@@ -344,6 +352,32 @@ class XpManager extends Service {
         }
     }
 
+    /**********************************************************************************************
+
+        OTHER FUNCTIONS
+
+    **********************************************************************************************/
+
+    /**
+     * Gives a mustang XP for something it did, along with any level rewards. Throws, so that it's undone with
+     * whatever earned it.
+     *
+     * @param Mustang $mustang
+     * @param int     $xp
+     */
+    public function giveActivityXp($mustang, $xp) {
+        if ($xp < 1) {
+            return;
+        }
+        $before = (int) DB::table('mustangs')->where('id', $mustang->id)->lockForUpdate()->value('xp');
+        DB::table('mustangs')->where('id', $mustang->id)->increment('xp', $xp);
+        XpLog::create(['character_type' => 'mustang', 'character_id' => $mustang->id, 'xp' => $xp]);
+        $this->giveLevelRewards('mustang', $mustang->id, $before, $before + $xp);
+        if ($owner = User::find($mustang->user_id)) {
+            (new FacilityLevelService)->giveRewards($owner);
+        }
+    }
+
     /**
      * Gets the uploader's items that can be attached. Staff editing someone else's piece can keep or move
      * the items already on it, but not take more from their inventory.
@@ -379,12 +413,6 @@ class XpManager extends Service {
                 'free'    => ($ownerId == $user->id ? max(0, $stack->availableQuantity) : 0) + ($held[$stack->id] ?? 0),
             ]])->filter(fn ($stack) => $stack['free'] > 0)->sortBy('name');
     }
-
-    /**********************************************************************************************
-
-        OTHER FUNCTIONS
-
-    **********************************************************************************************/
 
     /**
      * Gets a submission's XP, locked, if it can be given or denied now.

@@ -11,6 +11,17 @@
 
 Route::get('/', 'HomeController@getIndex');
 
+// Shows only the kinds of approval each staff member can answer
+Route::get('queue', 'ApprovalController@getQueue');
+Route::group(['prefix' => 'art-requests', 'middleware' => 'power:manage_submissions'], function () {
+    Route::get('/', 'ApprovalController@getArtRequests');
+    Route::get('{id}', 'ApprovalController@getArtRequest')->whereNumber('id');
+    Route::post('{id}/{action}', 'ApprovalController@postArtRequest')->whereNumber('id')->where('action', 'approve|reject');
+});
+Route::get('game-setup', 'GameSettingController@getSetup')->middleware('power:edit_site_settings');
+Route::get('game-settings', 'GameSettingController@getIndex')->middleware('power:edit_site_settings');
+Route::post('game-settings', 'GameSettingController@postIndex')->middleware('power:edit_site_settings');
+
 Route::get('logs', 'HomeController@getLogs');
 Route::group(['middleware' => 'admin'], function () {
     // Rank Rewards extension
@@ -104,6 +115,7 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     // FACILITIES
     Route::get('facilities', 'FacilityController@getIndex');
     Route::post('facilities/gallery', 'FacilityController@postGallery');
+    Route::post('facilities/imports', 'FacilityController@postImports');
 
     // GALLERIES
     Route::get('galleries', 'GalleryController@getIndex');
@@ -185,6 +197,21 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     // XP & LEVELS
     Route::get('xp', 'XpController@getIndex');
     Route::post('xp', 'XpController@postIndex');
+    // TRAIL PATROLS
+    Route::get('patrols', 'PatrolController@getIndex');
+    Route::get('patrols/create', 'PatrolController@getPatrol');
+    Route::post('patrols/create', 'PatrolController@postPatrol');
+    Route::get('patrols/edit/{id}', 'PatrolController@getPatrol')->whereNumber('id');
+    Route::post('patrols/edit/{id}', 'PatrolController@postPatrol')->whereNumber('id');
+    Route::post('patrols/delete/{id}', 'PatrolController@postDeletePatrol')->whereNumber('id');
+    Route::get('patrols/events/create', 'PatrolController@getEvent');
+    Route::post('patrols/events/create', 'PatrolController@postEvent');
+    Route::get('patrols/events/edit/{id}', 'PatrolController@getEvent')->whereNumber('id');
+    Route::post('patrols/events/edit/{id}', 'PatrolController@postEvent')->whereNumber('id');
+    Route::post('patrols/events/delete/{id}', 'PatrolController@postDeleteEvent')->whereNumber('id');
+
+    Route::get('facility-levels', 'XpController@getFacilityLevels');
+    Route::post('facility-levels', 'XpController@postFacilityLevels');
 
     // SHOPS
     Route::get('shops', 'ShopController@getIndex');
@@ -294,6 +321,13 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     Route::post('sublists/sort', 'SublistController@postSortSublist');
 
     // LOOT TABLES
+    Route::get('random-genos', 'GenoPresetController@getIndex');
+    Route::get('random-genos/create', 'GenoPresetController@getEdit');
+    Route::get('random-genos/edit/{id}', 'GenoPresetController@getEdit')->whereNumber('id');
+    Route::post('random-genos/create', 'GenoPresetController@postEdit');
+    Route::post('random-genos/edit/{id}', 'GenoPresetController@postEdit')->whereNumber('id');
+    Route::post('random-genos/delete/{id}', 'GenoPresetController@postDelete')->whereNumber('id');
+
     Route::get('loot-tables', 'LootTableController@getIndex');
     Route::get('loot-tables/create', 'LootTableController@getCreateLootTable');
     Route::get('loot-tables/edit/{id}', 'LootTableController@getEditLootTable');

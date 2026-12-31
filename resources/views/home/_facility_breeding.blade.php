@@ -8,6 +8,7 @@
                 'genotype' => $horse->genotype,
                 'anomalies' => array_values(array_filter(array_map('trim', explode(',', (string) $horse->anomaly)))),
                 'name' => $horse->fullName,
+                'isGroup' => $horse->isGroupHorse,
                 'url' => $horse->url,
                 'thumb' => $horse->image?->thumbnailUrl,
                 'phenotype' => $horse->phenotype,
@@ -25,12 +26,12 @@
     <div class="card-body">
         <h3 class="h5">Breeding</h3>
         <p class="small text-muted mb-2">
-            Breed one of your stallions with one of your mares to get a Geno. Each parent passes one random allele of every gene.
-            Wild horses can be bred once a month and domestic horses 5 times. Slots reset on the 1st of each month.
+            Breed a stallion with a mare to get a Geno. Either can be your own or a Group Horse. Each parent passes one random allele of every gene.
+            Wild horses can be bred once a month and domestic horses 5 times. Slots reset on the 1st of each month. Group Horses have no limit, but use up an item.
         </p>
 
         @if ($breeding['stallions']->isEmpty() || $breeding['mares']->isEmpty())
-            <p class="mb-0">You need at least one stallion and one mare to breed.</p>
+            <p class="mb-0">There aren't a stallion and a mare to breed yet.</p>
         @else
             {!! Form::open(['url' => 'mustangs/facility/breed', 'id' => 'breedingForm']) !!}
             <div class="row">
@@ -46,7 +47,7 @@
                             <option value="">Pick a {{ $label == 'Sire' ? 'stallion' : 'mare' }}</option>
                             @foreach ($breeding[$list] as $horse)
                                 <option value="{{ $horse->id }}" {{ $horse->slots_left ? '' : 'disabled' }} {{ old($field) == $horse->id ? 'selected' : '' }}>
-                                    {{ $horse->fullName }} ({{ $horse->slots_left }} of {{ \App\Services\BreedingManager::slotsFor($horse) }} left)
+                                    {{ $horse->fullName }} ({{ $horse->isGroupHorse ? 'Group Horse' : $horse->slots_left . ' of ' . \App\Services\BreedingManager::slotsFor($horse) . ' left' }})
                                 </option>
                             @endforeach
                         </select>
@@ -55,22 +56,32 @@
                 @endforeach
             </div>
 
+            <div class="alert d-none" id="groupHorseNote"></div>
+
             {{-- What the foal could be, worked out from the parents and any items --}}
             <div class="breeding-preview card mb-3 d-none" id="breedingPreview">
                 <div class="card-body">
                     <h4 class="h6">Breeding Preview</h4>
-                    <p class="small text-muted mb-2" id="previewNote"></p>
                     <div class="row">
                         <div class="col-md-6">
-                            <strong class="small">Coat</strong>
+                            <strong class="small font-weight-bold">Basecoat</strong>
                             <ul class="list-unstyled small mb-2" id="previewCoats"></ul>
                         </div>
                         <div class="col-md-6">
-                            <strong class="small">Other genes</strong>
+                            <strong class="small font-weight-bold">Modifiers &amp; Mutations</strong>
                             <ul class="list-unstyled small mb-2" id="previewGenes"></ul>
                         </div>
                     </div>
                     <div class="small" id="previewExtras"></div>
+                </div>
+            </div>
+
+            {{-- An example foal, from the Random Offspring button --}}
+            <div class="card mb-3 d-none" id="randomOffspring">
+                <div class="card-body" aria-live="polite">
+                    <h4 class="h6">Random Offspring</h4>
+                    <div id="offspringList"></div>
+                    <div class="small text-muted">Just an example. Nothing is used up, and the real Geno may be different.</div>
                 </div>
             </div>
 
@@ -98,6 +109,7 @@
             @endif
 
             <div class="text-right">
+                <button type="button" class="btn btn-secondary" id="offspringButton">Random Offspring</button>
                 {!! Form::submit('Breed', ['class' => 'btn btn-primary']) !!}
             </div>
             {!! Form::close() !!}
@@ -129,6 +141,7 @@
             const items = @json($itemData);
             const groups = @json($breedingGroups);
             const genetics = @json($genetics);
+            const groupItems = @json($breeding['groupItems']);
             const pct = p => (Math.round(p * 1000) / 10) + '%';
 
             // One locus: each parent passes one of its two alleles. A guaranteed allele comes from a parent that has it.
@@ -249,18 +262,23 @@
                 if (!$genes.children().length) $genes.append($('<li class="text-muted">').text('None'));
 
                 const tags = usedItems.map(use => use.tag);
+                // Only what the items add
                 const count = tags.includes('triplet') ? 3 : (tags.includes('twin') ? 2 : 1);
-                const extras = [count + ' Geno' + (count > 1 ? 's, each rolled separately' : '') + '. Sex is random.'];
+                const extras = count > 1 ? [count + ' Genos, each rolled separately.'] : [];
                 usedItems.forEach(use => {
                     if (use.tag === 'passing_abnormality' && use.gene) extras.push('Abnormality: ' + use.gene + '.');
                 });
                 if (tags.includes('wildcard')) extras.push('Plus a random abnormality (Wildcard).');
-                $('#previewNote').text('Chances for each Geno. Guaranteed alleles from items are included.');
                 $('#previewExtras').text(extras.join(' '));
             }
 
+            let offspringRequest = 0;
+
             // Shows each parent's genotype, and fills each item's gene choices from what the parents have
             function refresh() {
+                // An example foal only fits the parents and items it was drawn from
+                offspringRequest++;
+                $('#randomOffspring').addClass('d-none');
                 const parents = ['sire_id', 'dam_id'].map(field => horses[$('#' + field).val()]).filter(Boolean);
                 ['sire_id', 'dam_id'].forEach(field => {
                     const horse = horses[$('#' + field).val()];
@@ -270,6 +288,12 @@
                     $card.find('.breeding-parent-name').toggleClass('d-none', !horse).attr('href', horse ? horse.url : '#').text(horse ? horse.name : '');
                     $card.find('.breeding-parent-empty').toggleClass('d-none', Boolean(horse));
                 });
+
+                // Group Horses use up their own item
+                const groupCount = parents.filter(horse => horse.isGroup).length;
+                const groupItem = groupItems[groupCount];
+                $('#groupHorseNote').toggleClass('d-none', !groupCount).toggleClass('alert-info', Boolean(groupItem)).toggleClass('alert-warning', !groupItem)
+                    .text(groupItem ? 'This uses up 1 ' + groupItem + '.' : 'You do not have any items to breed Group Horses.');
 
                 const usedTags = [];
                 $('.breeding-item-row').each(function() {
@@ -328,6 +352,27 @@
                     });
                 });
             }
+
+            // Draws an example foal on the server, the same way breeding does
+            $('#offspringButton').on('click', function() {
+                const request = ++offspringRequest;
+                const show = (nodes) => {
+                    if (request !== offspringRequest) return;
+                    $('#offspringList').empty().append(nodes);
+                    $('#randomOffspring').removeClass('d-none')[0].scrollIntoView({
+                        block: 'nearest'
+                    });
+                };
+                const problem = text => show($('<p class="mb-2">').text(text));
+                $.getJSON('{{ url('mustangs/facility/offspring') }}', $('#breedingForm').find('select').serialize())
+                    .done(result => result.error ? problem(result.error) : show(result.foals.map(foal => $('<div class="mb-2">').append(
+                        $('<strong>').text(foal.phenotype),
+                        $('<div class="small">').text(foal.genotype),
+                        $('<div class="small">').text([foal.sex, foal.build, foal.temperament].filter(Boolean).join(', ')),
+                        foal.anomaly ? $('<div class="small">').text('Abnormality: ' + foal.anomaly) : null
+                    ))))
+                    .fail(() => problem('Something went wrong. Please try again.'));
+            });
 
             $('.breeding-parent, .breeding-item').on('change', refresh);
             $('#breedingForm').on('change', '.breeding-gene', refresh);

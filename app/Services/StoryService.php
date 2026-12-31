@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ArtRequest;
 use App\Models\Character\Character;
 use App\Models\Story\StoryBackground;
 use App\Models\Story\StoryChapter;
@@ -541,10 +542,17 @@ class StoryService extends Service {
                 throw new \Exception('There\'s no sprite on the '.$speaker.', so they can\'t be the one speaking.');
             }
 
-            [$collectType, $collectId] = $this->readAsset($data['collect'] ?? null);
+            [$collectType, $collectId] = $this->readAsset($data['collect'] ?? null, true);
+            $artPrompt = !empty($data['asks_art']) ? trim($data['art_prompt'] ?? '') : null;
+            if ($artPrompt === '') {
+                throw new \Exception('Please say what the player should draw.');
+            }
             $choices = array_values(array_filter($data['choices'] ?? [], fn ($choice) => trim($choice['text'] ?? '') !== ''));
             if ($collectType && $choices) {
                 throw new \Exception('A page can have something to collect or have choices, but not both. Put them on separate pages.');
+            }
+            if ($artPrompt && $choices) {
+                throw new \Exception('A page can ask for art or have choices, but not both. Put them on separate pages.');
             }
             if (count($choices) > config('lorekeeper.story.max_choices')) {
                 throw new \Exception('A page can have up to '.config('lorekeeper.story.max_choices').' choices.');
@@ -564,8 +572,9 @@ class StoryService extends Service {
                 'sound_id'         => $data['sound_id'] ?? null,
                 'collect_type'     => $collectType,
                 'collect_id'       => $collectId,
-                'collect_quantity' => max(1, (int) ($data['collect_quantity'] ?? 1)),
-                'collect_once'     => $collectType && !empty($data['collect_once']),
+                'collect_quantity' => $collectType == 'Geno' ? 1 : max(1, (int) ($data['collect_quantity'] ?? 1)),
+                'collect_once'     => $collectType == 'Geno' || ($collectType && !empty($data['collect_once'])),
+                'art_prompt'       => $artPrompt,
             ]);
 
             $page->sprites()->delete();
@@ -608,9 +617,12 @@ class StoryService extends Service {
             }
 
             $manager = new StoryManager;
-            foreach (StoryPlaythrough::where('status', 'active')->where('page_id', $page->id)->lockForUpdate()->get() as $playthrough) {
+            // Includes players who are waiting for staff to approve their art for this page
+            $onPage = fn ($query) => $query->where('page_id', $page->id)->orWhere(fn ($query) => $query->where('waiting_type', 'art')->where('waiting_id', $page->id));
+            foreach (StoryPlaythrough::where('status', 'active')->where($onPage)->lockForUpdate()->get() as $playthrough) {
                 $manager->leaveDeletedPage($playthrough, $page);
             }
+            ArtRequest::waiting('story')->where('target_id', $page->id)->delete();
             $page->delete();
 
             return 'A page in '.$page->episode->name;
@@ -750,7 +762,7 @@ class StoryService extends Service {
                         $links['page:'.$page->id][] = $choice->target_type == 'next' ? $next : $choice->target_type.':'.$choice->target_id;
                     }
                     if ($page->collect_type && !StoryManager::findAsset($page->collect_type, $page->collect_id)) {
-                        $errors[] = $place.': the item or currency to collect was deleted.';
+                        $errors[] = $place.': what players collect was deleted.';
                     }
                     if ($page->speaker && !$page->sprites->contains('position', $page->speaker)) {
                         $errors[] = $place.': the speaker isn\'t on the page.';
@@ -1041,15 +1053,16 @@ class StoryService extends Service {
      * Reads a choice from a list of items and currencies, such as "Item:3".
      *
      * @param string|null $value
+     * @param bool        $allowGeno whether random Genos are on the list too
      *
      * @return array
      */
-    private function readAsset($value) {
+    private function readAsset($value, $allowGeno = false) {
         if (!$value) {
             return [null, null];
         }
         [$type, $id] = array_pad(explode(':', $value, 2), 2, null);
-        if (!in_array($type, ['Item', 'Currency']) || !StoryManager::findAsset($type, $id)) {
+        if (!in_array($type, $allowGeno ? ['Item', 'Currency', 'Geno'] : ['Item', 'Currency']) || !StoryManager::findAsset($type, $id)) {
             throw new \Exception('That item or currency doesn\'t exist anymore.');
         }
 

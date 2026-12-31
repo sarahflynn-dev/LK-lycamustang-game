@@ -72,7 +72,7 @@ function calculateGroupCurrency($data) {
  */
 function getAssetKeys($isMustang = false) {
     if (!$isMustang) {
-        return ['items', 'currencies', 'raffle_tickets', 'loot_tables', 'user_items', 'mustangs', 'recipes'];
+        return ['items', 'currencies', 'raffle_tickets', 'loot_tables', 'user_items', 'mustangs', 'recipes', 'geno_presets'];
     } else {
         return ['currencies', 'items', 'mustang_items', 'loot_tables'];
     }
@@ -143,6 +143,10 @@ function getAssetModelString($type, $namespaced = true) {
             } else {
                 return 'Recipe';
             }
+            break;
+
+        case 'geno_presets':
+            return $namespaced ? '\App\Models\Mustang\GenoPreset' : 'Geno';
             break;
 
         case 'mustang_items':
@@ -346,6 +350,14 @@ function fillUserAssets($assets, $sender, $recipient, $logType, $data) {
                     return false;
                 }
             }
+        } elseif ($key == 'geno_presets' && count($contents)) {
+            // Draws a new random Geno each time
+            $service = new App\Services\GenoGenerator;
+            foreach ($contents as $asset) {
+                if ($asset['asset'] && !$service->grantPreset($asset['asset'], $asset['quantity'], $recipient)) {
+                    return false;
+                }
+            }
         }
     }
 
@@ -366,10 +378,11 @@ function fillUserAssets($assets, $sender, $recipient, $logType, $data) {
  * @return array
  */
 function fillMustangAssets($assets, $sender, $recipient, $logType, $data, $submitter = null) {
-    if (!config('lorekeeper.extensions.mustang_reward_expansion.default_recipient') && $recipient->user) {
+    // A Group Horse's rewards go to the player who used it, not the account that keeps it
+    if (!config('lorekeeper.extensions.mustang_reward_expansion.default_recipient') && $recipient->user && !$recipient->isGroupHorse) {
         $item_recipient = $recipient->user;
     } else {
-        $item_recipient = $submitter;
+        $item_recipient = $submitter ?? $recipient->user;
     }
 
     // Roll on any loot tables

@@ -125,6 +125,19 @@ return [
         'power'    => 'manage_submissions',
         'links'    => [
             [
+                'name' => 'Everything Waiting',
+                'url'  => 'admin/queue',
+            ],
+            ['divider' => true],
+            [
+                'name' => 'Facility Openings',
+                'url'  => 'admin/art-requests?type=facility',
+            ],
+            [
+                'name' => 'Story Art',
+                'url'  => 'admin/art-requests?type=story',
+            ],
+            [
                 'name' => 'Gallery Submissions',
                 'url'  => 'admin/gallery/submissions',
             ],
@@ -289,8 +302,20 @@ return [
                 'sort' => 'Currenc',
             ],
             [
+                'name' => 'Trail Patrols',
+                'url'  => 'admin/data/patrols',
+            ],
+            [
+                'name' => 'Facility Levels',
+                'url'  => 'admin/data/facility-levels',
+            ],
+            [
                 'name' => 'Currency',
                 'url'  => 'admin/data/currencies',
+            ],
+            [
+                'name' => 'Random Genos',
+                'url'  => 'admin/data/random-genos',
             ],
             [
                 'name' => 'Rewards & Tables',
@@ -425,6 +450,14 @@ return [
             [
                 'name' => 'Site Settings',
                 'url'  => 'admin/settings',
+            ],
+            [
+                'name' => 'Game Setup',
+                'url'  => 'admin/game-setup',
+            ],
+            [
+                'name' => 'Game Settings',
+                'url'  => 'admin/game-settings',
             ],
             [
                 'name' => 'Site Images',

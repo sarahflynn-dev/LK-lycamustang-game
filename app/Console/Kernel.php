@@ -2,8 +2,10 @@
 
 namespace App\Console;
 
+use App\Services\GameSetup;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Cache;
 
 class Kernel extends ConsoleKernel {
     /**
@@ -19,6 +21,9 @@ class Kernel extends ConsoleKernel {
      * Define the application's command schedule.
      */
     protected function schedule(Schedule $schedule) {
+        // Admin > Game Setup reads this to tell whether the server's cron job works
+        $schedule->call(fn () => Cache::forever(GameSetup::SCHEDULE_KEY, now()->getTimestamp()))
+            ->everyMinute();
         $schedule->command('check-news')
             ->everyMinute();
         $schedule->command('check-sales')
@@ -27,6 +32,10 @@ class Kernel extends ConsoleKernel {
             ->daily();
         $schedule->command('release-sightings')
             ->weeklyOn(1, '00:00');
+        $schedule->command('return-expired-sightings')
+            ->hourly();
+        $schedule->command('send-staff-alerts')
+            ->everyMinute()->withoutOverlapping(10);
         $schedule->command('update-extension-tracker')
             ->daily();
         $schedule->command('update-staff-reward-actions')

@@ -14,6 +14,11 @@ return [
     |
     */
 
+    // Phone alerts for staff
+    'ntfy' => [
+        'url' => env('NTFY_URL', 'https://ntfy.sh/'),
+    ],
+
     'mailgun'    => [
         'domain'   => env('MAILGUN_DOMAIN'),
         'secret'   => env('MAILGUN_SECRET'),
