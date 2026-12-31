@@ -11,7 +11,7 @@
         My Genos
     </h1>
 
-    <p>All your undesigned genos awaiting designs or ready for edits in the <a href="/#">Gene Studio</a>.</p>
+    <p>All your undesigned genos awaiting designs or ready for edits in the <a href="{{ url('mustangs/genos/studio') }}">Gene Studio</a>.</p>
     @if ($slots->isEmpty())
         <p>You don't have any Genos.</p>
     @endif

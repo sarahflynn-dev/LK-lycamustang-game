@@ -684,7 +684,7 @@ Route::group(['prefix' => 'world', 'namespace' => 'World', 'middleware' => 'powe
     Route::post('locations/create', 'LocationController@postCreateEditLocation');
     Route::post('locations/edit/{id}', 'LocationController@postCreateEditLocation')->whereNumber('id');
     Route::post('locations/delete/{id}', 'LocationController@postDeleteLocation')->whereNumber('id');
-    Route::post('locations/sort', 'LocationController@postSortLocation');
+    Route::post('locations/update', 'LocationController@postUpdateLocations');
 
     // FAUNA
     Route::get('fauna-categories', 'FaunaController@getFaunaCategories');

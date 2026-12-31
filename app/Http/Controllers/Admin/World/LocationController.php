@@ -272,15 +272,16 @@ class LocationController extends Controller {
     }
 
     /**
-     * Sorts locations.
+     * Saves the order and parents of every location.
      *
      * @param App\Services\WorldExpansion\LocationService $service
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function postSortLocation(Request $request, LocationService $service) {
-        if ($service->sortLocation($request->get('sort'))) {
-            flash('Location  order updated successfully.')->success();
+    public function postUpdateLocations(Request $request, LocationService $service) {
+        $request->validate(['sort' => 'nullable|string', 'parents' => 'nullable|array']);
+        if ($service->updateLocations($request->get('sort'), $request->get('parents'))) {
+            flash('Locations updated successfully.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();

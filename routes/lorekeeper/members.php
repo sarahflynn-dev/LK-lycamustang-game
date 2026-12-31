@@ -120,6 +120,7 @@ Route::group(['prefix' => 'mustangs', 'namespace' => 'Users'], function () {
     Route::post('transfer/act/{id}', 'MustangController@postHandleTransfer');
 
     Route::get('genos', 'MustangController@getGenos');
+    Route::get('genos/studio', 'MustangController@getGenoStudio');
 });
 
 Route::group(['prefix' => 'imports'], function () {

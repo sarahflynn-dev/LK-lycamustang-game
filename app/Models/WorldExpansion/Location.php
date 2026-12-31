@@ -292,7 +292,8 @@ class Location extends Model {
      * @return string
      */
     public function getStyleParentAttribute() {
-        if ($this->parent_id) {
+        // The parent can be hidden from whoever is looking
+        if ($this->parent) {
             return $this->style.' ('.$this->parent->style.')';
         } else {
             return $this->style;

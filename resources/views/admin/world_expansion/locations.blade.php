@@ -14,7 +14,7 @@
 <h1>Locations</h1>
 
 <p class="mb-0" style="clear:both;">Locations are specific areas of your world. <strong>eg. Canada, Europe, Las Vegas.</strong></p>
-<p>The sorting order reflects the order in which the locations will be listed on the location index.</p>
+<p>The sorting order reflects the order in which the locations will be listed on the location index. A location's parent is the place it's inside, such as Canada for Ontario.</p>
 
 
 @if(!count($types))
@@ -24,13 +24,31 @@
 @if(!count($locations))
     <p>No locations found.</p>
 @else
+    {!! Form::open(['url' => 'admin/world/locations/update', 'id' => 'locationsForm', 'autocomplete' => 'off']) !!}
     <table class="table table-sm type-table">
+        <thead>
+            <tr>
+                <th>Location</th>
+                <th class="w-50">Parent</th>
+                <th></th>
+            </tr>
+        </thead>
         <tbody id="sortable" class="sortable">
             @foreach($locations as $location)
                 <tr class="sort-item" data-id="{{ $location->id }}">
                     <td>
                         <a class="fas fa-arrows-alt-v handle mr-3" href="#"></a>
                         <a href={!! $location->url !!} @if($location->thumb_extension) data-toggle="tooltip" title="<img src='{{$location->thumbUrl}}' style='max-width:100px;' class='my-1'/><br> {{ucfirst($location->style)}} " @endif />{!! $location->name !!}</a>
+                    </td>
+                    <td>
+                        {{-- The script below adds the other locations, and only sends the parents that were changed --}}
+                        <select class="form-control form-control-sm location-parent" data-id="{{ $location->id }}" aria-label="Parent of {{ $location->name }}">
+                            @if($parent = $locations->firstWhere('id', $location->parent_id))
+                                <option value="{{ $parent->id }}" selected>{{ $parent->name }}</option>
+                            @else
+                                <option value="" selected>None (top level)</option>
+                            @endif
+                        </select>
                     </td>
                     <td class="text-right">
                         <a href="{{ url('admin/world/locations/edit/'.$location->id) }}" class="btn btn-primary">Edit</a>
@@ -41,11 +59,10 @@
 
     </table>
     <div class="mb-4">
-        {!! Form::open(['url' => 'admin/world/locations/sort']) !!}
         {!! Form::hidden('sort', '', ['id' => 'sortableOrder']) !!}
-        {!! Form::submit('Save Order', ['class' => 'btn btn-primary']) !!}
-        {!! Form::close() !!}
+        {!! Form::submit('Save Order & Parents', ['class' => 'btn btn-primary']) !!}
     </div>
+    {!! Form::close() !!}
 @endif
 
 @endsection
@@ -69,7 +86,23 @@ $( document ).ready(function() {
             $('#sortableOrder').val($(this).sortable("toArray", {attribute:"data-id"}));
         }
     });
-    $( "#sortable" ).disableSelection();
+    $( "#sortable .handle" ).disableSelection();
+
+    // Fill each parent menu with every other location
+    var locations = @json($locations->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->map->only('id', 'name')->values());
+    $('.location-parent').each(function() {
+        var select = this;
+        var saved = select.value;
+        $(select).empty().append(new Option('None (top level)', ''));
+        locations.forEach(function(location) {
+            if (location.id != select.dataset.id) select.add(new Option(location.name, location.id));
+        });
+        select.value = saved;
+        $(select).on('change', function() {
+            if (select.value === saved) select.removeAttribute('name');
+            else select.name = 'parents[' + select.dataset.id + ']';
+        });
+    });
 });
 </script>
 @endsection

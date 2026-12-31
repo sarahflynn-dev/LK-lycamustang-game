@@ -144,6 +144,17 @@ class MustangController extends Controller {
     }
 
     /**
+     * Shows the user's Genos that can still be edited, with links to change each one with items.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getGenoStudio() {
+        return view('home.geno_studio', [
+            'genos' => Auth::user()->genos()->where('is_visible', 1)->with('image')->get()->filter(fn ($geno) => $geno->genoEditsLeft > 0),
+        ]);
+    }
+
+    /**
      * Shows the Submit Import page, where users start a design approval for one of their Genos.
      *
      * @return \Illuminate\Contracts\Support\Renderable

@@ -367,6 +367,54 @@ class LocationService extends Service {
     }
 
     /**
+     * Saves the order and parents set on the location index. If any parent isn't allowed, nothing is saved.
+     *
+     * @param string|null $sort    location IDs, separated by commas
+     * @param array       $parents parent IDs by location ID, for the ones to change. An empty parent makes it top level
+     *
+     * @return bool
+     */
+    public function updateLocations($sort, $parents) {
+        DB::beginTransaction();
+
+        try {
+            $locations = Location::lockForUpdate()->get()->keyBy('id');
+            foreach ((array) $parents as $id => $parentId) {
+                $location = $locations->get($id);
+                if (!$location) {
+                    throw new \Exception('One of those locations doesn\'t exist any more. Please reload the page and try again.');
+                }
+                if ($parentId && (!is_scalar($parentId) || !$locations->has($parentId))) {
+                    throw new \Exception('The parent for '.e($location->name).' doesn\'t exist.');
+                }
+                $location->parent_id = $parentId ? (int) $parentId : null;
+            }
+
+            // Checked once every change is made, so locations can swap places. No location can end up inside itself
+            foreach (array_keys((array) $parents) as $id) {
+                $seen = [];
+                for ($check = $locations->get($id); $check; $check = $locations->get($check->parent_id)) {
+                    if (isset($seen[$check->id])) {
+                        throw new \Exception(e($check->name).' would end up inside itself. Nothing was saved.');
+                    }
+                    $seen[$check->id] = true;
+                }
+            }
+            $locations->filter->isDirty('parent_id')->each->save();
+
+            if ($sort && !$this->sortLocation($sort)) {
+                throw new \Exception('The order couldn\'t be saved.');
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Processes user input for creating/updating a type.
      *
      * @param array                 $data
