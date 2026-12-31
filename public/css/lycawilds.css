@@ -1467,6 +1467,14 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .wiki-list-source { color: #756860; font-size: 13px; margin-top: auto; }
 @media (max-width: 767.98px) { .wiki-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
+/* SALES *****************************************************************************************/
+
+/* Who's selling and how to pay, above the text of a sales post */
+.sale-seller { border-bottom: 1px solid var(--lw-line); display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-bottom: 1rem; padding-bottom: .75rem; }
+.sale-seller > div, .sale-seller dd { align-items: baseline; display: flex; flex-wrap: wrap; gap: .25rem .75rem; min-width: 0; }
+.sale-seller dt, .sale-seller dd { margin: 0; }
+.sale-seller dd > * { overflow-wrap: anywhere; }
+
 /* IMAGE CROPPER *********************************************************************************/
 
 /* The preview and buttons under an image upload, once a picture is chosen */

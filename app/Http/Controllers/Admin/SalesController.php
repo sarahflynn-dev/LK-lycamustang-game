@@ -77,6 +77,7 @@ class SalesController extends Controller {
         $id ? $request->validate(Sales::$updateRules) : $request->validate(Sales::$createRules);
         $data = $request->only([
             'title', 'text', 'post_at', 'is_visible', 'bump', 'is_open', 'comments_open_at',
+            'seller_link', 'payment_platform', 'payment_tag', 'pm_seller',
             // Mustang information
             'slug', 'sale_type', 'price', 'starting_bid', 'min_increment', 'autobuy', 'end_point', 'minimum', 'description', 'link', 'mustang_is_open', 'new_entry', 'image_id',
         ]);
@@ -90,6 +91,8 @@ class SalesController extends Controller {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();
             }
+
+            return redirect()->back()->withInput();
         }
 
         return redirect()->back();

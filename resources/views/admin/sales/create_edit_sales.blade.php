@@ -67,6 +67,8 @@
         </div>
     </div>
 
+    @include('admin.sales._seller')
+
     <h3>Mustangs</h3>
     <p>
         Add mustangs to be featured in this sales post.

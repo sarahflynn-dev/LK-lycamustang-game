@@ -33,6 +33,8 @@ class SalesService extends Service {
         try {
             $data['parsed_text'] = parse($data['text']);
             $data['user_id'] = $user->id;
+            $data['seller_id'] = $user->id;
+            $data = $this->processSeller($data, $user);
             if (!isset($data['is_visible'])) {
                 $data['is_visible'] = 0;
             }
@@ -85,6 +87,7 @@ class SalesService extends Service {
         try {
             $data['parsed_text'] = parse($data['text']);
             $data['user_id'] = $user->id;
+            $data = $this->processSeller($data, $sales->seller);
             if (!isset($data['is_visible'])) {
                 $data['is_visible'] = 0;
             }
@@ -168,6 +171,54 @@ class SalesService extends Service {
 
             return $this->rollbackReturn(false);
         }
+    }
+
+    /**
+     * Checks and tidies the seller's link and payment details.
+     *
+     * @param array     $data
+     * @param User|null $seller
+     *
+     * @return array
+     */
+    private function processSeller($data, $seller) {
+        // Links are often pasted without the start
+        $link = preg_replace('/^(http:\/\/)?(?!https:\/\/)/i', 'https://', trim($data['seller_link'] ?? ''));
+        if (!preg_match('/^https:\/\/(www\.)?(ko-fi\.com|toyhou\.se)\/[^\s\/?#]+\S*$/i', $link)) {
+            throw new \Exception('Enter a link to the seller\'s page on Ko-fi (ko-fi.com) or Toyhouse (toyhou.se).');
+        }
+        $data['seller_link'] = $link;
+
+        $platform = trim($data['payment_platform'] ?? '') ?: null;
+        $tag = trim($data['payment_tag'] ?? '') ?: null;
+        $data['pm_seller'] = !empty($data['pm_seller']) ? 1 : 0;
+
+        if ($tag) {
+            if (!$platform) {
+                throw new \Exception('Enter the platform that the payment tag is for.');
+            }
+            if (!filter_var($tag, FILTER_VALIDATE_EMAIL) && !preg_match('/^[$@][A-Za-z0-9._-]+$/', $tag)) {
+                // A link, with or without its start
+                $tag = preg_replace('/^(http:\/\/)?(?!https:\/\/)/i', 'https://', $tag);
+                if (!preg_match('/^https:\/\/[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+\/\S+$/i', $tag) || !filter_var($tag, FILTER_VALIDATE_URL)) {
+                    throw new \Exception('The payment tag has to be a $username, an @username, an email address or an invoice link.');
+                }
+            }
+        } elseif ($platform && !$data['pm_seller']) {
+            throw new \Exception('Enter a payment tag for '.$platform.', or turn on PM Seller.');
+        }
+        if (strlen($link) > 191 || strlen($tag ?? '') > 191) {
+            throw new \Exception('That link is too long. It can be up to 191 characters.');
+        }
+
+        if ($data['pm_seller'] && !$seller?->aliases()->visible()->exists()) {
+            throw new \Exception('PM Seller needs the seller to have an account linked to their profile that isn\'t hidden, so buyers can message them.');
+        }
+
+        $data['payment_platform'] = $platform;
+        $data['payment_tag'] = $tag;
+
+        return $data;
     }
 
     /**

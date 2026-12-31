@@ -20,6 +20,7 @@ class Sales extends Model implements Feedable {
     protected $fillable = [
         'user_id', 'text', 'parsed_text', 'title', 'is_visible', 'post_at',
         'is_open', 'comments_open_at',
+        'seller_id', 'seller_link', 'payment_platform', 'payment_tag', 'pm_seller',
     ];
 
     /**
@@ -52,8 +53,11 @@ class Sales extends Model implements Feedable {
      * @var array
      */
     public static $createRules = [
-        'title' => 'required|between:3,100',
-        'text'  => 'required',
+        'title'            => 'required|between:3,100',
+        'text'             => 'required',
+        'seller_link'      => 'nullable|string|max:191',
+        'payment_platform' => 'nullable|string|max:50',
+        'payment_tag'      => 'nullable|string|max:191',
     ];
 
     /**
@@ -62,8 +66,11 @@ class Sales extends Model implements Feedable {
      * @var array
      */
     public static $updateRules = [
-        'title' => 'required|between:3,100',
-        'text'  => 'required',
+        'title'            => 'required|between:3,100',
+        'text'             => 'required',
+        'seller_link'      => 'nullable|string|max:191',
+        'payment_platform' => 'nullable|string|max:50',
+        'payment_tag'      => 'nullable|string|max:191',
     ];
 
     /**********************************************************************************************
@@ -77,6 +84,13 @@ class Sales extends Model implements Feedable {
      */
     public function user() {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the user who is selling. Unlike the user above, this doesn't change when someone else edits the post.
+     */
+    public function seller() {
+        return $this->belongsTo(User::class, 'seller_id');
     }
 
     /**
@@ -182,6 +196,28 @@ class Sales extends Model implements Feedable {
      */
     public function getDisplayNameAttribute() {
         return '<a href="'.$this->url.'"> ['.($this->is_open ? (isset($this->comments_open_at) && $this->comments_open_at > Carbon::now() ? 'Preview' : 'Open') : 'Closed').'] '.$this->title.'</a>';
+    }
+
+    /**
+     * Gets the name of the site the seller's link goes to.
+     *
+     * @return string|null
+     */
+    public function getSellerSiteAttribute() {
+        if (!$this->seller_link) {
+            return null;
+        }
+
+        return Str::endsWith(parse_url($this->seller_link, PHP_URL_HOST), 'ko-fi.com') ? 'Ko-fi' : 'Toyhouse';
+    }
+
+    /**
+     * Gets the seller's linked accounts that buyers can message them on.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    public function getSellerHandlesAttribute() {
+        return $this->seller ? $this->seller->aliases()->visible()->orderBy('is_primary_alias', 'DESC')->get() : collect();
     }
 
     /**

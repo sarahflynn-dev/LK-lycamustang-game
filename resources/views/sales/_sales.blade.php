@@ -34,6 +34,7 @@
     @endif
 
     <div class="card-body">
+        @include('sales._seller')
         <div class="parsed-text">
             {!! $sales->parsed_text !!}
         </div>
