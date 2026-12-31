@@ -1,0 +1,55 @@
+{
+    "categories": [
+        {
+            "name": "Edible Plants",
+            "summary": null,
+            "description": null,
+            "sort": 0,
+            "image": null,
+            "thumb": null
+        },
+        {
+            "name": "Inedible Plants",
+            "summary": null,
+            "description": null,
+            "sort": 0,
+            "image": null,
+            "thumb": null
+        }
+    ],
+    "flora": [
+        {
+            "name": "Blue Pinto Beans",
+            "summary": "Also known \"Bigfoot Beans\". Small, tasty snack when cooked.",
+            "description": "<p>Nicknamed \"Bigfoot Beans\" for their size, unearthly appearance, and rarity. This jumbo, sweet variation of pinto beans was discovered around 1942 at the bottom of the Appalachia mountains in the forests. When cooked, they make a fiberous addition to any meal. Rangers like to make these into dehydrated patties for fun at the facility.</p>",
+            "sort": 0,
+            "scientific_name": null,
+            "is_active": 1,
+            "category": null,
+            "image": null,
+            "thumb": null
+        },
+        {
+            "name": "Wildberry Bush",
+            "summary": "A mutated raspberry/blueberry/blackberry hybrid found in the nearby forests.",
+            "description": null,
+            "sort": 0,
+            "scientific_name": null,
+            "is_active": 1,
+            "category": "Edible Plants",
+            "image": null,
+            "thumb": "flora-4-th.png"
+        },
+        {
+            "name": "Chicory",
+            "summary": "A perennial herb in the aster family with deep taproot flavors.",
+            "description": null,
+            "sort": 0,
+            "scientific_name": null,
+            "is_active": 1,
+            "category": "Edible Plants",
+            "image": null,
+            "thumb": null
+        }
+    ]
+}

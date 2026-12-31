@@ -1453,3 +1453,16 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .wiki-facts dt { color: #756860; font-size: 12px; font-weight: 600; }
 .wiki-facts dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 767.98px) { .wiki-entry { grid-template-columns: minmax(0, 1fr); } .wiki-facts { order: -1; } }
+
+/* Flora and Fauna lists: cards with a full-width header, the summary, then the category like the source of a quote */
+.wiki-search { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; margin-bottom: 1.25rem; }
+.wiki-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.wiki-list .card { border-radius: var(--lw-radius-sm); margin: 0; overflow: hidden; }
+.wiki-list .card-header { border: 0; border-radius: 0; margin: 0; padding: .6rem 1.15rem; }
+.wiki-list .card-header h2 { font-size: 1.05rem; overflow-wrap: anywhere; }
+.wiki-list .card-body { display: flex; gap: 1rem; padding: 1rem 1.15rem; }
+.wiki-list .card-body img { border-radius: 8px; height: 72px; object-fit: cover; width: 72px; }
+.wiki-list-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.wiki-list-text p { line-height: 1.55; margin-bottom: .75rem; overflow-wrap: break-word; }
+.wiki-list-source { color: #756860; font-size: 13px; margin-top: auto; }
+@media (max-width: 767.98px) { .wiki-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
