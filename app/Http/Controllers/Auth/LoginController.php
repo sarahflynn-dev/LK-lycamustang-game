@@ -61,7 +61,17 @@ class LoginController extends Controller {
         $socialite = $provider == 'toyhouse' ? Socialite::driver($provider)->stateless() : Socialite::driver($provider);
         // Needs to match for the user call to work
         $socialite->redirectUrl(str_replace('auth', 'login', url(config('services.'.$provider.'.redirect'))));
-        $result = $socialite->user();
+        try {
+            $result = $socialite->user();
+        } catch (\Exception $e) {
+            // Going back without agreeing isn't a fault, but wrong keys are, so those are logged
+            if (!request()->has('error')) {
+                report($e);
+            }
+            flash('You weren\'t logged in with '.config('lorekeeper.sites.'.$provider.'.full_name').'. Please try again.')->error();
+
+            return redirect('/login');
+        }
 
         $user = UserAlias::where('site', $provider)->where('user_snowflake', $result->id)->first();
         if (!$user) {

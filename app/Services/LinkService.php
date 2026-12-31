@@ -18,6 +18,22 @@ class LinkService extends Service {
     */
 
     /**
+     * Gets the sites that accounts can be linked from: those turned on in config/lorekeeper/sites.php that also have
+     * their keys in .env. Without its keys, a site only shows its own error page.
+     *
+     * @param bool $isReady false gets the sites that are turned on but have no keys yet
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    public static function linkableSites($isReady = true) {
+        return collect(config('lorekeeper.sites'))->filter(function ($site, $provider) use ($isReady) {
+            $hasKeys = config('services.'.$provider.'.client_id') && config('services.'.$provider.'.client_secret');
+
+            return !empty($site['auth']) && $isReady == $hasKeys;
+        });
+    }
+
+    /**
      * Get the Auth URL for dA.
      *
      * @param mixed $provider
@@ -30,6 +46,10 @@ class LinkService extends Service {
 
         if ($provider == 'deviantart') {
             $socialite->setScopes(['user']);
+        }
+        if ($provider == 'discord') {
+            // Only the username is needed, so don't ask for an email address
+            $socialite->setScopes(['identify']);
         }
         // We want to go to a different endpoint if we're trying to login
         if ($login && $provider == 'tumblr') {
@@ -63,13 +83,17 @@ class LinkService extends Service {
                 throw new \Exception('Cannot link the same account multiple times and/or to different site accounts.');
             }
 
-            // Save the user's alias and set it as the primary alias
+            // The user's first account becomes their primary one. This looks at their accounts because has_alias is
+            // always true while aliases are optional
+            $isPrimary = !$user->primaryAlias()->exists() && !empty(config('lorekeeper.sites.'.$provider.'.primary_alias'));
+
+            // Save the user's alias
             UserAlias::create([
                 'user_id'          => $user->id,
                 'site'             => $provider,
                 'alias'            => $result->nickname,
-                'is_visible'       => !$user->has_alias,
-                'is_primary_alias' => !$user->has_alias,
+                'is_visible'       => $isPrimary,
+                'is_primary_alias' => $isPrimary,
                 // ID should always exist but just in case.
                 'user_snowflake' => $result->id ?? $result->nickname,
             ]);

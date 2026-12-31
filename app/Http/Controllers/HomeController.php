@@ -72,7 +72,7 @@ class HomeController extends Controller {
         if (!$this->checkProvider($provider, Auth::user())) {
             flash($this->error)->error();
 
-            return redirect()->to(Auth::user()->has_alias ? 'account/aliases' : 'link');
+            return redirect()->to(Auth::user()->hasAlias ? 'account/aliases' : 'link');
         }
 
         // Redirect to the provider's authentication page
@@ -88,12 +88,22 @@ class HomeController extends Controller {
         if (!$this->checkProvider($provider, Auth::user())) {
             flash($this->error)->error();
 
-            return redirect()->to(Auth::user()->has_alias ? 'account/aliases' : 'link');
+            return redirect()->to(Auth::user()->hasAlias ? 'account/aliases' : 'link');
         }
 
         // Toyhouse runs on Laravel Passport for OAuth2 and this has some issues with state exceptions,
         // admin suggested the easy fix (to use stateless)
-        $result = $provider == 'toyhouse' ? Socialite::driver($provider)->stateless()->user() : Socialite::driver($provider)->user();
+        try {
+            $result = $provider == 'toyhouse' ? Socialite::driver($provider)->stateless()->user() : Socialite::driver($provider)->user();
+        } catch (\Exception $e) {
+            // Going back without agreeing isn't a fault, but wrong keys are, so those are logged
+            if (!request()->has('error')) {
+                report($e);
+            }
+            flash('Your '.config('lorekeeper.sites.'.$provider.'.full_name').' account wasn\'t linked. '.(request()->has('error') ? 'You can try again whenever you like.' : 'Please try again, and let staff know if it keeps happening.'))->error();
+
+            return redirect()->to(Auth::user()->hasAlias ? 'account/aliases' : 'link');
+        }
         if ($service->saveProvider($provider, $result, Auth::user())) {
             flash('Account has been linked successfully.')->success();
             Auth::user()->updateMustangs();
@@ -105,7 +115,7 @@ class HomeController extends Controller {
                 flash($error)->error();
             }
 
-            return redirect()->to(Auth::user()->has_alias ? 'account/aliases' : 'link');
+            return redirect()->to(Auth::user()->hasAlias ? 'account/aliases' : 'link');
         }
 
         return redirect()->to('/');
@@ -197,8 +207,8 @@ class HomeController extends Controller {
     private function checkProvider($provider, $user) {
         // Check if the site can be used for authentication
         $isAllowed = false;
-        foreach (config('lorekeeper.sites') as $key => $site) {
-            if ($key == $provider && isset($site['auth'])) {
+        foreach (LinkService::linkableSites() as $key => $site) {
+            if ($key == $provider) {
                 // require a primary alias if the user does not already have one
                 if (!Auth::user()->has_alias && (!isset($site['primary_alias']) || !$site['primary_alias'])) {
                     $this->error = 'The site you selected cannot be used as your primary alias (means of identification). Please choose a different site to link.';

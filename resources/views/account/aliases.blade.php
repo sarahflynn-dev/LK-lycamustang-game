@@ -10,8 +10,12 @@
     <h1>Aliases</h1>
 
     <p>To verify your identity, you can authenticate any number of accounts from these social media sites that you own. Mustangs credited to these social media accounts will be added to your account.</p>
-    <p>You must have a <strong>primary</strong> account linked. This account is displayed on your profile, and cannot be hidden and/or removed - to change it, you will need to change <strong>primary</strong> status to a different account. Non-primary
-        linked accounts can be hidden and/or removed at any time.</p>
+    @if (config('lorekeeper.settings.require_alias'))
+        <p>You must have a <strong>primary</strong> account linked. This account is displayed on your profile, and cannot be hidden and/or removed - to change it, you will need to change <strong>primary</strong> status to a different account. Non-primary
+            linked accounts can be hidden and/or removed at any time.</p>
+    @else
+        <p>Linking an account is optional. Your <strong>primary</strong> account is displayed on your profile. Any linked account can be hidden or removed at any time.</p>
+    @endif
 
     <h3>Linked Accounts</h3>
     <div class="mb-4 logs-table">
@@ -32,11 +36,15 @@
             </div>
         </div>
         <div class="logs-table-body">
-            @foreach (Auth::user()->aliases()->orderBy('is_primary_alias', 'DESC')->orderBy('site')->get() as $alias)
+            @forelse (Auth::user()->aliases()->orderBy('is_primary_alias', 'DESC')->orderBy('site')->get() as $alias)
                 <div class="logs-table-row">
                     <div class="row flex-wrap">
                         <div class="col-3">
-                            <div class="logs-table-cell"><a href="{{ $alias->url }}">{{ $alias->alias }}</a></div>
+                            <div class="logs-table-cell">@if ($alias->url)
+                                    <a href="{{ $alias->url }}">{{ $alias->alias }}</a>
+                                @else
+                                    {{ $alias->alias }}
+                                @endif</div>
                         </div>
                         <div class="col-3">
                             <div class="logs-table-cell">
@@ -66,27 +74,49 @@
                         </div>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="logs-table-row">
+                    <div class="logs-table-cell">You haven't linked any accounts yet.</div>
+                </div>
+            @endforelse
         </div>
     </div>
 
     <h3>Link New Account</h3>
 
-    <p>Click on a button to link a social media account to your {{ config('lorekeeper.settings.site_name', 'Lorekeeper') }} account. You must be logged into the account you want to link to be able to continue.</p>
-    <p>Accounts on sites that have the <strong>Primary</strong> label can be used as a primary account, but will not automatically switch your primary account once authenticated. Added accounts are not visible on your profile by default.</p>
+    @php
+        $sites = App\Services\LinkService::linkableSites();
+        $missing = Auth::user()->isAdmin ? App\Services\LinkService::linkableSites(false) : collect();
+    @endphp
 
-    @foreach (config('lorekeeper.sites') as $provider => $site)
-        @if (isset($site['auth']) && $site['auth'])
-            <div class="d-flex mb-3">
-                <div class="d-flex justify-content-end align-items-center"><i class="{{ $site['icon'] }} fa-fw mr-3"></i></div>
-                <div class="">
-                    <a href="{{ url('auth/redirect/' . $provider) }}" class="btn btn-outline-primary mr-3">Link <strong>{{ $site['full_name'] }}</strong> Account</a>
-                    @if (isset($site['primary_alias']) && $site['primary_alias'])
-                        <span class="badge badge-success">Primary</span>
-                    @endif
-                </div>
+    @if ($sites->count())
+        <p>Click on a button to link a social media account to your {{ config('lorekeeper.settings.site_name', 'Lorekeeper') }} account. You must be logged into the account you want to link to be able to continue.</p>
+        <p>Accounts on sites that have the <strong>Primary</strong> label can be used as a primary account, but will not automatically switch your primary account once authenticated. Your first linked account becomes your primary and is visible on your profile. Others are hidden until you unhide them.</p>
+    @else
+        <p>Accounts can't be linked yet. Please check back later.</p>
+    @endif
+
+    @if ($missing->count())
+        <div class="alert alert-info">
+            <strong>For admins:</strong> {{ $missing->pluck('full_name')->join(', ', ' and ') }} can't be linked until {{ $missing->count() == 1 ? 'its keys are' : 'their keys are' }} added to the site's <code>.env</code> file. Only admins see this note.
+            <ul class="mb-0 mt-2">
+                @foreach ($missing as $provider => $site)
+                    <li>{{ $site['full_name'] }}: <code>{{ strtoupper($provider) }}_CLIENT_ID</code> and <code>{{ strtoupper($provider) }}_CLIENT_SECRET</code>, with the redirect address <code>{{ url('auth/callback/' . $provider) }}</code>{!! $provider == 'toyhouse' ? ' and, for logging in with it, <code>' . url('login/callback/toyhouse') . '</code>' : '' !!}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @foreach ($sites as $provider => $site)
+        <div class="d-flex mb-3">
+            <div class="d-flex justify-content-end align-items-center"><i class="{{ $site['icon'] }} fa-fw mr-3"></i></div>
+            <div class="">
+                <a href="{{ url('auth/redirect/' . $provider) }}" class="btn btn-outline-primary mr-3">Link <strong>{{ $site['full_name'] }}</strong> Account</a>
+                @if (isset($site['primary_alias']) && $site['primary_alias'])
+                    <span class="badge badge-success">Primary</span>
+                @endif
             </div>
-        @endif
+        </div>
     @endforeach
 @endsection
 @section('scripts')
