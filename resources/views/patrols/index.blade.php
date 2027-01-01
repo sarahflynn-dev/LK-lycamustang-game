@@ -7,7 +7,7 @@
 @section('home-content')
     {!! breadcrumbs(['Trail Patrols' => 'patrols']) !!}
     <h1>Trail Patrols</h1>
-    <p class="mb-1">Send a group of up to 2 horses &amp; 3 riders for up to {{ $limit }} {{ $limit == 1 ? 'patrol' : 'patrols simultaneously' }}.</p>
+    <p class="mb-1">Send a group of horses &amp; riders on a patrol to scout the area.</p>
     <p class="small text-muted"><i class="fas fa-info" aria-hidden="true"></i> Trained horses with higher stats increase your reward yield.</p>
 
     @if ($runs->count())
