@@ -7,7 +7,7 @@
 @section('world-content')
     {!! breadcrumbs(['Encyclopedia' => 'world', 'Genetics' => 'world/genetics']) !!}
     <h1>Genetics</h1>
-    <p>Here is a simple guide to alleles/loci/genotypes. Use the input box below to translate any genotype into a readable pheno.</p>
+    <p>A guide to all alleles/loci/genotypes. Use the input box below to translate any genotype into a readable phenotype.</p>
 
     <div class="card mb-4">
         <div class="card-body">
@@ -36,7 +36,7 @@
     </div>
 
     <h2>Coat Colors</h2>
-    <p>The base coat comes from the first two genes: Chestnut is ee, Bay is E with A, and Black is E with aa. Dilutes then change it. Pearl needs two copies to show, unless it's paired with Cream, and Mushroom always needs two. In the chart, _ means the second copy can be anything.</p>
+    <p>All breed colors and allele combinations discovered in the Lyca Mustang.</p>
     <div class="table-responsive mb-4">
         <table class="table table-striped genetics-chart">
             <thead>
@@ -65,6 +65,13 @@
 
     @foreach ($guide as $group => $genes)
         <h2>{{ $group }}</h2>
+        @if ($group == 'White Markings')
+            <p>White-causing markings that naturally occur in this breed. (Splash (Spl_) and Rabicano (Rb_) are uniquely absent from this breed's genetics.)</p>
+        @elseif ($group == 'Modifiers')
+            <p>All natural markings included in this breed.</p>
+        @elseif ($group == 'Mutations')
+            <p>Unique marking mutations specific to the breed.</p>
+        @endif
         <div class="card mb-4">
             <ul class="list-group list-group-flush">
                 @foreach ($genes as $name => [$symbol, $description])
@@ -80,7 +87,7 @@
     @endforeach
 
     <h2>Abnormalities</h2>
-    <p>Abnormalities aren't genetic, so they aren't part of a genotype and can't be passed on.</p>
+    <p>Non-genetic traits that appear in phenotype.</p>
     <div class="card mb-4">
         <ul class="list-group list-group-flush">
             @foreach ($anomalies as $name => $description)
