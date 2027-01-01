@@ -47,7 +47,8 @@
             if (!classes || !editor) return;
             $('#iconPickerModal').modal('hide');
             editor.focus();
-            editor.insertContent('<i class="' + classes + '" aria-hidden="true"></i>');
+            // The space keeps what's typed next out of the icon
+            editor.insertContent('<i class="' + classes + '" aria-hidden="true"></i>&nbsp;');
         }
 
         function render() {
@@ -89,6 +90,9 @@
             });
             $('#iconPickerModal').on('shown.bs.modal', function() {
                 $('#iconPickerSearch').trigger('focus');
+            }).on('hidden.bs.modal', function() {
+                // When the editor is in a popup too, keep that popup scrollable
+                if ($('.modal.show').length) $('body').addClass('modal-open');
             });
         });
 

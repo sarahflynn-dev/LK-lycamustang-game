@@ -8,7 +8,7 @@
 @endif
 {!! breadcrumbs(['World' => 'world', 'Locations' => 'world/locations', $location->style => 'world/locations/'.$location->id]) !!}
 <h1 style="clear:both;"><img src="{{$location->thumbUrl}}" style="max-height:25px;vertical-align:inherit;"/>{!! $location->style !!}</h1>
-<h5 class="mb-0">{!! ucfirst($location->type->displayName) !!} {!! $location->parent ? 'inside '.$location->parent->displayName : '' !!}</h5>
+<h5 class="mb-0">{!! $location->type ? ucfirst($location->type->displayName) : '' !!} {!! $location->parent ? 'inside '.$location->parent->displayName : '' !!}</h5>
 
 @if (count($location->homeTo))
     <p class="mb-0"><strong>Can be home to {{ collect($location->homeTo)->join(', ', ' and ') }}.</strong></p>

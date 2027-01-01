@@ -1,6 +1,6 @@
 <h1>
     {{ $request->typeName }} (#{{ $request->id }}): {!! $request->mustang ? $request->mustang->displayName : 'Deleted Mustang [#' . $request->mustang_id . ']' !!}
-    <span class="float-right badge badge-{{ $request->status == 'Draft' || $request->status == 'Pending' ? 'secondary' : ($request->status == 'Approved' ? 'success' : 'danger') }}">{{ $request->status }}
+    <span class="float-right badge badge-{{ $request->status == 'Draft' || $request->status == 'Pending' ? 'secondary' : ($request->status == 'Approved' ? 'success' : 'danger') }}">{{ $request->status }}</span>
 </h1>
 
 @if (isset($request->staff_id))
@@ -14,30 +14,21 @@
     @endif
 @endif
 
+{{-- Jump links to each section of the page --}}
+@php
+    $sections = ['image' => [$request->isRegistration ? 'Artwork' : 'Masterlist Image', $request->has_image]];
+    if (!$request->isRegistration) {
+        $sections['traits'] = ['Traits', $request->has_features];
+    }
+    $sections += ['addons' => ['Add-ons', $request->has_addons], 'comments' => ['Comments', $request->has_comments]];
+@endphp
 <ul class="nav nav-tabs mb-3">
-    <li class="nav-item">
-        <a class="nav-link {{ set_active('designs/' . $request->id) }}" href="{{ url('designs/' . $request->id) }}">
-            @if ($request->is_complete)
-                <i class="text-success fas fa-check-circle fa-fw mr-2"></i>
-            @endif Status
-        </a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {{ set_active('designs/' . $request->id . '/comments') }}" href="{{ url('designs/' . $request->id . '/comments') }}"><i
-                class="text-{{ $request->has_comments ? 'success far fa-circle' : 'danger fas fa-times' }} fa-fw mr-2"></i> Comments</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {{ set_active('designs/' . $request->id . '/image') }}" href="{{ url('designs/' . $request->id . '/image') }}"><i class="text-{{ $request->has_image ? 'success far fa-circle' : 'danger fas fa-times' }} fa-fw mr-2"></i>
-            {{ $request->isRegistration ? 'Artwork' : 'Masterlist Image' }}</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {{ set_active('designs/' . $request->id . '/addons') }}" href="{{ url('designs/' . $request->id . '/addons') }}"><i
-                class="text-{{ $request->has_addons ? 'success far fa-circle' : 'danger fas fa-times' }} fa-fw mr-2"></i> Add-ons</a>
-    </li>
-    @unless ($request->isRegistration)
+    @foreach ($sections as $key => [$name, $done])
         <li class="nav-item">
-            <a class="nav-link {{ set_active('designs/' . $request->id . '/traits') }}" href="{{ url('designs/' . $request->id . '/traits') }}"><i
-                    class="text-{{ $request->has_features ? 'success far fa-circle' : 'danger fas fa-times' }} fa-fw mr-2"></i> Traits</a>
+            <a class="nav-link" href="#section-{{ $key }}"><i class="text-{{ $done ? 'success fas fa-check' : 'danger fas fa-times' }} fa-fw mr-2"></i>{{ $name }}</a>
         </li>
-    @endunless
+    @endforeach
+    <li class="nav-item">
+        <a class="nav-link" href="#section-actions"><i class="fas fa-paper-plane fa-fw mr-2"></i>{{ $request->status == 'Draft' ? 'Submit' : 'Status' }}</a>
+    </li>
 </ul>

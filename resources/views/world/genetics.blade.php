@@ -36,7 +36,7 @@
     </div>
 
     <h2>Coat Colors</h2>
-    <p>The base coat comes from the first two genes: Chestnut is ee, Bay is E with A, and Black is E with aa. Dilutes then change it. Pearl needs two copies to show, unless it's paired with Cream. In the chart, _ means the second copy can be anything.</p>
+    <p>The base coat comes from the first two genes: Chestnut is ee, Bay is E with A, and Black is E with aa. Dilutes then change it. Pearl needs two copies to show, unless it's paired with Cream, and Mushroom always needs two. In the chart, _ means the second copy can be anything.</p>
     <div class="table-responsive mb-4">
         <table class="table table-striped genetics-chart">
             <thead>

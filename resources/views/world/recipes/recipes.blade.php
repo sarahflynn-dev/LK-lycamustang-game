@@ -32,9 +32,11 @@
 
     @include('world._page_toggle', ['entries' => $recipes])
     {!! $recipes->render() !!}
-    @foreach ($recipes as $recipe)
-        @include('recipes._card', ['recipe' => $recipe, 'known' => Auth::check() && $recipe->isKnownBy(Auth::user())])
-    @endforeach
+    <div class="entry-grid">
+        @foreach ($recipes as $recipe)
+            @include('recipes._card', ['recipe' => $recipe, 'known' => Auth::check() && $recipe->isKnownBy(Auth::user())])
+        @endforeach
+    </div>
     {!! $recipes->render() !!}
 
     <div class="text-center mt-4 small text-muted">{{ $recipes->total() }} result{{ $recipes->total() == 1 ? '' : 's' }} found.</div>

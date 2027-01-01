@@ -7,25 +7,8 @@
         $('.edit-notes').on('click', function(e) {
             e.preventDefault();
             $("div.imagenoteseditingparse").load("{{ url('admin/mustang/image') }}/" + $(this).data('id') + "/notes", function() {
-                tinymce.init({
-                    selector: '.imagenoteseditingparse .wysiwyg',
-                    height: 500,
-                    menubar: false,
-                    convert_urls: false,
-                    plugins: [
-                        'advlist autolink lists link image charmap print preview anchor',
-                        'searchreplace visualblocks code fullscreen spoiler',
-                        'insertdatetime media table paste code help wordcount'
-                    ],
-                    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | spoiler-add spoiler-remove | removeformat | code',
-                    content_css: [
-                        '{{ asset('css/app.css') }}',
-                        '{{ asset('css/lorekeeper.css') }}',
-                        '{{ asset('css/all.min.css') }}?v=7', // fontawesome
-                    ],
-                    spoiler_caption: 'Toggle Spoiler',
-                    extended_valid_elements: '#i[class],#em[class]',
-                    target_list: false
+                lwEditor({
+                    selector: '.imagenoteseditingparse .wysiwyg'
                 });
             });
             $(".edit-notes").remove();
@@ -57,25 +40,8 @@
         $('.edit-description').on('click', function(e) {
             e.preventDefault();
             $("div.descriptioneditingparse").load("{{ url($mustang->is_geno ? 'admin/geno/' : 'admin/mustang/') }}/" + $(this).data('{{ $mustang->is_geno ? 'id' : 'slug' }}') + "/description", function() {
-                tinymce.init({
-                    selector: '.descriptioneditingparse .wysiwyg',
-                    height: 500,
-                    menubar: false,
-                    convert_urls: false,
-                    plugins: [
-                        'advlist autolink lists link image charmap print preview anchor',
-                        'searchreplace visualblocks code fullscreen spoiler',
-                        'insertdatetime media table paste code help wordcount'
-                    ],
-                    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | spoiler-add spoiler-remove | removeformat | code',
-                    content_css: [
-                        '{{ asset('css/app.css') }}',
-                        '{{ asset('css/lorekeeper.css') }}',
-                        '{{ asset('css/all.min.css') }}?v=7', // fontawesome
-                    ],
-                    spoiler_caption: 'Toggle Spoiler',
-                    extended_valid_elements: '#i[class],#em[class]',
-                    target_list: false
+                lwEditor({
+                    selector: '.descriptioneditingparse .wysiwyg'
                 });
             });
             $(".edit-description").remove();

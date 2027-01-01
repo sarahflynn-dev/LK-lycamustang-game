@@ -307,9 +307,9 @@ class Faction extends Model {
         return
             [
                 0 => $this->name,
-                1 => 'the '.$this->type->name.' of '.$this->name,
-                2 => $this->type->name.' of '.$this->name,
-                3 => $this->name.' '.$this->type->name,
+                1 => 'the '.$this->type?->name.' of '.$this->name,
+                2 => $this->type?->name.' of '.$this->name,
+                3 => $this->name.' '.$this->type?->name,
             ];
     }
 

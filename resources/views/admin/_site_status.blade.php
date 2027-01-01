@@ -95,13 +95,7 @@
             ],
             target_list: false,
             setup: function(editor) {
-                editor.ui.registry.addButton('lwicon', {
-                    icon: 'emoji',
-                    tooltip: 'Insert icon',
-                    onAction: function() {
-                        lwIconPicker.open(editor);
-                    }
-                });
+                lwEditorIcons(editor);
                 editor.on('input change keyup SetContent ExecCommand', preview);
             }
         });
@@ -119,5 +113,3 @@
         preview();
     });
 </script>
-
-@include('widgets._icon_picker')

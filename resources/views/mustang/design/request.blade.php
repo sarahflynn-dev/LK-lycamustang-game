@@ -9,73 +9,134 @@
 
     @include('mustang.design._header', ['request' => $request])
 
-    @if ($request->status == 'Draft')
-        <p>
-            This request has not been submitted to the approval queue yet.
-            @if ($request->user_id == Auth::user()->id)
-                Staff members are able to view this page when provided with a direct link. Click on any of the tabs to edit the section.
-            @else
-                As a staff member with the ability to edit the masterlist, you can view the details of the request by clicking the tabs.
-            @endif
-        </p>
-        @if ($request->user_id == Auth::user()->id)
-            @if ($request->isComplete)
-                <div class="text-right">
-                    <button class="btn btn-outline-danger delete-button">Delete Request</button>
-                    <a href="#" class="btn btn-outline-primary submit-button">Submit Request</a>
-                </div>
-            @else
-                <p class="text-danger">Not all sections have been completed yet. Please visit the necessary tab(s) and click Save to update them, even if no modifications to the information are needed.</p>
-                <div class="text-right">
-                    <button class="btn btn-outline-danger delete-button">Delete Request</button>
-                    <button class="btn btn-outline-primary" disabled>Submit Request</button>
-                </div>
-            @endif
-        @endif
-    @elseif($request->status == 'Pending')
-        @if ($request->fee_amount && $request->feeCurrency)
-            <p>A fee of {!! $request->feeCurrency->display($request->fee_amount) !!} was paid. It's refunded if the request is rejected or sent back.</p>
-        @endif
-        <p>
-            This request is in the approval queue.
-            @if (!Auth::user()->hasPower('manage_mustangs'))
-                Please wait for it to be processed.
-            @else
-                As a staff member with the ability to edit the masterlist, you can view the details of the request, but can only edit certain parts of it.
-            @endif
-        </p>
-        @if (Auth::user()->hasPower('manage_mustangs'))
-            <div class="card mb-3">
-                <div class="card-body">
-                    <a href="#" class="btn btn-outline-secondary process-button btn-sm float-right" data-action="cancel">Cancel</a>
-                    <strong class="text-secondary">Cancelling</strong> the request returns it to its draft status, allowing the user to make further edits.
-                </div>
-            </div>
-            <div class="card mb-3">
-                <div class="card-body">
-                    <a href="#" class="btn btn-outline-success process-button btn-sm float-right" data-action="approve">Approve</a>
-                    <strong class="text-success">Approving</strong> {{ $request->isRegistration ? 'gives the mustang its new Registered Title and Registration artwork.' : 'the request creates the update.' }}
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <a href="#" class="btn btn-outline-danger process-button btn-sm float-right" data-action="reject">Reject</a>
-                    <strong class="text-danger">Rejecting</strong> the update returns any attached items{{ $request->fee_amount ? ' and the fee' : '' }}, and the user may not edit it any more.
-                </div>
-            </div>
-        @endif
-    @elseif($request->status == 'Approved')
-        <p>This request has been approved. The data is preserved as a record of this submission.</p>
-    @endif
+    @include('mustang.design._image')
 
+    @unless ($request->isRegistration)
+        @include('mustang.design._features')
+    @endunless
+
+    @include('mustang.design._addons')
+
+    @include('mustang.design._comments')
+
+    <div class="card mb-3" id="section-actions">
+        <div class="card-header">
+            <h2>{{ $request->status == 'Draft' ? 'Submit' : 'Status' }}</h2>
+        </div>
+        <div class="card-body">
+            @if ($request->status == 'Draft')
+                <p>
+                    This request has not been submitted to the approval queue yet.
+                    @if ($request->user_id == Auth::user()->id)
+                        Staff members are able to view this page when provided with a direct link. Each section has its own Save button, so save one before moving on to the next.
+                    @else
+                        As a staff member with the ability to edit the masterlist, you can view the details of the request above.
+                    @endif
+                </p>
+                @if ($request->user_id == Auth::user()->id)
+                    @if ($request->isComplete)
+                        <div class="text-right">
+                            <button class="btn btn-outline-danger delete-button">Delete Request</button>
+                            <a href="#" class="btn btn-outline-primary submit-button">Submit Request</a>
+                        </div>
+                    @else
+                        <p class="text-danger">Not all sections have been completed yet. Please click Save in each section marked with an X, even if you have nothing to add to it.</p>
+                        <div class="text-right">
+                            <button class="btn btn-outline-danger delete-button">Delete Request</button>
+                            <button class="btn btn-outline-primary" disabled>Submit Request</button>
+                        </div>
+                    @endif
+                @endif
+            @elseif($request->status == 'Pending')
+                @if ($request->fee_amount && $request->feeCurrency)
+                    <p>A fee of {!! $request->feeCurrency->display($request->fee_amount) !!} was paid. It's refunded if the request is rejected or sent back.</p>
+                @endif
+                <p>
+                    This request is in the approval queue.
+                    @if (!Auth::user()->hasPower('manage_mustangs'))
+                        Please wait for it to be processed.
+                    @else
+                        As a staff member with the ability to edit the masterlist, you can view the details of the request, but can only edit certain parts of it.
+                    @endif
+                </p>
+                @if (Auth::user()->hasPower('manage_mustangs'))
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <a href="#" class="btn btn-outline-secondary process-button btn-sm float-right" data-action="cancel">Cancel</a>
+                            <strong class="text-secondary">Cancelling</strong> the request returns it to its draft status, allowing the user to make further edits.
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <a href="#" class="btn btn-outline-success process-button btn-sm float-right" data-action="approve">Approve</a>
+                            <strong class="text-success">Approving</strong> {{ $request->isRegistration ? 'gives the mustang its new Registered Title and Registration artwork.' : 'the request creates the update.' }}
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <a href="#" class="btn btn-outline-danger process-button btn-sm float-right" data-action="reject">Reject</a>
+                            <strong class="text-danger">Rejecting</strong> the update returns any attached items{{ $request->fee_amount ? ' and the fee' : '' }}, and the user may not edit it any more.
+                        </div>
+                    </div>
+                @endif
+            @elseif($request->status == 'Approved')
+                <p>This request has been approved. The data is preserved as a record of this submission.</p>
+            @else
+                <p>This request was rejected and can't be edited any more.</p>
+            @endif
+        </div>
+    </div>
 @endsection
 
 @section('scripts')
+    @parent
+    @include('widgets._image_upload_js')
+    @include('widgets._bank_select_row', ['owners' => [Auth::user(), $request->mustang]])
+    @include('widgets._inventory_select_js', ['readOnly' => true])
+    @include('widgets._bank_select_js', [])
     <script>
         $(document).ready(function() {
+            // Each section saves on its own, which reloads the page. Ask first if another section has changes that would be lost
+            var $sectionForms = $('.design-section form');
+
+            function formState(form) {
+                return $(form).serialize() + $(form).find('input[type=file]').map(function() {
+                    return this.value;
+                }).get().join();
+            }
+
+            function leaveUnsaved(current, question) {
+                var unsaved = $sectionForms.filter(function() {
+                    return this !== current && formState(this) !== $(this).data('saved');
+                }).map(function() {
+                    return $(this).closest('.design-section').data('title');
+                }).get();
+
+                return !unsaved.length || confirm('You have unsaved changes in: ' + unsaved.join(', ') + '. ' + question);
+            }
+
+            $sectionForms.each(function() {
+                $(this).data('saved', formState(this));
+            }).on('submit', function(e) {
+                if (!leaveUnsaved(this, 'Save this section and lose them?')) e.preventDefault();
+            });
+
+            $('#species').on('change', function() {
+                $.ajax({
+                    type: "GET",
+                    url: "{{ url('designs/traits/subtype') }}?species=" + $(this).val() + "&id={{ $request->id }}",
+                    dataType: "text"
+                }).done(function(res) {
+                    $("#subtypes").html(res);
+                }).fail(function(jqXHR, textStatus, errorThrown) {
+                    alert("AJAX call failed: " + textStatus + ", " + errorThrown);
+                });
+            });
+
             @if ($request->user_id == Auth::user()->id && $request->status == 'Draft')
                 $('.submit-button').on('click', function(e) {
                     e.preventDefault();
+                    if (!leaveUnsaved(null, 'Submit without them?')) return;
                     loadModal("{{ url('designs/' . $request->id . '/confirm/') }}", 'Confirm Submission');
                 });
                 $('.delete-button').on('click', function(e) {

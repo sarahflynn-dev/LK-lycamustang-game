@@ -177,6 +177,7 @@
             </div>
         </div>
 
+        @include('js._editor')
         @yield('scripts')
         @include('layouts._pagination_js')
         <script>
@@ -191,26 +192,8 @@
                     html: true
                 });
                 $('.cp').colorpicker();
-                tinymce.init({
-                    selector: '.wysiwyg',
-                    height: 500,
-                    menubar: false,
-                    convert_urls: false,
-                    plugins: [
-                        'advlist autolink lists link image charmap print preview anchor',
-                        'searchreplace visualblocks code fullscreen spoiler',
-                        'insertdatetime media table paste code help wordcount'
-                    ],
-                    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | spoiler-add spoiler-remove | removeformat | code',
-                    content_css: [
-                        '{{ asset('css/app.css') }}',
-                        '{{ asset('css/lorekeeper.css') }}',
-                        '{{ asset('css/all.min.css') }}?v=7', // fontawesome
-                        '{{ asset('css/lycawilds.css') }}',
-                    ],
-                    spoiler_caption: 'Toggle Spoiler',
-                    extended_valid_elements: '#i[class],#em[class]', // # <- sets autopadding with &nbsp;
-                    target_list: false
+                lwEditor({
+                    selector: '.wysiwyg'
                 });
                 bsCustomFileInput.init();
                 var $mobileMenuButton = $('#mobileMenuButton');

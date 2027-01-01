@@ -47,13 +47,15 @@
 
     @include('world._page_toggle', ['entries' => $items])
     {!! $items->render() !!}
-    @foreach ($items as $item)
-        <div class="card mb-3">
-            <div class="card-body">
-                @include('world._item_entry', ['imageUrl' => $item->imageUrl, 'name' => $item->displayName, 'description' => $item->parsed_description, 'idUrl' => $item->idUrl])
+    <div class="entry-grid">
+        @foreach ($items as $item)
+            <div class="card mb-3">
+                <div class="card-body">
+                    @include('world._item_entry', ['imageUrl' => $item->imageUrl, 'name' => $item->displayName, 'description' => $item->parsed_description, 'idUrl' => $item->idUrl])
+                </div>
             </div>
-        </div>
-    @endforeach
+        @endforeach
+    </div>
     {!! $items->render() !!}
 
     <div class="text-center mt-4 small text-muted">{{ $items->total() }} result{{ $items->total() == 1 ? '' : 's' }} found.</div>

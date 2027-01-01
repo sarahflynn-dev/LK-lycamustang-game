@@ -313,10 +313,17 @@ class GenoController extends Controller {
             abort(404);
         }
 
+        $queueOpen = Settings::get('is_genos_open');
+        $request = $this->mustang->designUpdate()->active()->first();
+        // An open request already has everything on its own page
+        if ($queueOpen && $request) {
+            return redirect()->to($request->url);
+        }
+
         return view('mustang.update_form', [
             'mustang'   => $this->mustang,
-            'queueOpen' => Settings::get('is_genos_open'),
-            'request'   => $this->mustang->designUpdate()->active()->first(),
+            'queueOpen' => $queueOpen,
+            'request'   => $request,
         ]);
     }
 

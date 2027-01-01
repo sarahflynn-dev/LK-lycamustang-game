@@ -26,6 +26,10 @@ class Genetics {
         $errors = [];
 
         foreach (preg_split('/[\s,\/]+/', (string) $text, -1, PREG_SPLIT_NO_EMPTY) as $gene) {
+            if (preg_match('/^(n?Mu_?|Mun|MuMu)$/', $gene)) {
+                $errors[] = '"'.$gene.'" is the old way to write Mushroom. Use msfmsf if it shows, or nmsf if it\'s only carried.';
+                continue;
+            }
             if (!isset($pairs[$gene])) {
                 $errors[] = '"'.$gene.'" is not a gene in this breed. Capital letters matter, and each gene needs both copies, such as nCr or CrCr.';
                 continue;
@@ -187,7 +191,7 @@ class Genetics {
         $rows = [];
         foreach (config('lorekeeper.genetics.chart') as $label => $genes) {
             // "Sc_ Och_" on the chart is "Och Sc" in the list of coat names
-            $dilutes = array_map(fn ($gene) => $gene === 'prlprl' ? 'prl' : rtrim($gene, '_'), explode(' ', $genes));
+            $dilutes = array_map(fn ($gene) => ['prlprl' => 'prl', 'msfmsf' => 'msf'][$gene] ?? rtrim($gene, '_'), explode(' ', $genes));
             usort($dilutes, fn ($a, $b) => $order[$a] <=> $order[$b]);
             $names = config('lorekeeper.genetics.coats')[implode(' ', $dilutes)];
             foreach (['ee_', 'E_ A_', 'E_ aa'] as $base => $baseGenes) {
@@ -237,9 +241,17 @@ class Genetics {
         } elseif ($pearl) {
             $carried[] = 'Pearl';
         }
-        foreach (['champagne' => 'Ch', 'ochre' => 'Och', 'cherry' => 'Sc', 'smoke' => 'S', 'mushroom' => 'Mu'] as $locus => $allele) {
+        foreach (['champagne' => 'Ch', 'ochre' => 'Och', 'cherry' => 'Sc', 'smoke' => 'S'] as $locus => $allele) {
             if ($count($locus, $allele)) {
                 $dilutes[] = $allele;
+            }
+        }
+        // Mushroom only shows with two copies
+        if ($mushroom = $count('mushroom', 'msf')) {
+            if ($mushroom == 2) {
+                $dilutes[] = 'msf';
+            } else {
+                $carried[] = 'Mushroom';
             }
         }
         $base = $count('extension', 'e') == 2 ? 0 : ($count('agouti', 'A') ? 1 : 2);

@@ -250,10 +250,10 @@ class Location extends Model {
         return
             [
                 0 => $this->name,
-                1 => 'the '.$this->type->name.' of '.$this->name,
-                2 => $this->type->name.' of '.$this->name,
-                3 => $this->name.' '.$this->type->name,
-                4 => $this->type->name.' '.$this->name,
+                1 => 'the '.$this->type?->name.' of '.$this->name,
+                2 => $this->type?->name.' of '.$this->name,
+                3 => $this->name.' '.$this->type?->name,
+                4 => $this->type?->name.' '.$this->name,
             ];
     }
 

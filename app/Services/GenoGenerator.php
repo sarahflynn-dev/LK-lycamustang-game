@@ -238,8 +238,8 @@ class GenoGenerator extends Service {
         ];
         $genes = self::BASES[$one('base', $choices['bases'], 'base')];
         foreach ($this->coats($limits['rarity'] ?? null)[$one('coat', $choices['coats'], 'coat color')] as $locus => $pair) {
-            // One copy is enough to show, except for Cream and Pearl, where the coat says how many
-            $genes[$locus] = $locus == 'cream' ? $pair : ['n', end($pair)];
+            // One copy is enough to show, except for Cream, Pearl and Mushroom, where the coat says how many
+            $genes[$locus] = in_array($locus, ['cream', 'mushroom']) ? $pair : ['n', end($pair)];
         }
 
         $markings = $many('markings', 'markings and modifiers');
@@ -311,6 +311,11 @@ class GenoGenerator extends Service {
             $markings[] = 'Appaloosa';
         }
 
+        // A single Mushroom is only carried, so the coat is measured without it
+        if ($genes['mushroom'] != ['msf', 'msf']) {
+            $genes['mushroom'] = ['n', 'n'];
+        }
+
         $coat = null;
         foreach ($this->coats(null) as $name => $pairs) {
             $matches = true;
@@ -374,6 +379,10 @@ class GenoGenerator extends Service {
                 // "Cr_" is one or two copies, except for Cream, where two copies is another coat
                 $isOpen = str_ends_with($gene, '_');
                 $gene = rtrim($gene, '_');
+                if ($gene == 'msfmsf') {
+                    $pairs['mushroom'] = ['msf', 'msf'];
+                    continue;
+                }
                 if (in_array($gene, ['CrCr', 'Crprl', 'prlprl'])) {
                     $pairs['cream'] = ['CrCr' => ['Cr', 'Cr'], 'Crprl' => ['Cr', 'prl'], 'prlprl' => ['prl', 'prl']][$gene];
                     continue;

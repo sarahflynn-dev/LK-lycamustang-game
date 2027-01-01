@@ -8,7 +8,7 @@
 @endif
 {!! breadcrumbs(['World' => 'world', 'Factions' => 'world/factions', $faction->style => 'world/factions/'.$faction->id]) !!}
 <h1 style="clear:both;"><img src="{{$faction->thumbUrl}}" style="max-height:25px;vertical-align:inherit;"/>{!! $faction->style !!}</h1>
-<h5 class="mb-0">{!! ucfirst($faction->type->displayName) !!} {!! $faction->parent ? 'inside '.$faction->parent->displayName : '' !!}</h5>
+<h5 class="mb-0">{!! $faction->type ? ucfirst($faction->type->displayName) : '' !!} {!! $faction->parent ? 'inside '.$faction->parent->displayName : '' !!}</h5>
 
 @if (count($faction->openTo))
     <p class="mb-0"><strong>Can be joined by {{ collect($faction->openTo)->join(', ', ' and ') }}.</strong></p>

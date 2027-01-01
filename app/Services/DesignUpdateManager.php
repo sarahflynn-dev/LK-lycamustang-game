@@ -400,7 +400,7 @@ class DesignUpdateManager extends Service {
             }
             if ($request->update_type == 'Mustang') {
                 if (!$request->registered_name) {
-                    throw new \Exception('Please choose a Registered Title on the Artwork tab.');
+                    throw new \Exception('Please choose a Registered Title in the Artwork section.');
                 }
                 $this->checkTitle($request->registered_name, $request);
                 $this->chargeFee($request);

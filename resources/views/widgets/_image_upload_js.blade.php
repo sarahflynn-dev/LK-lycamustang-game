@@ -4,7 +4,8 @@
 
         // Designers and artists //////////////////////////////////////////////////////////////////////
 
-        $('.selectize').selectize();
+        // Currency menus are set up by _bank_select_js
+        $('.selectize').not('.bank-row .selectize').selectize();
         $('.add-designer').on('click', function(e) {
             e.preventDefault();
             addDesignerRow($(this));

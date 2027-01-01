@@ -21,7 +21,7 @@
         {!! Form::submit($fee > 0 && $feeCurrency ? 'Pay and Submit' : 'Submit Request', ['class' => 'btn btn-primary'] + ($fee > 0 && $feeCurrency && $balance < $fee ? ['disabled'] : [])) !!}
         {!! Form::close() !!}
     @else
-        <p class="text-danger">Not all sections have been completed yet. Please visit the necessary tab(s) and click Save to update them, even if no modifications to the information are needed.</p>
+        <p class="text-danger">Not all sections have been completed yet. Please click Save in each section marked with an X, even if you have nothing to add to it.</p>
         <div class="text-right">
             <button class="btn btn-primary" disabled>Submit Request</button>
         </div>

@@ -181,11 +181,12 @@
                     ['champagne', 'Ch'],
                     ['ochre', 'Och'],
                     ['cherry', 'Sc'],
-                    ['smoke', 'S'],
-                    ['mushroom', 'Mu']
+                    ['smoke', 'S']
                 ].forEach(([locus, allele]) => {
                     if (count(locus, allele)) dilutes.push(allele);
                 });
+                // Mushroom only shows with two copies
+                if (count('mushroom', 'msf') === 2) dilutes.push('msf');
                 const base = count('extension', 'e') === 2 ? 0 : (count('agouti', 'A') ? 1 : 2);
                 const key = dilutes.join(' ');
                 if (genetics.coats[key]) return genetics.coats[key][base];
@@ -245,18 +246,20 @@
                 $('#previewCoats').html(Object.entries(coats).sort((a, b) => b[1] - a[1])
                     .map(([name, p]) => $('<li>').text(name + ' ' + pct(p))));
 
-                // Other genes: only those a parent has
+                // Other genes: only those a parent has. Mushroom is here too, because the coat's name doesn't say when it's carried
                 const $genes = $('#previewGenes').empty();
-                // Primal only shows with Dun, so what each pair does is spelled out
-                const primal = {
+                // Mushroom needs two copies to show, and Primal needs Dun, so what each pair does is spelled out
+                const notes = {
+                    nmsf: ' (carries Mushroom)',
+                    msfmsf: ' (Mushroom)',
                     nPr: ' (carries Primal)',
                     PrPr: ' (carries Primal)',
                     PrD: ' (Primal Dun)'
                 };
-                Object.keys(genetics.loci).filter(locus => !coatLoci.includes(locus)).forEach(locus => {
+                Object.keys(genetics.loci).filter(locus => locus === 'mushroom' || !coatLoci.includes(locus)).forEach(locus => {
                     if (odds[locus].length === 1 && odds[locus][0].pair.join('') === 'nn') return;
                     const text = odds[locus].filter(o => o.pair.join('') !== 'nn').sort((a, b) => b.p - a.p)
-                        .map(o => o.pair.join('') + (primal[o.pair.join('')] || '') + ' ' + pct(o.p)).join(', ');
+                        .map(o => o.pair.join('') + (notes[o.pair.join('')] || '') + ' ' + pct(o.p)).join(', ');
                     $genes.append($('<li>').text(text));
                 });
                 if (!$genes.children().length) $genes.append($('<li class="text-muted">').text('None'));

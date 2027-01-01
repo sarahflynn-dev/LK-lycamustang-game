@@ -271,17 +271,11 @@ Route::group(['prefix' => 'reports', 'namespace' => 'Users'], function () {
 Route::group(['prefix' => 'designs', 'namespace' => 'Mustangs'], function () {
     Route::get('{type?}', 'DesignController@getDesignUpdateIndex')->where('type', 'draft|pending|approved|rejected');
     Route::get('{id}', 'DesignController@getDesignUpdate');
+    Route::get('{id}/{section}', 'DesignController@getSection')->where('section', 'image|traits|addons|comments');
 
-    Route::get('{id}/comments', 'DesignController@getComments');
     Route::post('{id}/comments', 'DesignController@postComments');
-
-    Route::get('{id}/image', 'DesignController@getImage');
     Route::post('{id}/image', 'DesignController@postImage');
-
-    Route::get('{id}/addons', 'DesignController@getAddons');
     Route::post('{id}/addons', 'DesignController@postAddons');
-
-    Route::get('{id}/traits', 'DesignController@getFeatures');
     Route::post('{id}/traits', 'DesignController@postFeatures');
     Route::get('traits/subtype', 'DesignController@getFeaturesSubtype');
 

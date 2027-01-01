@@ -21,13 +21,15 @@
 
     @include('world._page_toggle', ['entries' => $currencies])
     {!! $currencies->render() !!}
-    @foreach ($currencies as $currency)
-        <div class="card mb-3">
-            <div class="card-body">
-                @include('world._currency_entry', ['currency' => $currency])
+    <div class="entry-grid">
+        @foreach ($currencies as $currency)
+            <div class="card mb-3">
+                <div class="card-body">
+                    @include('world._currency_entry', ['currency' => $currency])
+                </div>
             </div>
-        </div>
-    @endforeach
+        @endforeach
+    </div>
     {!! $currencies->render() !!}
 
     <div class="text-center mt-4 small text-muted">{{ $currencies->total() }} result{{ $currencies->total() == 1 ? '' : 's' }} found.</div>

@@ -16,6 +16,7 @@ use App\Models\User\UserItem;
 use App\Services\DesignUpdateManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class DesignController extends Controller {
     /**
@@ -39,39 +40,51 @@ class DesignController extends Controller {
     }
 
     /**
-     * Shows a design update request.
+     * Shows a design update request, with all of its sections on one page.
      *
      * @param int $id
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function getDesignUpdate($id) {
-        $r = MustangDesignUpdate::find($id);
-        if (!$r || ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs'))) {
-            abort(404);
+        $r = $this->findViewable($id);
+
+        if ($r->status == 'Draft' && $r->user_id == Auth::user()->id) {
+            $inventory = UserItem::with('item')->whereNull('deleted_at')->where('count', '>', '0')->where('user_id', $r->user_id)->get();
+        } else {
+            $inventory = isset($r->data['user']) ? parseAssetData($r->data['user']) : null;
         }
 
         return view('mustang.design.request', [
-            'request' => $r,
-        ]);
+            'request'     => $r,
+            'users'       => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
+            'categories'  => ItemCategory::visible(Auth::user())->orderBy('sort', 'DESC')->get(),
+            'inventory'   => $inventory,
+            'items'       => Item::all()->keyBy('id'),
+            'item_filter' => Item::orderBy('name')->get()->keyBy('id'),
+            'page'        => 'update',
+        ] + ($r->isRegistration ? [] : [
+            'specieses' => ['0' => 'Select Species'] + Species::visible()->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'subtypes'  => ['0' => 'No Build'] + Subtype::visible()->where('species_id', '=', $r->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'rarities'  => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
+            'features'  => Feature::getDropdownItems(),
+        ]));
     }
 
     /**
-     * Shows a design update request's comments section.
+     * Each section used to have its own page. Old links go to that section of the request.
      *
-     * @param int $id
+     * @param int    $id
+     * @param string $section
      *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function getComments($id) {
-        $r = MustangDesignUpdate::find($id);
-        if (!$r || ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs'))) {
-            abort(404);
-        }
+    public function getSection($id, $section) {
+        $r = $this->findViewable($id);
+        // Registering doesn't change traits
+        abort_if($r->isRegistration && $section == 'traits', 404);
 
-        return view('mustang.design.comments', [
-            'request' => $r,
-        ]);
+        return redirect()->to($r->url.'#section-'.$section);
     }
 
     /**
@@ -99,26 +112,7 @@ class DesignController extends Controller {
             }
         }
 
-        return redirect()->back();
-    }
-
-    /**
-     * Shows a design update request's image section.
-     *
-     * @param int $id
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-    public function getImage($id) {
-        $r = MustangDesignUpdate::find($id);
-        if (!$r || ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs'))) {
-            abort(404);
-        }
-
-        return view('mustang.design.image', [
-            'request' => $r,
-            'users'   => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-        ]);
+        return $this->toSection($r, 'comments');
     }
 
     /**
@@ -138,11 +132,23 @@ class DesignController extends Controller {
             abort(404);
         }
         // A Geno's approved design becomes its base artwork, so it must be exactly the artwork size. Registration artwork can be any size
-        $request->validate(
-            MustangDesignUpdate::$imageRules + ['registered_name' => 'nullable|string|max:100']
-            + ($r->isRegistration ? [] : ['image' => 'nullable|mimes:jpeg,jpg,gif,png|max:20480|'.\App\Models\Mustang\MustangImage::artSizeRule()]),
+        $validator = Validator::make(
+            $request->all(),
+            ($r->isRegistration ? [] : ['image' => 'nullable|mimes:jpeg,jpg,gif,png|max:20480|'.\App\Models\Mustang\MustangImage::artSizeRule()])
+            + MustangDesignUpdate::$imageRules + ['registered_name' => 'nullable|string|max:100'],
             \App\Models\Mustang\MustangImage::artSizeMessages()
         );
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $error) {
+                flash($error)->error();
+            }
+
+            // The page also has the add-ons form, which would forget what's attached if its choices weren't sent along
+            return $this->toSection($r, 'image')->withInput($request->except('image') + [
+                'stack_id'       => array_keys($r->inventory),
+                'stack_quantity' => array_values($r->inventory),
+            ]);
+        }
 
         $useAdmin = ($r->status != 'Draft' || $r->user_id != Auth::user()->id) && Auth::user()->hasPower('manage_mustangs');
         if ($service->saveRequestImage($request->all(), $r, $useAdmin)) {
@@ -153,35 +159,7 @@ class DesignController extends Controller {
             }
         }
 
-        return redirect()->back();
-    }
-
-    /**
-     * Shows a design update request's addons section.
-     *
-     * @param int $id
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-    public function getAddons($id) {
-        $r = MustangDesignUpdate::find($id);
-        if (!$r || ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs'))) {
-            abort(404);
-        }
-        if ($r->status == 'Draft' && $r->user_id == Auth::user()->id) {
-            $inventory = UserItem::with('item')->whereNull('deleted_at')->where('count', '>', '0')->where('user_id', $r->user_id)->get();
-        } else {
-            $inventory = isset($r->data['user']) ? parseAssetData($r->data['user']) : null;
-        }
-
-        return view('mustang.design.addons', [
-            'request'     => $r,
-            'categories'  => ItemCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get(),
-            'inventory'   => $inventory,
-            'items'       => Item::all()->keyBy('id'),
-            'item_filter' => Item::orderBy('name')->get()->keyBy('id'),
-            'page'        => 'update',
-        ]);
+        return $this->toSection($r, 'image');
     }
 
     /**
@@ -209,31 +187,7 @@ class DesignController extends Controller {
             }
         }
 
-        return redirect()->back();
-    }
-
-    /**
-     * Shows a design update request's features section.
-     *
-     * @param int $id
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-    public function getFeatures($id) {
-        $r = MustangDesignUpdate::find($id);
-        // Registering doesn't change traits
-        abort_if($r && $r->isRegistration, 404);
-        if (!$r || ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs'))) {
-            abort(404);
-        }
-
-        return view('mustang.design.features', [
-            'request'   => $r,
-            'specieses' => ['0' => 'Select Species'] + Species::visible()->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'subtypes'  => ['0' => 'No Build'] + Subtype::visible()->where('species_id', '=', $r->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'rarities'  => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'features'  => Feature::getDropdownItems(),
-        ]);
+        return $this->toSection($r, 'addons');
     }
 
     /**
@@ -278,7 +232,7 @@ class DesignController extends Controller {
             }
         }
 
-        return redirect()->back();
+        return $this->toSection($r, 'traits');
     }
 
     /**
@@ -371,5 +325,33 @@ class DesignController extends Controller {
         }
 
         return redirect()->to('designs');
+    }
+
+    /**
+     * Finds a request that the user is allowed to see: their own, or any for masterlist staff.
+     *
+     * @param int $id
+     *
+     * @return MustangDesignUpdate
+     */
+    private function findViewable($id) {
+        $r = MustangDesignUpdate::find($id);
+        if (!$r || ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs'))) {
+            abort(404);
+        }
+
+        return $r;
+    }
+
+    /**
+     * Returns to the section that was just saved, where the result is shown.
+     *
+     * @param MustangDesignUpdate $r
+     * @param string              $section
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function toSection($r, $section) {
+        return redirect()->to($r->url.'#section-'.$section)->with('design_section', $section);
     }
 }
