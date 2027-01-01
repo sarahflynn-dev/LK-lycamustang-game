@@ -95,7 +95,7 @@
     </div>
 
     <h2>Free Markings</h2>
-    <p>Any horse can have these.</p>
+    <p>Free to add to any coat design.</p>
     <div class="card mb-4">
         <ul class="list-group list-group-flush">
             @foreach ($freeMarkings as $name => $description)
