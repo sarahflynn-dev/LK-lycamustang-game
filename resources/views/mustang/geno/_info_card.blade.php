@@ -34,11 +34,8 @@
                     <span class="mustang-bio-traits">({{ $genoTraits }})</span>
                 @endif
             </span>
-            {{-- My Genos and the Geno masterlist: the Edits pill is up here, rather than in the card's body --}}
-            @if ($iconLabels)
-                {!! $editsPill !!}
-                @includeWhen($rerollType, 'mustang.geno._reroll_button')
-            @endif
+            {!! $editsPill !!}
+            @includeWhen($rerollType, 'mustang.geno._reroll_button')
         </div>
         @if ($withTabs)
             <hr class="mustang-bio-rule" />
@@ -61,12 +58,6 @@
     </div>
     <div class="card-body {{ $withTabs ? 'tab-content' : '' }}">
         <div class="{{ $withTabs ? 'tab-pane fade show active' : '' }}" id="info-{{ $tabId }}">
-            @if (!$iconLabels)
-                <div class="mb-2 d-flex" style="gap: 6px;">
-                    {!! $editsPill !!}
-                    @includeWhen($rerollType, 'mustang.geno._reroll_button')
-                </div>
-            @endif
             @foreach (['Phenotype' => $geno->phenotype, 'Genotype' => $geno->genotype, 'Build' => $geno->image?->subtype?->name] as $label => $value)
                 <div class="row no-gutters">
                     @if ($iconLabels)
