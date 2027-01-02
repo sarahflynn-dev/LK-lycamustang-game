@@ -238,6 +238,9 @@
                                 <i class="hgi hgi-stroke hgi-rounded hgi-cabinet-01"></i>My {{ ucfirst(__('showcase.showcases')) }}
                             </a>
                             <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ url('mustangs/genos/studio') }}">
+                                <i class="hgi hgi-stroke hgi-rounded hgi-test-tube-01"></i>Geno Studio
+                            </a>
                             <a class="dropdown-item" href="{{ url('character-creator') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-paint-board"></i>Character Creator
                             </a>
