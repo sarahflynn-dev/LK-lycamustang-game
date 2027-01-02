@@ -16,7 +16,7 @@
 
 {{-- Jump links to each section of the page --}}
 @php
-    $sections = ['image' => [$request->isRegistration ? 'Artwork' : 'Masterlist Image', $request->has_image]];
+    $sections = ['image' => [$request->isRegistration ? 'Artwork' : 'Masterlist Image', $request->has_image && !$request->missing]];
     if (!$request->isRegistration) {
         $sections['traits'] = ['Traits', $request->has_features];
     }

@@ -278,10 +278,8 @@ Route::group(['prefix' => 'designs', 'namespace' => 'Mustangs'], function () {
     Route::get('{id}', 'DesignController@getDesignUpdate');
     Route::get('{id}/{section}', 'DesignController@getSection')->where('section', 'image|traits|addons|comments');
 
-    Route::post('{id}/comments', 'DesignController@postComments');
-    Route::post('{id}/image', 'DesignController@postImage');
-    Route::post('{id}/addons', 'DesignController@postAddons');
-    Route::post('{id}/traits', 'DesignController@postFeatures');
+    Route::post('{id}/save', 'DesignController@postSave')->whereNumber('id');
+    Route::post('{id}/image', 'DesignController@postCredits')->whereNumber('id');
     Route::get('traits/subtype', 'DesignController@getFeaturesSubtype');
 
     Route::get('{id}/confirm', 'DesignController@getConfirm');

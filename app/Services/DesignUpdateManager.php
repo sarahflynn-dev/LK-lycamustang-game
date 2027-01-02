@@ -18,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
 
 class DesignUpdateManager extends Service {
@@ -80,6 +81,40 @@ class DesignUpdateManager extends Service {
     }
 
     /**
+     * Saves every section of a draft. A section with a problem doesn't stop the others from saving.
+     *
+     * @param array               $data
+     * @param MustangDesignUpdate $request
+     *
+     * @return array|null the problems in each section, or null if the request isn't a draft
+     */
+    public function saveRequest($data, $request) {
+        DB::beginTransaction();
+
+        // Locked so that sending the form twice can't return the same add-ons twice
+        $request = MustangDesignUpdate::where('id', $request->id)->lockForUpdate()->first();
+        if (!$request || $request->status != 'Draft') {
+            DB::rollBack();
+
+            return null;
+        }
+
+        $problems = ['image' => $this->checkArtwork($data, $request)];
+        $sections = ['image' => 'saveRequestImage'] + ($request->isRegistration ? [] : ['traits' => 'saveRequestFeatures'])
+            + ['addons' => 'saveRequestAddons', 'comments' => 'saveRequestComment'];
+        foreach ($sections as $section => $method) {
+            // Each starts from what's saved, so that one which fails leaves nothing behind for the next
+            $manager = new self;
+            if (!$manager->$method($data, $request->fresh())) {
+                $problems[$section] = array_merge($problems[$section] ?? [], $manager->errors()->get('error'));
+            }
+        }
+        DB::commit();
+
+        return array_filter($problems);
+    }
+
+    /**
      * Saves the comment section of a mustang design update request.
      *
      * @param array               $data
@@ -117,18 +152,13 @@ class DesignUpdateManager extends Service {
         DB::beginTransaction();
 
         try {
-            // Require an image to be uploaded the first time, but if an image already exists, allow user to update the other details
-            if (!$isAdmin && !isset($data['image']) && !file_exists($request->imagePath.'/'.$request->imageFileName)) {
-                throw new \Exception('Please upload a valid image.');
-            }
             // Staff can't change a registration's title, only the owner while it's a draft
             if ($request->isRegistration && !$isAdmin) {
-                $title = trim((string) ($data['registered_name'] ?? ''));
-                if ($title === '') {
-                    throw new \Exception('Please choose a Registered Title.');
-                }
-                $this->checkTitle($title, $request);
-                $request->registered_name = $title;
+                $request->registered_name = $data['registered_name'] ?? null;
+            }
+
+            if ($badLinks = $this->badLinks($data)) {
+                throw new \Exception($badLinks);
             }
 
             $imageData = [];
@@ -146,8 +176,10 @@ class DesignUpdateManager extends Service {
             }
             $request->fill($imageData)->save();
 
-            $request->designers()->delete();
-            $request->artists()->delete();
+            if (isset($data['artist_id']) || isset($data['designer_id'])) {
+                $request->designers()->delete();
+                $request->artists()->delete();
+            }
 
             // A registration is new art of the same horse, so only its artists are credited
             $designerIds = $request->isRegistration ? [] : ($data['designer_id'] ?? []);
@@ -335,9 +367,9 @@ class DesignUpdateManager extends Service {
             // Attach features
             // We'll do the compulsory ones at the time of approval.
 
-            $features = Feature::whereIn('id', $data['feature_id'])->get()->keyBy('id');
+            $features = Feature::whereIn('id', $data['feature_id'] ?? [])->get()->keyBy('id');
 
-            foreach ($data['feature_id'] as $key => $featureId) {
+            foreach ($data['feature_id'] ?? [] as $key => $featureId) {
                 if (!$featureId) {
                     continue;
                 }
@@ -941,6 +973,66 @@ class DesignUpdateManager extends Service {
         $traits = fn ($type, $id) => MustangFeature::with('feature')->where('mustang_type', $type)->where('mustang_image_id', $id)->orderBy('id')->get();
 
         return $traits('Mustang', $request->mustang->mustang_image_id)->concat($traits('Update', $request->id));
+    }
+
+    /**
+     * Checks a draft's title and picture. Any that can't be used are taken out of the data, so the rest can still be saved.
+     *
+     * @param array               $data
+     * @param MustangDesignUpdate $request
+     *
+     * @return array
+     */
+    private function checkArtwork(&$data, $request) {
+        $problems = [];
+        if ($request->isRegistration) {
+            $title = trim((string) ($data['registered_name'] ?? ''));
+            try {
+                if (mb_strlen($title) > 100) {
+                    throw new \Exception('The Registered Title can be up to 100 characters.');
+                }
+                if ($title !== '') {
+                    $this->checkTitle($title, $request);
+                }
+                $data['registered_name'] = $title === '' ? null : $title;
+            } catch (\Exception $e) {
+                $problems[] = $e->getMessage();
+                $data['registered_name'] = $request->registered_name;
+            }
+        }
+        // Without these, the credits stay as they were
+        if ($badLinks = $this->badLinks($data)) {
+            $problems[] = $badLinks;
+            unset($data['designer_id'], $data['designer_url'], $data['artist_id'], $data['artist_url']);
+        }
+        if (isset($data['image'])) {
+            // A Geno's approved design becomes its base artwork, so it must be exactly the artwork size. Registration artwork can be any size
+            $validator = Validator::make(
+                ['image' => $data['image']],
+                ['image' => $request->isRegistration ? 'mimes:jpeg,gif,png' : 'mimes:jpeg,jpg,gif,png|max:20480|'.MustangImage::artSizeRule()],
+                MustangImage::artSizeMessages()
+            );
+            if ($validator->fails()) {
+                $problems = array_merge($problems, $validator->errors()->all());
+                unset($data['image']);
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Explains which of the links in a request's credits aren't links.
+     *
+     * @param array $data
+     *
+     * @return string|null
+     */
+    private function badLinks($data) {
+        $links = array_filter(array_merge(array_values($data['designer_url'] ?? []), array_values($data['artist_url'] ?? [])));
+        $bad = array_filter($links, fn ($link) => Validator::make(['link' => $link], ['link' => 'url'])->fails());
+
+        return $bad ? 'The credits weren\'t changed, because these aren\'t full links: '.e(implode(', ', $bad)).'. A link starts with https://.' : null;
     }
 
     /**

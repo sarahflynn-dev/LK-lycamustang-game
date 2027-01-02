@@ -21,7 +21,7 @@
         {!! Form::submit($fee > 0 && $feeCurrency ? 'Pay and Submit' : 'Submit Request', ['class' => 'btn btn-primary'] + ($fee > 0 && $feeCurrency && $balance < $fee ? ['disabled'] : [])) !!}
         {!! Form::close() !!}
     @else
-        <p class="text-danger">Not all sections have been completed yet. Please click Save in each section marked with an X, even if you have nothing to add to it.</p>
+        <p class="text-danger">{{ $request->missing ? 'This still needs ' . implode(' and ', $request->missing) . '.' : 'This hasn\'t been saved yet.' }} Once it's saved, you can submit it.</p>
         <div class="text-right">
             <button class="btn btn-primary" disabled>Submit Request</button>
         </div>

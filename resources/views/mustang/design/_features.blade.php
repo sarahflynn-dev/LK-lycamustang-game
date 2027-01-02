@@ -3,16 +3,12 @@
         <h2>Traits</h2>
     </div>
     <div class="card-body">
-        {{-- After saving, the message shows here instead of at the top of the page --}}
-        @if (session('design_section') == 'traits')
-            @include('flash::message')
-        @endif
+        @include('mustang.design._messages', ['section' => 'traits'])
 
         @if ($request->status == 'Draft' && $request->user_id == Auth::user()->id)
             <p>Select the traits for the {{ $request->mustang->is_geno ? 'created' : 'updated' }} mustang. @if ($request->mustang->is_geno)
                     Some traits may have been restricted for you - you cannot change them.
                 @endif Staff may correct these during approval. If in doubt, please ask them beforehand to make sure that your design is acceptable.</p>
-            {!! Form::open(['url' => 'designs/' . $request->id . '/traits']) !!}
             <div class="form-group">
                 {!! Form::label('species_id', 'Species') !!}
                 @if ($request->mustang->is_geno && $request->mustang->image->species_id)
@@ -68,9 +64,8 @@
                 </div>
             </div>
             <div class="text-right">
-                {!! Form::submit('Save', ['class' => 'btn btn-primary']) !!}
+                {!! Form::button('Save', ['type' => 'submit', 'class' => 'btn btn-primary', 'name' => 'section', 'value' => 'traits']) !!}
             </div>
-            {!! Form::close() !!}
         @else
             <div class="mb-1">
                 <div class="row">

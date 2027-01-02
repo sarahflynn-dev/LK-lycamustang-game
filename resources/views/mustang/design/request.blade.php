@@ -9,6 +9,12 @@
 
     @include('mustang.design._header', ['request' => $request])
 
+    @php $canEdit = $request->status == 'Draft' && $request->user_id == Auth::user()->id; @endphp
+    {{-- A draft is one form, so every Save button saves all of its sections --}}
+    @if ($canEdit)
+        {!! Form::open(['url' => 'designs/' . $request->id . '/save', 'files' => true, 'id' => 'designForm']) !!}
+    @endif
+
     @include('mustang.design._image')
 
     @unless ($request->isRegistration)
@@ -19,16 +25,22 @@
 
     @include('mustang.design._comments')
 
+    @if ($canEdit)
+        {!! Form::close() !!}
+    @endif
+
     <div class="card mb-3" id="section-actions">
         <div class="card-header">
             <h2>{{ $request->status == 'Draft' ? 'Submit' : 'Status' }}</h2>
         </div>
         <div class="card-body">
+            @include('mustang.design._messages', ['section' => 'actions'])
+
             @if ($request->status == 'Draft')
                 <p>
                     This request has not been submitted to the approval queue yet.
                     @if ($request->user_id == Auth::user()->id)
-                        Staff members are able to view this page when provided with a direct link. Each section has its own Save button, so save one before moving on to the next.
+                        Staff members are able to view this page when provided with a direct link. Every Save button saves the whole page, so you only need to press one.
                     @else
                         As a staff member with the ability to edit the masterlist, you can view the details of the request above.
                     @endif
@@ -37,12 +49,14 @@
                     @if ($request->isComplete)
                         <div class="text-right">
                             <button class="btn btn-outline-danger delete-button">Delete Request</button>
+                            <button type="submit" form="designForm" name="section" value="actions" class="btn btn-primary">Save All</button>
                             <a href="#" class="btn btn-outline-primary submit-button">Submit Request</a>
                         </div>
                     @else
-                        <p class="text-danger">Not all sections have been completed yet. Please click Save in each section marked with an X, even if you have nothing to add to it.</p>
+                        <p class="text-danger">{{ $request->missing ? 'This still needs ' . implode(' and ', $request->missing) . '.' : 'This hasn\'t been saved yet.' }} Once it's saved, you can submit it.</p>
                         <div class="text-right">
                             <button class="btn btn-outline-danger delete-button">Delete Request</button>
+                            <button type="submit" form="designForm" name="section" value="actions" class="btn btn-primary">Save All</button>
                             <button class="btn btn-outline-primary" disabled>Submit Request</button>
                         </div>
                     @endif
@@ -96,29 +110,27 @@
     @include('widgets._bank_select_js', [])
     <script>
         $(document).ready(function() {
-            // Each section saves on its own, which reloads the page. Ask first if another section has changes that would be lost
-            var $sectionForms = $('.design-section form');
+            // Before submitting, ask about anything that was changed but not saved
+            var $sections = $('#designForm .design-section');
 
-            function formState(form) {
-                return $(form).serialize() + $(form).find('input[type=file]').map(function() {
+            function sectionState(section) {
+                return $(section).find(':input').serialize() + $(section).find('input[type=file]').map(function() {
                     return this.value;
                 }).get().join();
             }
 
-            function leaveUnsaved(current, question) {
-                var unsaved = $sectionForms.filter(function() {
-                    return this !== current && formState(this) !== $(this).data('saved');
+            function leaveUnsaved() {
+                var unsaved = $sections.filter(function() {
+                    return sectionState(this) !== $(this).data('saved');
                 }).map(function() {
-                    return $(this).closest('.design-section').data('title');
+                    return $(this).data('title');
                 }).get();
 
-                return !unsaved.length || confirm('You have unsaved changes in: ' + unsaved.join(', ') + '. ' + question);
+                return !unsaved.length || confirm('You have unsaved changes in: ' + unsaved.join(', ') + '. Submit without them?');
             }
 
-            $sectionForms.each(function() {
-                $(this).data('saved', formState(this));
-            }).on('submit', function(e) {
-                if (!leaveUnsaved(this, 'Save this section and lose them?')) e.preventDefault();
+            $sections.each(function() {
+                $(this).data('saved', sectionState(this));
             });
 
             $('#species').on('change', function() {
@@ -136,7 +148,7 @@
             @if ($request->user_id == Auth::user()->id && $request->status == 'Draft')
                 $('.submit-button').on('click', function(e) {
                     e.preventDefault();
-                    if (!leaveUnsaved(null, 'Submit without them?')) return;
+                    if (!leaveUnsaved()) return;
                     loadModal("{{ url('designs/' . $request->id . '/confirm/') }}", 'Confirm Submission');
                 });
                 $('.delete-button').on('click', function(e) {

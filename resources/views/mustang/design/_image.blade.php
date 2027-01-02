@@ -3,10 +3,7 @@
         <h2>{{ $request->isRegistration ? 'Registration Artwork' : 'Masterlist Image' }}</h2>
     </div>
     <div class="card-body">
-        {{-- After saving, the message shows here instead of at the top of the page --}}
-        @if (session('design_section') == 'image')
-            @include('flash::message')
-        @endif
+        @include('mustang.design._messages', ['section' => 'image'])
 
         @php $canEdit = $request->status == 'Draft' && $request->user_id == Auth::user()->id; @endphp
 
@@ -66,12 +63,15 @@
             @else
                 <p>As a staff member, you may correct the credits, but not the image{{ $request->isRegistration ? ' or the title' : '' }}. To ask for changes, use Cancel at the bottom of the page to send the request back.</p>
             @endif
-            {!! Form::open(['url' => 'designs/' . $request->id . '/image', 'files' => true]) !!}
+            {{-- While it's a draft, the whole page is one form --}}
+            @unless ($canEdit)
+                {!! Form::open(['url' => 'designs/' . $request->id . '/image']) !!}
+            @endunless
             @if ($canEdit)
                 @if ($request->isRegistration)
                     <div class="form-group">
                         {!! Form::label('registered_name', 'Registered Title') !!} {!! add_help('Your mustang\'s full official title. No two mustangs can share one.') !!}
-                        {!! Form::text('registered_name', old('registered_name', $request->registered_name), ['class' => 'form-control', 'maxlength' => 100, 'required']) !!}
+                        {!! Form::text('registered_name', old('registered_name', $request->registered_name), ['class' => 'form-control', 'maxlength' => 100]) !!}
                     </div>
                 @endif
                 <div class="form-group">
@@ -139,10 +139,11 @@
                 </div>
             </div>
             <div class="text-right">
-                {!! Form::submit('Save', ['class' => 'btn btn-primary']) !!}
+                {!! Form::button('Save', ['type' => 'submit', 'class' => 'btn btn-primary', 'name' => 'section', 'value' => 'image']) !!}
             </div>
-
-            {!! Form::close() !!}
+            @unless ($canEdit)
+                {!! Form::close() !!}
+            @endunless
         @endif
 
         <div class="designer-row hide mb-2">

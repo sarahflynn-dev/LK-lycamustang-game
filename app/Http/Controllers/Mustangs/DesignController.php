@@ -15,7 +15,6 @@ use App\Models\User\UserItem;
 use App\Services\DesignUpdateManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 
 class DesignController extends Controller {
     /**
@@ -86,70 +85,61 @@ class DesignController extends Controller {
     }
 
     /**
-     * Edits a design update request's comments section.
+     * Saves every section of a draft at once, whichever Save button was used.
      *
      * @param App\Services\DesignUpdateManager $service
      * @param int                              $id
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function postComments(Request $request, DesignUpdateManager $service, $id) {
+    public function postSave(Request $request, DesignUpdateManager $service, $id) {
         $r = MustangDesignUpdate::find($id);
-        if (!$r) {
+        if (!$r || $r->user_id != Auth::user()->id) {
             abort(404);
         }
-        if ($r->user_id != Auth::user()->id) {
-            abort(404);
-        }
+        // The section whose button was used, which is where the result is shown
+        $section = in_array($request->input('section'), ['image', 'traits', 'addons', 'comments']) ? $request->input('section') : 'actions';
 
-        if ($service->saveRequestComment($request->only(['comments']), $r)) {
-            flash('Request edited successfully.')->success();
+        $errors = $service->saveRequest($request->all(), $r);
+        if ($errors === null) {
+            flash('This request isn\'t a draft any more, so it can\'t be edited.')->error();
+
+            return $this->toSection($r, $section);
+        }
+        $r->refresh();
+
+        $names = array_diff_key($r->sectionNames, $errors);
+        if (!$errors) {
+            flash('Everything is saved.'.($r->missing ? ' Still needed before you can submit: '.implode(' and ', $r->missing).'.' : ''))->success();
         } else {
-            foreach ($service->errors()->getMessages()['error'] as $error) {
-                flash($error)->error();
-            }
+            $failed = array_map(fn ($key) => '<a href="#section-'.$key.'">'.$r->sectionNames[$key].'</a>', array_keys($errors));
+            flash('Some of '.implode(' and ', $failed).' couldn\'t be saved. See the message in that section.'.($names ? ' Saved: '.implode(', ', $names).'.' : ''))->warning();
         }
 
-        return $this->toSection($r, 'comments');
+        $redirect = $this->toSection($r, $section)->with('design_errors', $errors);
+
+        // Keeps a title that wasn't accepted in its box. The add-ons form forgets what's attached unless its choices are sent along
+        return isset($errors['image']) && $r->isRegistration ? $redirect->withInput($request->only(['registered_name', 'show_background']) + [
+            'stack_id'       => array_keys($r->inventory),
+            'stack_quantity' => array_values($r->inventory),
+        ]) : $redirect;
     }
 
     /**
-     * Edits a design update request's image upload section.
+     * Lets staff correct the credits of a request that's waiting for approval.
      *
      * @param App\Services\DesignUpdateManager $service
      * @param int                              $id
      *
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function postImage(Request $request, DesignUpdateManager $service, $id) {
+    public function postCredits(Request $request, DesignUpdateManager $service, $id) {
         $r = MustangDesignUpdate::find($id);
-        if (!$r) {
+        if (!$r || !Auth::user()->hasPower('manage_mustangs')) {
             abort(404);
         }
-        if ($r->user_id != Auth::user()->id && !Auth::user()->hasPower('manage_mustangs')) {
-            abort(404);
-        }
-        // A Geno's approved design becomes its base artwork, so it must be exactly the artwork size. Registration artwork can be any size
-        $validator = Validator::make(
-            $request->all(),
-            ($r->isRegistration ? [] : ['image' => 'nullable|mimes:jpeg,jpg,gif,png|max:20480|'.\App\Models\Mustang\MustangImage::artSizeRule()])
-            + MustangDesignUpdate::$imageRules + ['registered_name' => 'nullable|string|max:100'],
-            \App\Models\Mustang\MustangImage::artSizeMessages()
-        );
-        if ($validator->fails()) {
-            foreach ($validator->errors()->all() as $error) {
-                flash($error)->error();
-            }
 
-            // The page also has the add-ons form, which would forget what's attached if its choices weren't sent along
-            return $this->toSection($r, 'image')->withInput($request->except('image') + [
-                'stack_id'       => array_keys($r->inventory),
-                'stack_quantity' => array_values($r->inventory),
-            ]);
-        }
-
-        $useAdmin = ($r->status != 'Draft' || $r->user_id != Auth::user()->id) && Auth::user()->hasPower('manage_mustangs');
-        if ($service->saveRequestImage($request->all(), $r, $useAdmin)) {
+        if ($service->saveRequestImage($request->all(), $r, true)) {
             flash('Request edited successfully.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
@@ -158,34 +148,6 @@ class DesignController extends Controller {
         }
 
         return $this->toSection($r, 'image');
-    }
-
-    /**
-     * Edits a design update request's addons section.
-     *
-     * @param App\Services\DesignUpdateManager $service
-     * @param int                              $id
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function postAddons(Request $request, DesignUpdateManager $service, $id) {
-        $r = MustangDesignUpdate::find($id);
-        if (!$r) {
-            abort(404);
-        }
-        if ($r->user_id != Auth::user()->id) {
-            abort(404);
-        }
-
-        if ($service->saveRequestAddons($request->all(), $r)) {
-            flash('Request edited successfully.')->success();
-        } else {
-            foreach ($service->errors()->getMessages()['error'] as $error) {
-                flash($error)->error();
-            }
-        }
-
-        return $this->toSection($r, 'addons');
     }
 
     /**
@@ -201,36 +163,6 @@ class DesignController extends Controller {
             'subtypes' => ['0' => 'Select Build'] + Subtype::visible()->where('species_id', '=', $species)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtype'  => $id,
         ]);
-    }
-
-    /**
-     * Edits a design update request's features section.
-     *
-     * @param App\Services\DesignUpdateManager $service
-     * @param int                              $id
-     *
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function postFeatures(Request $request, DesignUpdateManager $service, $id) {
-        $r = MustangDesignUpdate::find($id);
-        // Registering doesn't change traits
-        abort_if($r && $r->isRegistration, 404);
-        if (!$r) {
-            abort(404);
-        }
-        if ($r->user_id != Auth::user()->id) {
-            abort(404);
-        }
-
-        if ($service->saveRequestFeatures($request->all(), $r)) {
-            flash('Request edited successfully.')->success();
-        } else {
-            foreach ($service->errors()->getMessages()['error'] as $error) {
-                flash($error)->error();
-            }
-        }
-
-        return $this->toSection($r, 'traits');
     }
 
     /**

@@ -51,17 +51,6 @@ class MustangDesignUpdate extends Model {
      */
     public $timestamps = true;
 
-    /**
-     * Validation rules for uploaded images.
-     *
-     * @var array
-     */
-    public static $imageRules = [
-        'image'          => 'nullable|mimes:jpeg,gif,png',
-        'artist_url.*'   => 'nullable|url',
-        'designer_url.*' => 'nullable|url',
-    ];
-
     /**********************************************************************************************
 
         RELATIONS
@@ -269,12 +258,35 @@ class MustangDesignUpdate extends Model {
     }
 
     /**
-     * Check if all sections of the form have been touched.
+     * Gets the name of each section of the form. Registering doesn't change traits.
+     *
+     * @return array
+     */
+    public function getSectionNamesAttribute() {
+        return ['image' => $this->isRegistration ? 'Registration Artwork' : 'Masterlist Image']
+            + ($this->isRegistration ? [] : ['traits' => 'Traits'])
+            + ['addons' => 'Add-ons', 'comments' => 'Comments'];
+    }
+
+    /**
+     * Gets what a draft still needs before it can be submitted, besides being saved.
+     *
+     * @return array
+     */
+    public function getMissingAttribute() {
+        return array_keys(array_filter([
+            'a Registered Title' => $this->isRegistration && !$this->registered_name,
+            'the artwork'        => !$this->has_image,
+        ]));
+    }
+
+    /**
+     * Check if all sections of the form have been saved, and nothing is missing.
      *
      * @return bool
      */
     public function getIsCompleteAttribute() {
-        return $this->has_comments && $this->has_image && $this->has_addons && $this->has_features;
+        return $this->has_comments && $this->has_addons && $this->has_features && !$this->missing;
     }
 
     /**
