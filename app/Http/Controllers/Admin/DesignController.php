@@ -126,7 +126,7 @@ class DesignController extends Controller {
         }
         if ($action == 'approve') {
             $request->validate(
-                Mustang::nameRules($r->mustang_id) + Mustang::heightRules()
+                Mustang::nameRules($r->mustang_id) + Mustang::heightRules(false)
                 + Arr::only(Mustang::$genoRules, ['breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly'])
                 + [
                     'subtype_id'     => ['nullable', Rule::exists('subtypes', 'id')->where('species_id', $r->species_id)],

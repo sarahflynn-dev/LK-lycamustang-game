@@ -32,6 +32,11 @@
             </div>
 
             <div class="form-group">
+                {!! Form::label('height', 'Height (Optional)') !!} {!! add_help('In hands. The number after the dot is inches, so 15.3hh is followed by 16.0hh. Only staff can change this once the request is approved.') !!}
+                {!! Form::select('height', App\Models\Mustang\Mustang::heights(), $request->height, ['class' => 'form-control', 'placeholder' => 'Select Height']) !!}
+            </div>
+
+            <div class="form-group">
                 {!! Form::label('Traits') !!}
                 <div><a href="#" class="btn btn-primary mb-2" id="add-feature">Add Trait</a></div>
                 <div id="featureList">
@@ -86,6 +91,14 @@
                                 {!! $request->subtype_id ? $request->subtype->displayName : 'None Selected' !!}
                             @endif
                         </div>
+                    </div>
+                @endif
+                @if ($request->height)
+                    <div class="row">
+                        <div class="col-md-2 col-4">
+                            <h5>Height</h5>
+                        </div>
+                        <div class="col-md-10 col-8">{{ $request->height }}hh</div>
                     </div>
                 @endif
             </div>

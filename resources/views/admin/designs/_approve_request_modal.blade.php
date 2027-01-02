@@ -2,7 +2,7 @@
     picture needs changes, please cancel the request and ask the user to make them.</p>
 {!! Form::open(['url' => 'admin/designs/edit/' . $request->id . '/approve']) !!}
 <h3>Basic Information</h3>
-@include('mustang.admin._name_fields', ['mustang' => $request->mustang])
+@include('mustang.admin._name_fields', ['mustang' => $request->mustang, 'height' => $request->mustang->height ?? $request->height, 'heightOptional' => true])
 @include('admin.designs._geno_details')
 
 <h3>Masterlist Information</h3>

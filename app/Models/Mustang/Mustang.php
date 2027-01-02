@@ -160,12 +160,14 @@ class Mustang extends Model {
     }
 
     /**
-     * Validation rule for the height every mustang needs.
+     * Validation rule for a mustang's height. It's optional while a Geno is being approved.
+     *
+     * @param bool $required
      *
      * @return array
      */
-    public static function heightRules() {
-        return ['height' => ['required', Rule::in(array_map('strval', array_keys(self::heights())))]];
+    public static function heightRules($required = true) {
+        return ['height' => [$required ? 'required' : 'nullable', Rule::in(array_map('strval', array_keys(self::heights())))]];
     }
 
     /**

@@ -361,6 +361,11 @@ class DesignUpdateManager extends Service {
                 throw new \Exception('Build does not match the species.');
             }
 
+            $height = ($data['height'] ?? null) ?: null;
+            if ($height && !isset(Mustang::heights()[$height])) {
+                throw new \Exception('Invalid height selected.');
+            }
+
             // Clear old features
             $request->features()->delete();
 
@@ -385,6 +390,7 @@ class DesignUpdateManager extends Service {
             // Update other stats
             $request->species_id = $species->id;
             $request->subtype_id = $subtype ? $subtype->id : null;
+            $request->height = $height;
             $request->has_features = 1;
             $request->save();
 
@@ -474,6 +480,9 @@ class DesignUpdateManager extends Service {
             }
 
             $this->consumeAddons($request, $user);
+
+            // The player can choose the height when they submit, and staff can change it
+            $data += ['height' => $request->mustang->height ?? $request->height];
 
             // Save what staff corrected before the request is turned into a mustang
             $changes = $request->mustang->is_geno && !empty($data['edit_geno']) ? $this->editGeno($data, $request, $user) : null;
@@ -1058,6 +1067,9 @@ class DesignUpdateManager extends Service {
             $data = Genetics::fill($data);
         }
 
+        // The height the player chose is what staff see first
+        $mustang->height ??= $request->height;
+
         $fields = [
             'name'        => 'Name', 'registered_name' => 'Registered Title', 'height' => 'Height',
             'sex'         => 'Sex', 'temperament' => 'Temperament', 'breed' => 'Breed',
@@ -1066,11 +1078,11 @@ class DesignUpdateManager extends Service {
         foreach ($fields as $field => $label) {
             $value = trim((string) ($data[$field] ?? ''));
             $value = $value === '' ? null : $value;
-            // A Geno usually gets its height as it's approved, which isn't a correction
+            // Filling in a height the player left empty isn't a correction
             if (!array_key_exists($field, $data) || $value === $mustang->$field || (string) $value === (string) $mustang->$field || ($field == 'height' && !$mustang->height)) {
                 continue;
             }
-            $changed[] = $label.' to '.e($field == 'height' ? $value.'hh' : ($value ?? 'none'));
+            $changed[] = $label.' to '.e($value === null ? 'none' : $value.($field == 'height' ? 'hh' : ''));
             $old[$field] = $mustang->$field;
             $new[$field] = $value;
             $mustang->$field = $value;

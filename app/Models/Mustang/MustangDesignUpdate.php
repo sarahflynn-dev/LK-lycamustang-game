@@ -25,7 +25,7 @@ class MustangDesignUpdate extends Model {
         'has_comments', 'has_image', 'has_addons', 'has_features',
         'submitted_at', 'update_type', 'fullsize_hash',
         'approval_votes', 'rejection_votes',
-        'registered_name', 'fee_currency_id', 'fee_amount', 'show_background',
+        'registered_name', 'fee_currency_id', 'fee_amount', 'show_background', 'height',
     ];
 
     /**
