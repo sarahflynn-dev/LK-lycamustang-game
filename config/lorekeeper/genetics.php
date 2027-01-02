@@ -53,11 +53,11 @@ return [
     ],
 
     // The loci each breeding item can pass on (Passing: Basecoat, Modifier and Mutation).
-    // White markings and the base genes (E and A) are always inherited at random.
+    // White markings count as modifiers. The base genes (E and A) are always inherited at random.
     // Dun and Primal share a locus but not a group, and so do Roan and Merle, so theirs list the allele too.
     'breeding_groups' => [
         'dilutes'   => ['cream', 'champagne', 'ochre', 'cherry', 'smoke', 'mushroom'],
-        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun' => ['D'], 'roan' => ['R']],
+        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun' => ['D'], 'roan' => ['R'], 'tobiano', 'sabino', 'overo', 'white', 'leopard', 'pattern'],
         'mutations' => ['tinted', 'dun' => ['Pr'], 'rosal', 'holstein', 'shepard', 'osprey', 'peony', 'monarch', 'carto', 'roan' => ['Mr'], 'distribution'],
     ],
 
