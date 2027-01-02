@@ -1,9 +1,6 @@
 {!! Form::open(['url' => $isGeno ? 'admin/geno/' . $mustang->id . '/stats' : 'admin/mustang/' . $mustang->slug . '/stats']) !!}
 @if ($isGeno)
-    <div class="form-group">
-        {!! Form::label('Name') !!}
-        {!! Form::text('name', $mustang->name, ['class' => 'form-control']) !!}
-    </div>
+    @include('mustang.admin._geno_name_field')
 @else
     @include('mustang.admin._name_fields', ['withHeight' => false])
     <div class="row">

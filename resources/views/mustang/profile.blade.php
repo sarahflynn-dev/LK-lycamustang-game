@@ -21,9 +21,12 @@
 
     @include('mustang._header', ['mustang' => $mustang])
 
-    <div class="mb-3">
-        @include('mustang._art_tabs', ['mustang' => $mustang, 'imageClass' => 'img-fluid'])
-    </div>
+    {{-- Genos have no art until their design is approved --}}
+    @if (!$mustang->is_geno)
+        <div class="mb-3">
+            @include('mustang._art_tabs', ['mustang' => $mustang, 'imageClass' => 'img-fluid'])
+        </div>
+    @endif
 
     {{-- Bio --}}
     <a class="float-left" href="{{ url('reports/new?url=') . $mustang->url . '/profile' }}"><i class="fas fa-exclamation-triangle" data-toggle="tooltip" title="Click here to report this mustang's profile." style="opacity: 50%;"></i></a>

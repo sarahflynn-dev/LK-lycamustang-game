@@ -1950,6 +1950,10 @@ class MustangManager extends Service {
             }
 
             $mustang = Mustang::create($mustangData);
+            if ($isGeno && !empty($data['name_from_id'])) {
+                // The form could only guess the next ID
+                $mustang->update(['name' => $mustang->autoName]);
+            }
 
             // Create mustang profile row
             $mustang->profile()->create([]);
@@ -1977,6 +1981,9 @@ class MustangManager extends Service {
             if ($isGeno) {
                 $data['species_id'] = (isset($data['species_id']) && $data['species_id']) ? $data['species_id'] : null;
                 $data['subtype_id'] = isset($data['subtype_id']) && $data['subtype_id'] ? $data['subtype_id'] : null;
+
+                // The form for a Geno has no image or credits
+                $data += ['designer_id' => [], 'designer_url' => [], 'artist_id' => [], 'artist_url' => []];
 
                 // Use default images for Genos without an image provided
                 if (!isset($data['image'])) {

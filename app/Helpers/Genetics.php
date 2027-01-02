@@ -18,7 +18,7 @@ class Genetics {
      *
      * @param string|null $text genes separated by spaces, commas or slashes
      *
-     * @return array genotype (tidied up), phenotype and errors; the first two are null if there are errors
+     * @return array genotype (tidied up), phenotype, traits (the names of the ones that show) and errors; the first two are null if there are errors
      */
     public static function read($text) {
         $pairs = self::pairs();
@@ -55,7 +55,7 @@ class Genetics {
             $errors[] = 'A genotype needs both base genes, such as Ee Aa.';
         }
         if ($errors) {
-            return ['genotype' => null, 'phenotype' => null, 'errors' => $errors];
+            return ['genotype' => null, 'phenotype' => null, 'traits' => [], 'errors' => $errors];
         }
 
         $genotype = [];
@@ -65,7 +65,7 @@ class Genetics {
             }
         }
 
-        return ['genotype' => implode(' ', $genotype), 'phenotype' => self::phenotype($genes), 'errors' => []];
+        return ['genotype' => implode(' ', $genotype)] + self::phenotype($genes) + ['errors' => []];
     }
 
     /**
@@ -237,13 +237,9 @@ class Genetics {
      * @return array rows by dilute name, each a list of [coat name, genes]
      */
     public static function chart() {
-        $order = array_flip(array_keys(config('lorekeeper.genetics.dilutes')));
         $rows = [];
         foreach (config('lorekeeper.genetics.chart') as $label => $genes) {
-            // "Sc_ Och_" on the chart is "Och Sc" in the list of coat names
-            $dilutes = array_map(fn ($gene) => ['prlprl' => 'prl', 'msfmsf' => 'msf'][$gene] ?? rtrim($gene, '_'), explode(' ', $genes));
-            usort($dilutes, fn ($a, $b) => $order[$a] <=> $order[$b]);
-            $names = config('lorekeeper.genetics.coats')[implode(' ', $dilutes)];
+            $names = config('lorekeeper.genetics.coats')[self::dilutesKey($label)];
             foreach (['ee_', 'E_ A_', 'E_ aa'] as $base => $baseGenes) {
                 $rows[$label][] = [$names[$base], $baseGenes.' '.$genes];
             }
@@ -269,7 +265,7 @@ class Genetics {
      *
      * @param array $genes pairs of alleles, by locus
      *
-     * @return string
+     * @return array phenotype, and the names of the traits that show in it
      */
     private static function phenotype($genes) {
         $count = fn ($locus, $allele) => count(array_keys($genes[$locus] ?? [], $allele, true));
@@ -305,7 +301,7 @@ class Genetics {
             }
         }
         $base = $count('extension', 'e') == 2 ? 0 : ($count('agouti', 'A') ? 1 : 2);
-        $shown[] = self::coat($dilutes, $base);
+        $shown[] = $coat = self::coat($dilutes, $base);
 
         // Modifiers
         $isTinted = $count('tinted', 't') == 2;
@@ -437,7 +433,68 @@ class Genetics {
         }
 
         // Words are separated by spaces only, e.g. "Chestnut Tobiano Holstein"
-        return implode(' ', $shown).($carried ? ' (carries '.implode(' ', $carried).')' : '');
+        return [
+            'phenotype' => implode(' ', $shown).($carried ? ' (carries '.implode(' ', $carried).')' : ''),
+            'traits'    => self::traits($dilutes, array_diff($shown, [$coat])),
+        ];
+    }
+
+    /**
+     * Names the traits for a phenotype. A coat's trait is its dilutes, such as "Cream Ochre", or Base Color without any.
+     *
+     * @param array $dilutes in the order used by the chart
+     * @param array $shown   everything else in the phenotype
+     *
+     * @return array
+     */
+    private static function traits($dilutes, $shown) {
+        $names = config('lorekeeper.genetics.dilutes');
+        $traits = [];
+        if (!$dilutes) {
+            $traits[] = 'Base Color';
+        } elseif (count($dilutes) == 1) {
+            $traits[] = $names[$dilutes[0]];
+        } else {
+            // The first charted pair shares a trait, and any other dilutes have their own, the same as the coat's name
+            $pairs = [];
+            foreach (array_keys(config('lorekeeper.genetics.chart')) as $label) {
+                $pairs[self::dilutesKey($label)] = self::traitName($label);
+            }
+            foreach ($dilutes as $i => $first) {
+                foreach (array_slice($dilutes, $i + 1) as $second) {
+                    if (!$traits && isset($pairs[$first.' '.$second])) {
+                        $traits = [$pairs[$first.' '.$second], ...array_map(fn ($dilute) => $names[$dilute], array_values(array_diff($dilutes, [$first, $second])))];
+                    }
+                }
+            }
+        }
+
+        // Some words in a phenotype cover two traits
+        foreach ($shown as $name) {
+            array_push($traits, ...([
+                'Tabby'         => ['Striped', 'Tortoiseshell'],
+                'Primal Dun'    => ['Primal', 'Dun'],
+                'Tinted Silver' => ['Tinted', 'Silver'],
+                'Tinted Flaxen' => ['Tinted', 'Flaxen'],
+            ][$name] ?? [$name]));
+        }
+
+        return array_values(array_unique($traits));
+    }
+
+    /**
+     * Gets the key in the list of coat names for a row on the coat color chart: "Sc_ Och_" on the chart is "Och Sc" there.
+     *
+     * @param string $label
+     *
+     * @return string
+     */
+    private static function dilutesKey($label) {
+        $order = array_flip(array_keys(config('lorekeeper.genetics.dilutes')));
+        $dilutes = array_map(fn ($gene) => ['prlprl' => 'prl', 'msfmsf' => 'msf'][$gene] ?? rtrim($gene, '_'), explode(' ', config('lorekeeper.genetics.chart')[$label]));
+        usort($dilutes, fn ($a, $b) => $order[$a] <=> $order[$b]);
+
+        return implode(' ', $dilutes);
     }
 
     /**

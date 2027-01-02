@@ -14,10 +14,7 @@
 
     <h3>Basic Information</h3>
     @if ($isGeno)
-        <div class="form-group">
-            {!! Form::label('Name') !!}
-            {!! Form::text('name', $mustang->name, ['class' => 'form-control']) !!}
-        </div>
+        @include('mustang.admin._geno_name_field')
     @else
         @include('mustang.admin._name_fields', ['mustang' => $mustang, 'withHeight' => true])
         <div class="row">
@@ -105,14 +102,17 @@
         {!! Form::text('transferrable_at', $mustang->transferrable_at, ['class' => 'form-control datepicker']) !!}
     </div>
 
-    <h3>Image</h3>
-    @if ($image)
-        <div class="d-flex align-items-center mb-3">
-            <a href="{{ $image->imageUrl }}" data-lightbox="entry" class="mr-3"><img src="{{ $image->thumbnailUrl }}" alt="Current image" class="img-thumbnail" style="max-width: 150px;" /></a>
-            <div>
-                To replace the art, add another image, or change credits and notes, use the <a href="{{ $mustang->url }}/images">Images page</a>.
+    {{-- Genos have no art until their design is approved --}}
+    @if (!$isGeno)
+        <h3>Image</h3>
+        @if ($image)
+            <div class="d-flex align-items-center mb-3">
+                <a href="{{ $image->imageUrl }}" data-lightbox="entry" class="mr-3"><img src="{{ $image->thumbnailUrl }}" alt="Current image" class="img-thumbnail" style="max-width: 150px;" /></a>
+                <div>
+                    To replace the art, add another image, or change credits and notes, use the <a href="{{ $mustang->url }}/images">Images page</a>.
+                </div>
             </div>
-        </div>
+        @endif
     @endif
 
     <h3>Traits</h3>
@@ -140,7 +140,11 @@
         @endif
         <div class="form-group">
             {!! Form::label('Traits') !!}
-            <div><a href="#" class="btn btn-primary mb-2" id="add-feature">Add Trait</a></div>
+            <div>
+                <a href="#" class="btn btn-primary mb-2" id="add-feature">Add Trait</a>
+                <a href="#" class="btn btn-outline-info mb-2" id="add-genotype-features">Add from Genotype</a>
+            </div>
+            <div class="small text-muted mb-2" id="genotype-features-message" aria-live="polite"></div>
             <div id="featureList">
                 @foreach ($image->features as $feature)
                     <div class="d-flex mb-2">
@@ -167,6 +171,7 @@
 @section('scripts')
     @parent
     @include('widgets._phenotype_js')
+    @include('widgets._genotype_traits_js')
     @include('widgets._mustang_create_options_js')
     @include('widgets._datetimepicker_js')
     <script>

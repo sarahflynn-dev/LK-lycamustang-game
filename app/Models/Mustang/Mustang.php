@@ -502,6 +502,15 @@ class Mustang extends Model {
     }
 
     /**
+     * Gets the name staff can give a Geno from its ID: its code if it has one, such as L-004, or its number in its page's address.
+     *
+     * @return string
+     */
+    public function getAutoNameAttribute() {
+        return ($this->attributes['slug'] ?? null) ?: 'Geno '.$this->id;
+    }
+
+    /**
      * Gets the fee for this mustang's next registration: the first one costs one amount, later ones another.
      *
      * @return array the currency, or null if none is set up, and the amount

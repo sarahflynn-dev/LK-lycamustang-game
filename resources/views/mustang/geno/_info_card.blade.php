@@ -101,21 +101,25 @@
             @endif
             @if (Auth::check() && Auth::user()->hasPower('manage_mustangs'))
                 <div class="tab-pane fade" id="settings-{{ $tabId }}">
-                    <p>
-                        <a href="{{ url('admin/geno/' . $geno->id . '/edit') }}" class="btn btn-outline-info btn-sm"><i class="fas fa-pen"></i> Edit Geno</a>
-                    </p>
-                    {!! Form::open(['url' => 'admin/geno/' . $geno->id . '/settings']) !!}
-                    <div class="form-group">
-                        {!! Form::checkbox('is_visible', 1, $geno->is_visible, ['class' => 'form-check-input', 'data-toggle' => 'toggle']) !!}
-                        {!! Form::label('is_visible', 'Is Visible', ['class' => 'form-check-label ml-3']) !!} {!! add_help('Turn this off to hide the Geno from everyone without the Manage Masterlist power, including its owner.') !!}
+                    {!! Form::open(['url' => 'admin/geno/' . $geno->id . '/settings', 'class' => 'd-flex align-items-center']) !!}
+                    {!! Form::checkbox('is_visible', 1, $geno->is_visible, ['class' => 'form-check-input', 'data-toggle' => 'toggle', 'data-size' => 'small']) !!}
+                    <div class="ml-2 mr-auto">
+                        {!! Form::label('is_visible', 'Is Visible', ['class' => 'mb-0']) !!} {!! add_help('Turn this off to hide the Geno from everyone without the Manage Masterlist power, including its owner.') !!}
                     </div>
-                    <div class="text-right">
-                        {!! Form::submit('Edit', ['class' => 'btn btn-primary']) !!}
-                    </div>
+                    {!! Form::submit('Save', ['class' => 'btn btn-primary btn-sm']) !!}
                     {!! Form::close() !!}
-                    <hr />
-                    <div class="text-right">
-                        <a href="#" class="btn btn-outline-danger btn-sm delete-mustang" data-id="{{ $geno->id }}">Delete</a>
+                    <hr class="my-2" />
+                    <h5 class="mb-1">Description <span class="small text-muted">(only staff can see this)</span></h5>
+                    @if ($geno->parsed_description)
+                        <div class="parsed-text descriptioneditingparse">{!! $geno->parsed_description !!}</div>
+                    @else
+                        <div class="parsed-text descriptioneditingparse"><span class="text-muted">No description given.</span></div>
+                    @endif
+                    <hr class="my-2" />
+                    <div class="d-flex flex-wrap" style="gap: 6px;">
+                        <a href="{{ url('admin/geno/' . $geno->id . '/edit') }}" class="btn btn-outline-info btn-sm"><i class="fas fa-pen"></i> Edit Geno</a>
+                        <a href="#" class="btn btn-outline-info btn-sm edit-description" data-id="{{ $geno->id }}"><i class="fas fa-cog"></i> Edit Description</a>
+                        <a href="#" class="btn btn-outline-danger btn-sm delete-mustang ml-auto" data-id="{{ $geno->id }}">Delete</a>
                     </div>
                 </div>
             @endif

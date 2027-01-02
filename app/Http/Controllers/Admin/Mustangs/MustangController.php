@@ -133,7 +133,7 @@ class MustangController extends Controller {
     public function postCreateGeno(Request $request, MustangManager $service) {
         $request->validate(Mustang::$genoRules + LineageController::rules(), MustangImage::artSizeMessages());
         $data = $request->only([
-            'user_id', 'owner_url', 'name',
+            'user_id', 'owner_url', 'name', 'name_from_id',
             'description', 'is_visible', 'is_giftable', 'is_tradeable', 'is_sellable',
             'sale_value', 'transferrable_at',
             'designer_id', 'designer_url',
