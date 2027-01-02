@@ -92,6 +92,21 @@ class EquipmentController extends Controller {
     }
 
     /**
+     * Goes to the mustang or character when one of the addresses above is opened as a page.
+     *
+     * @param string     $type mustang or character, or the equipment's id when removing it
+     * @param int|string $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function getReturn($type, $id = null) {
+        $wearer = $id ? Equipment::findWearer($type, $id) : Equipment::find($type)?->wearer;
+        flash('That didn\'t go through. Please check what\'s equipped, and try again if something is missing.')->warning();
+
+        return redirect()->to($wearer ? $wearer->url : 'inventory');
+    }
+
+    /**
      * Returns to the page with a message.
      *
      * @param EquipmentManager $service

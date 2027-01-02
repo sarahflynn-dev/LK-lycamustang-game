@@ -8,8 +8,9 @@
     <div class="card my-4">
         <div class="card-body text-center">
             <h1>Page Expired</h1>
-            <p>This page was open for too long. Go back, refresh, and try again.</p>
-            <a href="{{ url('/') }}" class="btn btn-primary">Back to Home</a>
+            <p>The last page was open for too long, so nothing was saved. Go back, refresh that page, and try again. You may need to log in first.</p>
+            <a href="#" class="btn btn-primary" onclick="history.back(); return false;">Go Back</a>
+            <a href="{{ url('/') }}" class="btn btn-secondary">Back to Home</a>
         </div>
     </div>
 @endsection

@@ -89,6 +89,8 @@ Route::group(['prefix' => 'story'], function () {
 Route::group(['prefix' => 'inventory', 'namespace' => 'Users'], function () {
     Route::get('/', 'InventoryController@getIndex');
     Route::post('edit', 'InventoryController@postEdit');
+    // Reloading after an error opens this as a page
+    Route::get('edit', fn () => redirect('inventory'));
     Route::get('account-search', 'InventoryController@getAccountSearch');
     Route::get('full-inventory', 'InventoryController@getFullInventory');
     Route::get('consolidate-inventory', 'InventoryController@getConsolidateInventory');
@@ -152,6 +154,9 @@ Route::group(['prefix' => 'equipment'], function () {
     Route::post('{type}/{id}/equip', 'EquipmentController@postEquip')->whereNumber('id');
     Route::post('{type}/{id}/sort', 'EquipmentController@postSort')->whereNumber('id');
     Route::post('{type}/{id}/background', 'EquipmentController@postBackground')->whereNumber('id');
+    // These are where buttons send to. Reloading after an error opens one as a page, so it leads back to the wearer
+    Route::get('remove/{id}', 'EquipmentController@getReturn')->whereNumber('id');
+    Route::get('{type}/{id}/{action}', 'EquipmentController@getReturn')->whereNumber('id')->where('action', 'equip|sort|background|buy-slot');
 });
 
 Route::group(['prefix' => 'bank', 'namespace' => 'Users'], function () {
