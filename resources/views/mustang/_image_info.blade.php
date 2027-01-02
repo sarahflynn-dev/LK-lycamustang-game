@@ -23,7 +23,13 @@
                         @endif
                     @endif
                     @if ($bioTraits)
-                        <span class="mustang-bio-traits">({{ $bioTraits }})</span>
+                        {{-- On its own line, after the sex symbol --}}
+                        <span class="mustang-bio-traits d-block">
+                            @if (in_array($bioMustang->sex, ['Mare', 'Stallion']))
+                                <i class="fas {{ $bioMustang->sex == 'Mare' ? 'fa-venus' : 'fa-mars' }}" aria-hidden="true"></i>
+                            @endif
+                            ({{ $bioTraits }})
+                        </span>
                     @endif
                 </div>
                 <hr class="mustang-bio-rule" />

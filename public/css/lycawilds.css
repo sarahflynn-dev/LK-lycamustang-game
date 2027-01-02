@@ -1329,16 +1329,19 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
     .card-header .card-header-tabs { gap: 2px; }
     .card-header .card-header-tabs .nav-link { font-size: 13px; padding: .3rem .6rem; }
 
-    /* Tabs that show only their icon: spread evenly on one line. The names stay for screen readers. */
+    /* The notice under the nav bar */
+    .site-status.site-shell .alert { font-size: 13px; line-height: 1.4; padding: .45rem 14px; }
+}
+
+/* A mustang's tabs show only their icons wherever the names don't fit on one line, going by the card's width and not the window's. The names stay for screen readers. */
+.card-header:has(> .icon-tabs) { container-type: inline-size; }
+@container (max-width: 750px) {
     .card-header .icon-tabs { flex-wrap: nowrap; }
     .icon-tabs .nav-item { flex: 1 1 0; min-width: 0; }
-    .card-header .icon-tabs .nav-link { align-items: center; display: flex; font-size: 16px; height: 40px; justify-content: center; margin: 0 auto; max-width: 40px; padding: 0; }
+    .card-header .icon-tabs .nav-link { align-items: center; aspect-ratio: 1; display: flex; font-size: 16px; justify-content: center; margin: 0 auto; max-width: 40px; padding: 0; width: 100%; }
     .icon-tabs .hgi-stroke, .icon-tabs .hugeicon { margin: 0 !important; }
     .icon-tabs .hugeicon svg { display: block; }
     .icon-tabs .tab-label { clip: rect(0, 0, 0, 0); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
-
-    /* The notice under the nav bar */
-    .site-status.site-shell .alert { font-size: 13px; line-height: 1.4; padding: .45rem 14px; }
 }
 
 /* The "Separate pages" switch above the Encyclopedia and World Lore lists */
