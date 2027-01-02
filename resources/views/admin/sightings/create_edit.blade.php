@@ -17,8 +17,8 @@
             {!! Form::text('name', null, ['class' => 'form-control', 'maxlength' => 100, 'required']) !!}
         </div>
         <div class="col-md-6 form-group">
-            {!! Form::label('rarity', 'Rarity') !!} {!! add_help('Decides how many choices in a row a player has to get through.') !!}
-            {!! Form::select('rarity', $rarities, null, ['class' => 'form-control']) !!}
+            {!! Form::label('rarity_id', 'Rarity') !!} {!! add_help('Decides how many choices in a row a player has to get through. Each rarity\'s number is set on its own page, under Rarities.') !!}
+            {!! Form::select('rarity_id', $rarities, null, ['class' => 'form-control']) !!}
         </div>
     </div>
     <div class="form-group">

@@ -127,10 +127,6 @@
             {!! Form::label('Subtype (Optional)') !!}
             {!! Form::select('subtype_id', $subtypes, $image->subtype_id, ['class' => 'form-control', 'id' => 'subtype']) !!}
         </div>
-        <div class="form-group">
-            {!! Form::label('Mustang Rarity') !!}
-            {!! Form::select('rarity_id', $rarities, $image->rarity_id, ['class' => 'form-control']) !!}
-        </div>
         @if ($mustang->canWear)
             <div class="form-group">
                 {!! Form::label('background_item_id', 'Background') !!} {!! add_help('The background behind the art, the same one the owner can apply from their inventory. None takes it off and gives it back to them. Other choices are backgrounds the owner has spare.') !!}

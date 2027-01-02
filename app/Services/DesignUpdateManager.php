@@ -9,7 +9,6 @@ use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangDesignUpdate;
 use App\Models\Mustang\MustangFeature;
 use App\Models\Mustang\MustangImage;
-use App\Models\Rarity;
 use App\Models\Species\Species;
 use App\Models\Species\Subtype;
 use App\Models\User\User;
@@ -65,7 +64,6 @@ class DesignUpdateManager extends Service {
                 'has_features'    => $mustang->is_geno ? 0 : 1,
 
                 // Set some data based on the mustang's existing stats
-                'rarity_id'     => $mustang->image->rarity_id,
                 'species_id'    => $mustang->image->species_id,
                 'subtype_id'    => $mustang->image->subtype_id,
             ];
@@ -317,16 +315,11 @@ class DesignUpdateManager extends Service {
             if (!($request->mustang->is_geno && $request->mustang->image->species_id) && !isset($data['species_id'])) {
                 throw new \Exception('Please select a species.');
             }
-            // Rarity is optional: a Geno locked to a rarity keeps it, otherwise none is fine
-            $rarity = ($request->mustang->is_geno && $request->mustang->image->rarity_id) ? $request->mustang->image->rarity : (!empty($data['rarity_id']) ? Rarity::find($data['rarity_id']) : null);
             $species = ($request->mustang->is_geno && $request->mustang->image->species_id) ? $request->mustang->image->species : Species::find($data['species_id']);
             if (isset($data['subtype_id']) && $data['subtype_id']) {
                 $subtype = ($request->mustang->is_geno && $request->mustang->image->subtype_id) ? $request->mustang->image->subtype : Subtype::find($data['subtype_id']);
             } else {
                 $subtype = null;
-            }
-            if (!empty($data['rarity_id']) && !$rarity) {
-                throw new \Exception('Invalid rarity selected.');
             }
             if (!$species) {
                 throw new \Exception('Invalid species selected.');
@@ -341,16 +334,12 @@ class DesignUpdateManager extends Service {
             // Attach features
             // We'll do the compulsory ones at the time of approval.
 
-            $features = Feature::whereIn('id', $data['feature_id'])->with('rarity')->get()->keyBy('id');
+            $features = Feature::whereIn('id', $data['feature_id'])->get()->keyBy('id');
 
             foreach ($data['feature_id'] as $key => $featureId) {
                 if (!$featureId) {
                     continue;
                 }
-
-                // Skip the feature if the rarity is too high.
-                // Comment out this check if rarities should have more berth for traits choice.
-                // if($features[$featureId]->rarity->sort > $rarity->sort) continue;
 
                 // Skip the feature if it's not the correct species.
                 if ($features[$featureId]->species_id && $features[$featureId]->species_id != $species->id) {
@@ -362,7 +351,6 @@ class DesignUpdateManager extends Service {
 
             // Update other stats
             $request->species_id = $species->id;
-            $request->rarity_id = $rarity?->id;
             $request->subtype_id = $subtype ? $subtype->id : null;
             $request->has_features = 1;
             $request->save();
@@ -465,7 +453,6 @@ class DesignUpdateManager extends Service {
                 'use_cropper'        => 0,
                 'species_id'         => $request->species_id,
                 'subtype_id'         => ($request->mustang->is_geno && isset($request->mustang->image->subtype_id)) ? $request->mustang->image->subtype_id : $request->subtype_id,
-                'rarity_id'          => $request->rarity_id,
                 'sort'               => 0,
             ]);
 
@@ -511,7 +498,6 @@ class DesignUpdateManager extends Service {
             $request->mustang->mustang_category_id = $data['mustang_category_id'];
             $request->mustang->number = $data['number'];
             $request->mustang->slug = $data['slug'];
-            $request->mustang->rarity_id = $request->rarity_id;
             $request->mustang->fill(Arr::only($data, ['name', 'registered_name', 'height']));
 
             $request->mustang->description = $data['description'];
@@ -876,7 +862,7 @@ class DesignUpdateManager extends Service {
 
             $this->consumeAddons($request, $user);
 
-            // The registration art describes the same horse, so it shares the base artwork's species, build, rarity, design credits and traits
+            // The registration art describes the same horse, so it shares the base artwork's species, build, design credits and traits
             $base = $mustang->image;
             $image = MustangImage::create([
                 'mustang_id'         => $mustang->id,
@@ -889,7 +875,6 @@ class DesignUpdateManager extends Service {
                 'use_cropper'        => 0,
                 'species_id'         => $base->species_id,
                 'subtype_id'         => $base->subtype_id,
-                'rarity_id'          => $base->rarity_id,
                 'sort'               => 0,
                 'show_background'    => $request->show_background,
             ]);

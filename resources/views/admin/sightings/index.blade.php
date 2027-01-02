@@ -51,7 +51,7 @@
             <div class="card-body d-flex flex-wrap align-items-center sighting-row">
                 <img src="{{ $sighting->imageUrl }}" alt="" />
                 <div class="flex-grow-1">
-                    <h5 class="mb-1">{!! $sighting->displayName !!} <span class="badge sighting-{{ $sighting->rarity }}">{{ $sighting->rarityName }}</span></h5>
+                    <h5 class="mb-1">{!! $sighting->displayName !!} {!! $sighting->rarityBadge !!}</h5>
                     <div>{{ $sighting->temperament }} {{ $sighting->breed }} {{ $sighting->sex }}</div>
                     <div>{{ $sighting->genotype }} &middot; {{ $sighting->phenotype }}{!! $sighting->anomaly ? ' &middot; ' . e($sighting->anomaly) : '' !!}</div>
                     @if ($sighting->user)

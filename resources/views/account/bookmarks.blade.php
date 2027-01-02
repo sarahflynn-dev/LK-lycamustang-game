@@ -71,7 +71,7 @@
                         </td>
                         <td>
                             <h5 class="mb-0">{!! $bookmark->mustang->displayName !!}</h5>
-                            {!! $bookmark->mustang->image->species_id ? $bookmark->mustang->image->species->displayName : 'No Species' !!} ・ {!! $bookmark->mustang->image->rarity_id ? $bookmark->mustang->image->rarity->displayName : 'No Rarity' !!} ・ {!! $bookmark->mustang->displayOwner !!}
+                            {!! $bookmark->mustang->image->species_id ? $bookmark->mustang->image->species->displayName : 'No Species' !!} ・ {!! $bookmark->mustang->displayOwner !!}
 
                             @if ($bookmark->mustang->is_gift_art_allowed > 0 && !$bookmark->mustang->is_geno)
                                 <div><i class="{{ $bookmark->mustang->is_gift_art_allowed == 1 ? 'text-success' : 'text-warning' }} far fa-circle fa-fw mr-2"></i>

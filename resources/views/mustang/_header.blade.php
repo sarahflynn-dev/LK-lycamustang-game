@@ -21,16 +21,11 @@
 <div class="mustang-masterlist-categories">
     @if (!$mustang->is_geno)
         {!! $mustang->category->displayName !!} ・ {!! $mustang->image->species->displayName !!}
-        @if ($mustang->image->rarity_id)
-            ・ {!! $mustang->image->rarity->displayName !!}
-        @endif
     @else
         Geno @if ($mustang->image->species_id)
             ・ {!! $mustang->image->species->displayName !!}
-            @endif @if ($mustang->image->rarity_id)
-                ・ {!! $mustang->image->rarity->displayName !!}
-            @endif
         @endif
+    @endif
 </div>
 <h1 class="mb-0">
     @if (config('lorekeeper.extensions.mustang_status_badges'))

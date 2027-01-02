@@ -7,7 +7,7 @@
 @section('home-content')
     @php $isCatcher = in_array($sighting->status, ['caught', 'claimed']) && $sighting->user_id == Auth::user()->id; @endphp
     {!! breadcrumbs(['Sightings' => 'sightings', e($sighting->name) => 'sightings/' . $sighting->id]) !!}
-    <h1>{{ $sighting->name }} <span class="badge sighting-{{ $sighting->rarity }}">{{ $sighting->rarityName }}</span></h1>
+    <h1>{{ $sighting->name }} {!! $sighting->rarityBadge !!}</h1>
 
     <div class="row">
         {{-- Only a sighting's own uploaded image shows; the Geno placeholder is left out --}}

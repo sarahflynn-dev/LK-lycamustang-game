@@ -14,9 +14,6 @@
                 @if (isset($searchFeaturesUrl) && $searchFeaturesUrl)
                     <a href="{{ $searchFeaturesUrl }}" class="world-entry-search text-muted small"><i class="fas fa-search"></i> Traits</a>
                 @endif
-                @if (isset($searchMustangsUrl) && $searchMustangsUrl)
-                    <a href="{{ $searchMustangsUrl }}" class="world-entry-search text-muted small ml-4"><i class="fas fa-search"></i> Mustangs</a>
-                @endif
             </div>
 
         </h3>

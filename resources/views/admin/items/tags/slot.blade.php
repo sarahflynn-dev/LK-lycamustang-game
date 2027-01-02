@@ -65,11 +65,6 @@
     {!! Form::select('subtype_id', $subtypes, $tag->getData()['subtype_id'], ['class' => 'form-control', 'id' => 'subtype']) !!}
 </div>
 
-<div class="form-group">
-    {!! Form::label('Mustang Rarity') !!} {!! add_help('This will lock the Geno into a particular rarity. Leave it blank if you would like to give the user more choices.') !!}
-    {!! Form::select('rarity_id', $rarities, $tag->getData()['rarity_id'], ['class' => 'form-control']) !!}
-</div>
-
 @section('scripts')
     @parent
     @include('widgets._mustang_create_options_js')

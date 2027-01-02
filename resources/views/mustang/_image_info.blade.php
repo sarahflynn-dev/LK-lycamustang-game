@@ -91,16 +91,6 @@
                         <div class="col-7 pl-1">{!! $image->mustang->sex ? e($image->mustang->sex) : '<span class="text-muted">Unknown</span>' !!}</div>
                     </div>
                 @endif
-                {{-- Rarity is hidden from view. Change false to true to show it again. --}}
-                @if (false)
-                    <div class="row no-gutters">
-                        <div class="col-5">
-                            <h5>Rarity</h5>
-                        </div>
-                        <div class="col-7 pl-1">{!! $image->rarity_id ? $image->rarity->displayName : 'None' !!}</div>
-                    </div>
-                @endif
-
                 {{-- Traits are hidden from view. Change false to true to show them again. --}}
                 @if (false)
                     <div class="mb-3">

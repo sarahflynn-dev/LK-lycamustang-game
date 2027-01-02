@@ -36,7 +36,6 @@
                     'name' => $rarity->displayName,
                     'description' => $rarity->parsed_description,
                     'searchFeaturesUrl' => $rarity->searchFeaturesUrl,
-                    'searchMustangsUrl' => $rarity->searchMustangsUrl,
                 ])
             </div>
         </div>

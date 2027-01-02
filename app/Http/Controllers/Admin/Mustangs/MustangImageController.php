@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Feature\Feature;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangImage;
-use App\Models\Rarity;
 use App\Models\Species\Species;
 use App\Models\Species\Subtype;
 use App\Models\User\User;
@@ -39,7 +38,6 @@ class MustangImageController extends Controller {
 
         return view('mustang.admin.upload_image', [
             'mustang'    => $this->mustang,
-            'rarities'   => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'  => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'   => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $this->mustang->image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'users'      => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
@@ -73,7 +71,7 @@ class MustangImageController extends Controller {
      */
     public function postNewImage(Request $request, MustangManager $service, $slug) {
         $request->validate(MustangImage::$createRules, MustangImage::artSizeMessages());
-        $data = $request->only(['image', 'artist_url', 'artist_id', 'designer_url', 'designer_id', 'species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'is_valid', 'is_visible']);
+        $data = $request->only(['image', 'artist_url', 'artist_id', 'designer_url', 'designer_id', 'species_id', 'subtype_id', 'feature_id', 'feature_data', 'is_valid', 'is_visible']);
         $this->mustang = Mustang::where('slug', $slug)->first();
         if (!$this->mustang) {
             abort(404);
@@ -103,7 +101,6 @@ class MustangImageController extends Controller {
 
         return view('mustang.admin._edit_features_modal', [
             'image'       => $image,
-            'rarities'    => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'   => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'    => ['0' => 'Select Subtype'] + Subtype::where('species_id', '=', $image->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'    => Feature::getDropdownItems(1),
@@ -128,7 +125,7 @@ class MustangImageController extends Controller {
         if (!$image->mustang->is_geno) {
             $request->validate(Mustang::heightRules());
         }
-        $data = $request->only(['species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'background_item_id', 'height']);
+        $data = $request->only(['species_id', 'subtype_id', 'feature_id', 'feature_data', 'background_item_id', 'height']);
         if ($service->updateImageFeatures($data, $image, Auth::user())) {
             flash('Mustang traits edited successfully.')->success();
         } else {

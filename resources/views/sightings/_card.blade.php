@@ -2,7 +2,7 @@
     <img src="{{ $sighting->imageUrl }}" alt="" />
     <span class="sighting-card-text">
         <strong>{{ $sighting->name }}</strong>
-        <span class="badge sighting-{{ $sighting->rarity }}">{{ $sighting->rarityName }}</span>
+        {!! $sighting->rarityBadge !!}
         @if ($sighting->status == 'caught' && $sighting->claim_by)
             <small>{{ $sighting->pendingClaim ? 'Waiting for staff' : ($sighting->claim_by->isPast() ? 'Out of time' : $sighting->claim_by->diffForHumans(null, Carbon\CarbonInterface::DIFF_ABSOLUTE) . ' left to draw') }}</small>
         @else

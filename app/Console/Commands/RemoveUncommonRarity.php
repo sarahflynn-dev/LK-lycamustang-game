@@ -6,6 +6,7 @@ use App\Models\Rarity;
 use App\Services\RarityService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class RemoveUncommonRarity extends Command {
     /**
@@ -46,6 +47,9 @@ class RemoveUncommonRarity extends Command {
 
         DB::beginTransaction();
         foreach (self::TABLES as $table => $label) {
+            if (!Schema::hasColumn($table, 'rarity_id')) {
+                continue;
+            }
             $query = DB::table($table)->where('rarity_id', $uncommon->id);
             $rows[] = [$label, $isDryRun ? $query->count() : $query->update(['rarity_id' => $rare->id])];
         }
@@ -94,5 +98,7 @@ class RemoveUncommonRarity extends Command {
         'mustangs'       => 'Mustangs',
         'mustang_images' => 'Mustang images',
         'design_updates' => 'Design updates',
+        'sightings'      => 'Sightings',
+        'geno_presets'   => 'Geno presets',
     ];
 }

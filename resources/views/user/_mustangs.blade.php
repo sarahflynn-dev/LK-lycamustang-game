@@ -13,7 +13,7 @@
                     </a>
                 </div>
                 <div class="small">
-                    {!! $mustang->image->species_id ? $mustang->image->species->displayName : 'No Species' !!} ・ {!! $mustang->image->rarity_id ? $mustang->image->rarity->displayName : 'No Rarity' !!}
+                    {!! $mustang->image->species_id ? $mustang->image->species->displayName : 'No Species' !!}
                 </div>
             </div>
         @endforeach

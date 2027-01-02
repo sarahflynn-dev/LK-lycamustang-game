@@ -3,7 +3,6 @@
 namespace App\Models\Mustang;
 
 use App\Models\Model;
-use App\Models\Rarity;
 use App\Models\Species\Species;
 use App\Models\Species\Subtype;
 use App\Models\User\User;
@@ -18,7 +17,7 @@ class MustangImage extends Model {
      * @var array
      */
     protected $fillable = [
-        'mustang_id', 'user_id', 'species_id', 'subtype_id', 'rarity_id', 'url',
+        'mustang_id', 'user_id', 'species_id', 'subtype_id', 'url',
         'extension', 'use_cropper', 'hash', 'fullsize_hash', 'fullsize_extension', 'sort',
         'x0', 'x1', 'y0', 'y1',
         'description', 'parsed_description',
@@ -46,7 +45,6 @@ class MustangImage extends Model {
      */
     public static $createRules = [
         'species_id' => 'required',
-        'rarity_id'  => 'nullable',
         'image'      => 'required|mimes:jpeg,jpg,gif,png,webp|max:20480|dimensions:width=3840,height=2500',
     ];
 
@@ -59,7 +57,6 @@ class MustangImage extends Model {
         'mustang_id'   => 'required',
         'user_id'      => 'required',
         'species_id'   => 'required',
-        'rarity_id'    => 'nullable',
         'description'  => 'nullable',
         'image'        => 'mimes:jpeg,jpg,gif,png,webp|max:20480',
     ];
@@ -119,13 +116,6 @@ class MustangImage extends Model {
      */
     public function subtype() {
         return $this->belongsTo(Subtype::class, 'subtype_id');
-    }
-
-    /**
-     * Get the rarity of the mustang image.
-     */
-    public function rarity() {
-        return $this->belongsTo(Rarity::class, 'rarity_id');
     }
 
     /**

@@ -36,7 +36,7 @@ class LineageManager extends Service {
                 throw new \Exception('You do not have the required permissions to do this.');
             }
             if (MustangLineageRestriction::levelFor($mustang) >= MustangLineageRestriction::NO_LINEAGE) {
-                throw new \Exception('This mustang\'s category, species, subtype or rarity can\'t have lineages.');
+                throw new \Exception('This mustang\'s category, species or subtype can\'t have lineages.');
             }
 
             $lineage = MustangLineage::where('mustang_id', $mustang->id)->lockForUpdate()->first() ?? new MustangLineage;

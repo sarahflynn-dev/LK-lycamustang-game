@@ -10,7 +10,6 @@ use App\Models\Mustang\MustangCategory;
 use App\Models\Mustang\MustangImage;
 use App\Models\Mustang\Sublist;
 use App\Models\Rank\Rank;
-use App\Models\Rarity;
 use App\Models\Species\Species;
 use App\Models\Species\Subtype;
 use App\Models\User\User;
@@ -181,8 +180,8 @@ class BrowseController extends Controller {
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function getMustangs(Request $request) {
-        $query = Mustang::with('user.rank', 'image.features', 'rarity', 'image.species', 'image.rarity', 'background.stack.item')->geno(0);
-        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features', 'rarity', 'species', 'features');
+        $query = Mustang::with('user.rank', 'image.features', 'image.species', 'background.stack.item')->geno(0);
+        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features', 'species');
 
         if ($sublists = Sublist::where('show_main', 0)->get()) {
             $subCategories = [];
@@ -200,9 +199,6 @@ class BrowseController extends Controller {
             $query->where(function ($query) use ($request) {
                 $query->where('mustangs.name', 'LIKE', '%'.$request->get('name').'%')->orWhere('mustangs.slug', 'LIKE', '%'.$request->get('name').'%')->orWhere('mustangs.registered_name', 'LIKE', '%'.$request->get('name').'%');
             });
-        }
-        if ($request->get('rarity_id')) {
-            $query->where('rarity_id', $request->get('rarity_id'));
         }
         if ($request->get('mustang_category_id')) {
             $query->where('mustang_category_id', $request->get('mustang_category_id'));
@@ -355,7 +351,6 @@ class BrowseController extends Controller {
             'categories'   => [0 => 'Any Category'] + MustangCategory::whereNotIn('id', $subCategories)->visible(Auth::check() ? Auth::user() : null)->orderBy('mustang_categories.sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => [0 => 'Any Species'] + Species::whereNotIn('id', $subSpecies)->visible(Auth::check() ? Auth::user() : null)->orderBy('specieses.sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => [0 => 'Any Build'] + Subtype::visible(Auth::check() ? Auth::user() : null)->orderBy('subtypes.sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'rarities'     => [0 => 'Any Rarity'] + Rarity::orderBy('rarities.sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'     => Feature::getDropdownItems(),
             'sublists'     => Sublist::orderBy('sort', 'DESC')->get(),
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
@@ -368,17 +363,14 @@ class BrowseController extends Controller {
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function getGenos(Request $request) {
-        $query = Mustang::with('user.rank', 'image.features', 'rarity', 'image.species', 'image.rarity')->geno(1);
+        $query = Mustang::with('user.rank', 'image.features', 'image.species')->geno(1);
 
-        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features', 'rarity', 'species', 'features');
+        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features', 'species');
 
         if ($request->get('name')) {
             $query->where(function ($query) use ($request) {
                 $query->where('mustangs.name', 'LIKE', '%'.$request->get('name').'%')->orWhere('mustangs.slug', 'LIKE', '%'.$request->get('name').'%')->orWhere('mustangs.registered_name', 'LIKE', '%'.$request->get('name').'%');
             });
-        }
-        if ($request->get('rarity_id')) {
-            $query->where('rarity_id', $request->get('rarity_id'));
         }
 
         if ($request->get('sale_value_min')) {
@@ -490,7 +482,6 @@ class BrowseController extends Controller {
             'isGeno'       => true,
             'slots'        => $query->paginate(24)->appends($request->query()),
             'specieses'    => [0 => 'Any Species'] + Species::visible(Auth::check() ? Auth::user() : null)->orderBy('specieses.sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'rarities'     => [0 => 'Any Rarity'] + Rarity::orderBy('rarities.sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'     => Feature::getDropdownItems(),
             'sublists'     => Sublist::orderBy('sort', 'DESC')->get(),
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
@@ -505,8 +496,8 @@ class BrowseController extends Controller {
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function getSublist(Request $request, $key) {
-        $query = Mustang::with('user.rank', 'image.features', 'rarity', 'image.species', 'image.rarity', 'background.stack.item')->geno(0);
-        $imageQuery = MustangImage::with('features', 'rarity', 'species', 'features');
+        $query = Mustang::with('user.rank', 'image.features', 'image.species', 'background.stack.item')->geno(0);
+        $imageQuery = MustangImage::with('features', 'species');
 
         $sublist = Sublist::where('key', $key)->first();
         if (!$sublist) {
@@ -526,9 +517,6 @@ class BrowseController extends Controller {
             $query->where(function ($query) use ($request) {
                 $query->where('mustangs.name', 'LIKE', '%'.$request->get('name').'%')->orWhere('mustangs.slug', 'LIKE', '%'.$request->get('name').'%')->orWhere('mustangs.registered_name', 'LIKE', '%'.$request->get('name').'%');
             });
-        }
-        if ($request->get('rarity_id')) {
-            $query->where('rarity_id', $request->get('rarity_id'));
         }
         if ($request->get('mustang_category_id')) {
             $query->where('mustang_category_id', $request->get('mustang_category_id'));
@@ -689,7 +677,6 @@ class BrowseController extends Controller {
             'categories'   => [0 => 'Any Category'] + $subCategory,
             'specieses'    => [0 => 'Any Species'] + $subSpecies,
             'subtypes'     => [0 => 'Any Build'] + Subtype::visible(Auth::check() ? Auth::user() : null)->orderBy('subtypes.sort', 'DESC')->pluck('name', 'id')->toArray(),
-            'rarities'     => [0 => 'Any Rarity'] + Rarity::orderBy('rarities.sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'     => Feature::getDropdownItems(),
             'sublist'      => $sublist,
             'sublists'     => Sublist::orderBy('sort', 'DESC')->get(),

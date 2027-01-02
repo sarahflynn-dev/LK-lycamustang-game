@@ -13,14 +13,6 @@ return [
     |
     */
 
-    // Rolls is how many choices in a row a player must pass to catch the mustang.
-    // Each rarity needs at least that many scenarios below.
-    'rarities' => [
-        'common'      => ['name' => 'Common', 'rolls' => 1],
-        'rare'        => ['name' => 'Rare', 'rolls' => 2],
-        'exceptional' => ['name' => 'Exceptional', 'rolls' => 3],
-    ],
-
     'sexes'        => ['Mare', 'Stallion'],
     'temperaments' => ['Wild', 'Domestic'],
 
@@ -34,6 +26,7 @@ return [
         'give_up'     => 'You call off the chase, and the mustang disappears from view.',
     ],
 
+    // Grouped by the name of a rarity, in lowercase. A rarity without enough of its own draws from all of them.
     // Both choices always have the same chance of success.
     // The keys (dusty-meadow etc.) are saved with chases in progress, so change the text freely but leave the keys alone.
     'scenarios' => [

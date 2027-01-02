@@ -70,7 +70,10 @@
         {!! Form::textarea('description', $rarity->description, ['class' => 'form-control wysiwyg']) !!}
     </div>
 
-    @include('mustang.admin._lineage_restriction', ['type' => 'rarity', 'id' => $rarity->id])
+    <div class="form-group">
+        {!! Form::label('sighting_choices', 'Sighting Choices') !!} {!! add_help('How many choices in a row a player has to get through to catch a mustang of this rarity in Sightings. From 1 to 10.') !!}
+        {!! Form::number('sighting_choices', $rarity->sighting_choices ?? 1, ['class' => 'form-control', 'min' => 1, 'max' => 10, 'required']) !!}
+    </div>
 
     <div class="text-right">
         {!! Form::submit($rarity->id ? 'Edit' : 'Create', ['class' => 'btn btn-primary']) !!}
@@ -87,7 +90,6 @@
                     'name' => $rarity->displayName,
                     'description' => $rarity->parsed_description,
                     'searchFeaturesUrl' => $rarity->searchFeaturesUrl,
-                    'searchMustangsUrl' => $rarity->searchMustangsUrl,
                     'edit' => [
                         'title' => 'Edit Rarity',
                         'object' => $rarity,

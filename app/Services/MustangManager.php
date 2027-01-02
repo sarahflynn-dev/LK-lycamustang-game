@@ -92,8 +92,6 @@ class MustangManager extends Service {
                     throw new \Exception('Mustangs require a species.');
                 }
             }
-            // Rarity is optional; "No Rarity" (0) is saved as none
-            $data['rarity_id'] = !empty($data['rarity_id']) ? $data['rarity_id'] : null;
             if (isset($data['subtype_id']) && $data['subtype_id']) {
                 $subtype = Subtype::find($data['subtype_id']);
                 if (!(isset($data['species_id']) && $data['species_id'])) {
@@ -413,8 +411,6 @@ class MustangManager extends Service {
                     throw new \Exception('Mustangs require a species.');
                 }
             }
-            // Rarity is optional; "No Rarity" (0) is saved as none
-            $data['rarity_id'] = !empty($data['rarity_id']) ? $data['rarity_id'] : null;
             if (isset($data['subtype_id']) && $data['subtype_id']) {
                 $subtype = Subtype::find($data['subtype_id']);
                 if (!(isset($data['species_id']) && $data['species_id'])) {
@@ -493,13 +489,10 @@ class MustangManager extends Service {
                 }
             }
 
-            // Check that species & rarity are selected
+            // Check that a species is selected
             if (!(isset($data['species_id']) && $data['species_id'])) {
                 throw new \Exception('Mustangs require a species.');
             }
-
-            // Rarity is optional; "No Rarity" (0) is saved as none
-            $data['rarity_id'] = !empty($data['rarity_id']) ? $data['rarity_id'] : null;
 
             if (!$this->logAdminAction($user, 'Updated Image', 'Updated mustang image features on <a href="'.$image->mustang->url.'">#'.$image->id.'</a>')) {
                 throw new \Exception('Failed to log admin action.');
@@ -510,7 +503,6 @@ class MustangManager extends Service {
             $old['features'] = $this->generateFeatureList($image);
             $old['species'] = $image->species_id ? $image->species->displayName : null;
             $old['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
-            $old['rarity'] = $image->rarity_id ? $image->rarity->displayNameNoIcon : null;
             $old['height'] = $image->mustang->height;
             $applied = $image->mustang->background()->with('stack.item')->first();
             $old['background'] = $applied?->stack?->item?->displayName;
@@ -528,17 +520,13 @@ class MustangManager extends Service {
             // Update other stats
             $image->species_id = $data['species_id'];
             $image->subtype_id = $data['subtype_id'] ?: null;
-            $image->rarity_id = $data['rarity_id'];
             $image->save();
 
             $new = [];
             $new['features'] = $this->generateFeatureList($image);
             $new['species'] = $image->species_id ? $image->species->displayName : null;
             $new['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
-            $new['rarity'] = $image->rarity_id ? $image->rarity->displayNameNoIcon : null;
 
-            // Mustang also keeps track of these features
-            $image->mustang->rarity_id = $image->rarity_id;
             // Height is set here for mustangs (Genos have none)
             if (!$image->mustang->is_geno && isset($data['height'])) {
                 $image->mustang->height = $data['height'];
@@ -1152,12 +1140,11 @@ class MustangManager extends Service {
                 $this->updateMustangSettings($data, $mustang, $user) || $fail();
             }
 
-            // Species, rarity, traits, height and background, on the active image
+            // Species, traits, height and background, on the active image
             if ($image = $mustang->image) {
                 $traits = fn ($ids, $extras) => collect($ids)->map(fn ($id, $key) => $id ? $id.'|'.($extras[$key] ?? '') : null)->filter()->values()->all();
                 $changed = ($data['species_id'] ?? null) != $image->species_id
                     || ($data['subtype_id'] ?? null ?: null) != $image->subtype_id
-                    || ($data['rarity_id'] ?? null) != $image->rarity_id
                     || (!$mustang->is_geno && ($data['height'] ?? null) != $mustang->height)
                     || (array_key_exists('background_item_id', $data) && ($data['background_item_id'] ?: null) != $mustang->background()->with('stack')->first()?->stack?->item_id)
                     || $traits($data['feature_id'] ?? [], $data['feature_data'] ?? []) != $traits($image->features->pluck('feature_id')->all(), $image->features->pluck('data')->all());
@@ -1927,11 +1914,10 @@ class MustangManager extends Service {
                 $data['slug'] ??= null;
                 $data['species_id'] = isset($data['species_id']) && $data['species_id'] ? $data['species_id'] : null;
                 $data['subtype_id'] = isset($data['subtype_id']) && $data['subtype_id'] ? $data['subtype_id'] : null;
-                $data['rarity_id'] = isset($data['rarity_id']) && $data['rarity_id'] ? $data['rarity_id'] : null;
             }
 
             $mustangData = Arr::only(Genetics::fill($data), [
-                'mustang_category_id', 'rarity_id', 'user_id',
+                'mustang_category_id', 'user_id',
                 'number', 'slug', 'description',
                 'sale_value', 'transferrable_at', 'is_visible',
                 'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
@@ -1983,7 +1969,6 @@ class MustangManager extends Service {
             if ($isGeno) {
                 $data['species_id'] = (isset($data['species_id']) && $data['species_id']) ? $data['species_id'] : null;
                 $data['subtype_id'] = isset($data['subtype_id']) && $data['subtype_id'] ? $data['subtype_id'] : null;
-                $data['rarity_id'] = (isset($data['rarity_id']) && $data['rarity_id']) ? $data['rarity_id'] : null;
 
                 // Use default images for Genos without an image provided
                 if (!isset($data['image'])) {
@@ -1996,7 +1981,7 @@ class MustangManager extends Service {
                 }
             }
             $imageData = Arr::only($data, [
-                'species_id', 'subtype_id', 'rarity_id',
+                'species_id', 'subtype_id',
             ]);
             // Thumbnails are always made from the whole image
             $imageData['use_cropper'] = 0;

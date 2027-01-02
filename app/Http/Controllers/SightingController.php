@@ -20,7 +20,7 @@ class SightingController extends Controller {
     public function getIndex(SightingService $service) {
         return view('sightings.index', [
             'sightings' => Sighting::feed()->paginate(12),
-            'catches'   => Sighting::where('status', 'caught')->where('user_id', Auth::user()->id)->orderBy('caught_at')->get(),
+            'catches'   => Sighting::with('rarity')->where('status', 'caught')->where('user_id', Auth::user()->id)->orderBy('caught_at')->get(),
             'attempt'   => $service->getActiveAttempt(Auth::user()),
         ]);
     }
@@ -34,7 +34,7 @@ class SightingController extends Controller {
      */
     public function getSighting(SightingService $service, $id) {
         $user = Auth::user();
-        $sighting = Sighting::with('user', 'mustang')->findOrFail($id);
+        $sighting = Sighting::with('rarity', 'user', 'mustang')->findOrFail($id);
         if ($sighting->status == 'pool' && !$user->hasPower('manage_mustangs')) {
             abort(404);
         }

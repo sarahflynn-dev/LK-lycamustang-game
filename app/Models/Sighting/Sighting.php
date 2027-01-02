@@ -4,6 +4,7 @@ namespace App\Models\Sighting;
 
 use App\Models\Model;
 use App\Models\Mustang\Mustang;
+use App\Models\Rarity;
 use App\Models\User\User;
 
 class Sighting extends Model {
@@ -13,7 +14,7 @@ class Sighting extends Model {
      * @var array
      */
     protected $fillable = [
-        'name', 'rarity', 'description', 'image_hash', 'image_extension',
+        'name', 'rarity_id', 'description', 'image_hash', 'image_extension',
         'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
         'status', 'released_at', 'user_id', 'caught_at', 'mustang_id', 'claim_by', 'warned_at',
     ];
@@ -61,6 +62,13 @@ class Sighting extends Model {
         RELATIONS
 
     **********************************************************************************************/
+
+    /**
+     * Get how rare the mustang is.
+     */
+    public function rarity() {
+        return $this->belongsTo(Rarity::class, 'rarity_id');
+    }
 
     /**
      * Get the user who caught the mustang.
@@ -111,7 +119,7 @@ class Sighting extends Model {
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFeed($query) {
-        return $query->where('status', 'active')->orderByDesc('released_at')->orderByDesc('id');
+        return $query->with('rarity')->where('status', 'active')->orderByDesc('released_at')->orderByDesc('id');
     }
 
     /**********************************************************************************************
@@ -126,7 +134,19 @@ class Sighting extends Model {
      * @return string
      */
     public function getRarityNameAttribute() {
-        return config('lorekeeper.sightings.rarities.'.$this->rarity.'.name', ucfirst($this->rarity));
+        return $this->rarity->name;
+    }
+
+    /**
+     * Displays the rarity as a badge. Rarities without their own badge style use their color.
+     *
+     * @return string
+     */
+    public function getRarityBadgeAttribute() {
+        $name = strtolower($this->rarityName);
+        $style = in_array($name, ['common', 'rare', 'exceptional']) ? 'class="badge sighting-'.$name.'"' : 'class="badge badge-dark"'.($this->rarity->color ? ' style="background-color: #'.$this->rarity->color.';"' : '');
+
+        return '<span '.$style.'>'.e($this->rarityName).'</span>';
     }
 
     /**
@@ -135,7 +155,7 @@ class Sighting extends Model {
      * @return int
      */
     public function getRollsAttribute() {
-        return config('lorekeeper.sightings.rarities.'.$this->rarity.'.rolls', 1);
+        return $this->rarity->sighting_choices;
     }
 
     /**

@@ -5,7 +5,7 @@ namespace App\Models\Mustang;
 use App\Models\Model;
 
 /**
- * Stops a category, species, subtype or rarity from having descendants, or any lineage at all.
+ * Stops a category, species or subtype from having descendants, or any lineage at all.
  */
 class MustangLineageRestriction extends Model {
     /**
@@ -25,7 +25,7 @@ class MustangLineageRestriction extends Model {
     protected $table = 'mustang_lineage_restrictions';
 
     /**
-     * Gets the restriction set on a category, species, subtype or rarity.
+     * Gets the restriction set on a category, species or subtype.
      *
      * @param string   $type
      * @param int|null $id
@@ -37,7 +37,7 @@ class MustangLineageRestriction extends Model {
     }
 
     /**
-     * Sets the restriction on a category, species, subtype or rarity.
+     * Sets the restriction on a category, species or subtype.
      * Nothing changes if no level was submitted.
      *
      * @param string   $type
@@ -66,7 +66,6 @@ class MustangLineageRestriction extends Model {
         $level = self::where(function ($query) use ($mustang) {
             foreach ([
                 'category' => $mustang->mustang_category_id,
-                'rarity'   => $mustang->rarity_id,
                 'species'  => $mustang->image->species_id ?? null,
                 'subtype'  => $mustang->image->subtype_id ?? null,
             ] as $type => $id) {

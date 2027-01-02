@@ -102,7 +102,6 @@ class MustangLineage extends Model {
         $options = Mustang::where('is_geno', 0)->where(function ($query) use ($restricted, $current) {
             $query->whereIn('id', $current)->orWhere(function ($query) use ($restricted) {
                 $query->where(fn ($query) => $query->whereNull('mustang_category_id')->orWhereNotIn('mustang_category_id', $restricted->get('category', [])))
-                    ->where(fn ($query) => $query->whereNull('rarity_id')->orWhereNotIn('rarity_id', $restricted->get('rarity', [])))
                     ->whereDoesntHave('image', fn ($query) => $query->whereIn('species_id', $restricted->get('species', []))->orWhereIn('subtype_id', $restricted->get('subtype', [])));
             });
         });

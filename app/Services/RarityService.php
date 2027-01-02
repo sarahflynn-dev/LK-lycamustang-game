@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\Mustang\Mustang;
-use App\Models\Mustang\MustangImage;
-use App\Models\Mustang\MustangLineageRestriction;
+use App\Facades\Settings;
+use App\Models\Feature\Feature;
+use App\Models\Mustang\GenoPreset;
 use App\Models\Rarity;
+use App\Models\Sighting\Sighting;
 use Illuminate\Support\Facades\DB;
 
 class RarityService extends Service {
@@ -53,7 +54,6 @@ class RarityService extends Service {
             unset($data['icon']);
 
             $rarity = Rarity::create($data);
-            MustangLineageRestriction::setLevel('rarity', $rarity->id, $data['lineage_restriction'] ?? null);
 
             if ($image) {
                 $this->handleImage($image, $rarity->rarityImagePath, $rarity->rarityImageFileName);
@@ -111,7 +111,6 @@ class RarityService extends Service {
             unset($data['icon']);
 
             $rarity->update($data);
-            MustangLineageRestriction::setLevel('rarity', $rarity->id, $data['lineage_restriction'] ?? null);
 
             if ($image) {
                 $this->handleImage($image, $rarity->rarityImagePath, $rarity->rarityImageFileName);
@@ -139,9 +138,15 @@ class RarityService extends Service {
         DB::beginTransaction();
 
         try {
-            // Check first if mustangs with this rarity exist
-            if (MustangImage::where('rarity_id', $rarity->id)->exists() || Mustang::where('rarity_id', $rarity->id)->exists()) {
-                throw new \Exception('A mustang or mustang image with this rarity exists. Please change its rarity first.');
+            // Check first if anything still uses it
+            $uses = array_keys(array_filter([
+                'traits'             => Feature::where('rarity_id', $rarity->id)->exists(),
+                'sightings'          => Sighting::where('rarity_id', $rarity->id)->exists(),
+                'Geno presets'       => GenoPreset::where('rarity_id', $rarity->id)->exists(),
+                'the import setting' => Settings::get('import_rarity_id') == $rarity->id,
+            ]));
+            if ($uses) {
+                throw new \Exception('This rarity is still used by '.implode(', ', $uses).'. Please change that first.');
             }
 
             if ($rarity->has_image) {
@@ -150,7 +155,6 @@ class RarityService extends Service {
             if ($rarity->has_icon) {
                 $this->deleteImage($rarity->rarityImagePath, $rarity->rarityIconFileName);
             }
-            MustangLineageRestriction::setLevel('rarity', $rarity->id, 0);
             $rarity->delete();
 
             return $this->commitReturn(true);

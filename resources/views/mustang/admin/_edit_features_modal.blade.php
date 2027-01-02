@@ -9,11 +9,6 @@
     {!! Form::select('subtype_id', $subtypes, $image->subtype_id, ['class' => 'form-control', 'id' => 'subtype']) !!}
 </div>
 
-<div class="form-group">
-    {!! Form::label('Mustang Rarity') !!}
-    {!! Form::select('rarity_id', $rarities, $image->rarity_id, ['class' => 'form-control']) !!}
-</div>
-
 @if (!$image->mustang->is_geno)
     <div class="form-group">
         {!! Form::label('height', 'Height') !!} {!! add_help('In hands. The number after the dot is inches, so 15.3hh is followed by 16.0hh. Only staff can change this.') !!}

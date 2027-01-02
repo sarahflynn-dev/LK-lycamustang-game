@@ -10,7 +10,6 @@ use App\Models\Mustang\MustangCategory;
 use App\Models\Mustang\MustangImage;
 use App\Models\Mustang\MustangLineage;
 use App\Models\Mustang\MustangTransfer;
-use App\Models\Rarity;
 use App\Models\Species\Species;
 use App\Models\Species\Subtype;
 use App\Models\Trade;
@@ -52,7 +51,6 @@ class MustangController extends Controller {
         return view('admin.masterlist.create_mustang', [
             'categories'   => MustangCategory::orderBy('sort')->get(),
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-            'rarities'     => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => ['0' => 'Pick a Species First'],
             'features'     => Feature::getDropdownItems(1),
@@ -69,7 +67,6 @@ class MustangController extends Controller {
     public function getCreateGeno() {
         return view('admin.masterlist.create_mustang', [
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-            'rarities'     => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => ['0' => 'Pick a Species First'],
             'features'     => Feature::getDropdownItems(1),
@@ -108,7 +105,7 @@ class MustangController extends Controller {
             'sale_value', 'transferrable_at',
             'designer_id', 'designer_url',
             'artist_id', 'artist_url',
-            'species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data',
+            'species_id', 'subtype_id', 'feature_id', 'feature_data',
             'image', 'image_description',
             'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
             'lineage', 'lineage_autofill',
@@ -141,7 +138,7 @@ class MustangController extends Controller {
             'sale_value', 'transferrable_at',
             'designer_id', 'designer_url',
             'artist_id', 'artist_url',
-            'species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data',
+            'species_id', 'subtype_id', 'feature_id', 'feature_data',
             'image',
             'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
             'lineage', 'lineage_autofill',
@@ -836,7 +833,6 @@ class MustangController extends Controller {
             'categories'   => MustangCategory::orderBy('sort')->pluck('name', 'id')->toArray(),
             'number'       => format_masterlist_number($mustang->number, config('lorekeeper.settings.mustang_number_digits')),
             'userOptions'  => User::query()->orderBy('name')->pluck('name', 'id')->toArray(),
-            'rarities'     => ['0' => 'No Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'    => ['0' => 'Select Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'     => ['0' => 'Select Subtype'] + Subtype::where('species_id', $image?->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'features'     => Feature::getDropdownItems(1),
@@ -859,7 +855,7 @@ class MustangController extends Controller {
             'mustang_category_id', 'number', 'slug',
             'description', 'is_visible', 'is_giftable', 'is_tradeable', 'is_sellable',
             'sale_value', 'transferrable_at',
-            'species_id', 'subtype_id', 'rarity_id', 'feature_id', 'feature_data', 'background_item_id',
+            'species_id', 'subtype_id', 'feature_id', 'feature_data', 'background_item_id',
             'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
             'lineage', 'lineage_autofill', 'lineage_update_descendants',
             'recipient_id', 'recipient_url', 'cooldown', 'reason',

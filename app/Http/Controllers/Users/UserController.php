@@ -122,7 +122,7 @@ class UserController extends Controller {
      */
     public function getUserMustangs($name) {
         $query = Mustang::geno(0)->where('user_id', $this->user->id);
-        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features')->with('rarity')->with('species')->with('features');
+        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features')->with('species')->with('features');
 
         if ($sublists = Sublist::where('show_main', 0)->get()) {
             $subCategories = [];
@@ -158,7 +158,7 @@ class UserController extends Controller {
      */
     public function getUserSublist($name, $key) {
         $query = Mustang::geno(0)->where('user_id', $this->user->id);
-        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features')->with('rarity')->with('species')->with('features');
+        $imageQuery = MustangImage::images(Auth::check() ? Auth::user() : null)->with('features')->with('species')->with('features');
 
         $sublist = Sublist::where('key', $key)->first();
         if (!$sublist) {

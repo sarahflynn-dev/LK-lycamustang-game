@@ -5,9 +5,6 @@
             {!! Form::label('name', 'Mustang Name/Code: ', ['class' => 'mr-2']) !!}
             {!! Form::text('name', Request::get('name'), ['class' => 'form-control']) !!}
         </div>
-        <div class="form-group mb-3 mr-1">
-            {!! Form::select('rarity_id', $rarities, Request::get('rarity_id'), ['class' => 'form-control mr-2']) !!}
-        </div>
         <div class="form-group mb-3">
             {!! Form::select('species_id', $specieses, Request::get('species_id'), ['class' => 'form-control']) !!}
         </div>
@@ -171,7 +168,7 @@
                         </a>
                     </div>
                     <div class="small">
-                        {!! $mustang->image->species_id ? $mustang->image->species->displayName : 'No Species' !!} ・ {!! $mustang->image->rarity_id ? $mustang->image->rarity->displayName : 'No Rarity' !!} ・ {!! $mustang->displayOwner !!}
+                        {!! $mustang->image->species_id ? $mustang->image->species->displayName : 'No Species' !!} ・ {!! $mustang->displayOwner !!}
                     </div>
                 </div>
             @endforeach
@@ -184,12 +181,11 @@
             <tr>
                 <th>Owner</th>
                 <th>{{ empty($genoList) ? 'Name' : 'ID' }}</th>
-                {{-- The Geno masterlist shows the phenotype and genotype instead of rarity and species --}}
+                {{-- The Geno masterlist shows the phenotype and genotype instead of species --}}
                 @if (!empty($genoList))
                     <th>Phenotype</th>
                     <th>Genotype</th>
                 @else
-                    <th>Rarity</th>
                     <th>Species</th>
                 @endif
                 <th>Created</th>
@@ -216,7 +212,6 @@
                             </td>
                         @endforeach
                     @else
-                        <td>{!! $mustang->image->rarity_id ? $mustang->image->rarity->displayName : 'None' !!}</td>
                         <td>{!! $mustang->image->species_id ? $mustang->image->species->displayName : 'None' !!}</td>
                     @endif
                     <td class="small text-muted align-middle">{!! format_date($mustang->created_at) !!}</td>

@@ -7,7 +7,6 @@ use App\Facades\Settings;
 use App\Helpers\Game;
 use App\Helpers\Genetics;
 use App\Models\Gallery\GallerySubmission;
-use App\Models\Rarity;
 use App\Models\Sighting\Sighting;
 use App\Models\Sighting\SightingAttempt;
 use App\Models\Sighting\SightingClaim;
@@ -90,7 +89,12 @@ class SightingService extends Service {
                 throw new \Exception('You need to catch your breath before starting another chase.');
             }
 
-            $scenarios = array_keys(config('lorekeeper.sightings.scenarios.'.$sighting->rarity, []));
+            // A rarity draws from its own scenarios, or from all of them if it doesn't have enough
+            $groups = config('lorekeeper.sightings.scenarios');
+            $scenarios = array_keys($groups[strtolower($sighting->rarityName)] ?? []);
+            if (count($scenarios) < $sighting->rolls) {
+                $scenarios = array_merge(...array_values(array_map('array_keys', $groups)));
+            }
             if (count($scenarios) < $sighting->rolls) {
                 throw new \Exception('There are not enough scenarios set up for this rarity.');
             }
@@ -536,9 +540,8 @@ class SightingService extends Service {
             }
 
             $data = Arr::only($sighting->toArray(), ['name', 'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly']) + [
-                // These are set by name, so they're skipped if staff haven't made a matching species or rarity
+                // These are set by name, so they're skipped if staff haven't made a matching species
                 'species_id'      => Species::where('name', $sighting->breed)->value('id'),
-                'rarity_id'       => Rarity::where('name', $sighting->rarityName)->value('id'),
                 'user_id'         => $sighting->user_id,
                 'description'     => $sighting->description,
                 'is_visible'      => 1,

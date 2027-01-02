@@ -7,6 +7,7 @@ use App\Helpers\Game;
 use App\Helpers\Genetics;
 use App\Http\Controllers\Controller;
 use App\Models\Gallery\Gallery;
+use App\Models\Rarity;
 use App\Models\Sighting\Sighting;
 use App\Models\Sighting\SightingClaim;
 use App\Services\SightingService;
@@ -30,7 +31,7 @@ class SightingController extends Controller {
 
         return view('admin.sightings.index', [
             'status'    => $status,
-            'sightings' => Sighting::with('user', 'mustang', 'pendingClaim.submission')->where('status', $status)->orderByDesc('id')->paginate(20),
+            'sightings' => Sighting::with('rarity', 'user', 'mustang', 'pendingClaim.submission')->where('status', $status)->orderByDesc('id')->paginate(20),
             'counts'    => Sighting::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             'pending'   => SightingClaim::where('status', 'pending')->count(),
             'galleryId' => (int) Settings::get('sighting_gallery_id'),
@@ -73,7 +74,7 @@ class SightingController extends Controller {
     public function postCreateEdit(Request $request, SightingService $service, $id = null) {
         $data = $request->validate([
             'name'         => 'required|string|max:100',
-            'rarity'       => ['required', Rule::in(array_keys(config('lorekeeper.sightings.rarities')))],
+            'rarity_id'    => 'required|exists:rarities,id',
             'description'  => 'nullable|string|max:5000',
             'breed'        => 'required|string|max:100',
             'sex'          => ['required', Rule::in(config('lorekeeper.sightings.sexes'))],
@@ -217,7 +218,7 @@ class SightingController extends Controller {
         $temperaments = config('lorekeeper.sightings.temperaments');
 
         return [
-            'rarities'     => array_map(fn ($rarity) => $rarity['name'].' ('.$rarity['rolls'].' '.($rarity['rolls'] == 1 ? 'choice' : 'choices').')', config('lorekeeper.sightings.rarities')),
+            'rarities'     => Rarity::orderBy('sort')->get()->mapWithKeys(fn ($rarity) => [$rarity->id => $rarity->name.' ('.$rarity->sighting_choices.' '.($rarity->sighting_choices == 1 ? 'choice' : 'choices').')'])->all(),
             'sexes'        => array_combine($sexes, $sexes),
             'temperaments' => array_combine($temperaments, $temperaments),
             'anomalies'    => ['' => 'None'] + array_combine($anomalies = array_keys(config('lorekeeper.genetics.anomalies')), $anomalies),

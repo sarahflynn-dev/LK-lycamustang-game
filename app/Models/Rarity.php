@@ -9,7 +9,7 @@ class Rarity extends Model {
      * @var array
      */
     protected $fillable = [
-        'name', 'sort', 'color', 'has_image', 'description', 'parsed_description', 'hash', 'has_icon', 'icon_hash',
+        'name', 'sort', 'color', 'has_image', 'description', 'parsed_description', 'hash', 'has_icon', 'icon_hash', 'sighting_choices',
     ];
 
     /**
@@ -29,6 +29,8 @@ class Rarity extends Model {
         'description' => 'nullable',
         'image'       => 'mimes:png',
         'icon'        => 'nullable|image|mimes:png|max:1024',
+
+        'sighting_choices' => 'required|integer|between:1,10',
     ];
 
     /**
@@ -42,6 +44,8 @@ class Rarity extends Model {
         'description' => 'nullable',
         'image'       => 'mimes:png',
         'icon'        => 'nullable|image|mimes:png|max:1024',
+
+        'sighting_choices' => 'required|integer|between:1,10',
     ];
 
     /**********************************************************************************************
@@ -149,15 +153,6 @@ class Rarity extends Model {
      */
     public function getSearchFeaturesUrlAttribute() {
         return url('world/traits?rarity_id='.$this->id);
-    }
-
-    /**
-     * Gets the URL for a masterlist search of mustangs of this rarity.
-     *
-     * @return string
-     */
-    public function getSearchMustangsUrlAttribute() {
-        return url('masterlist?rarity_id='.$this->id);
     }
 
     /**

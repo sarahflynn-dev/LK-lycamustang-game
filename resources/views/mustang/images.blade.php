@@ -18,7 +18,7 @@
     @include('mustang._header', ['mustang' => $mustang])
 
     <div class="tab-content">
-        @foreach ($mustang->images($user)->with('features.feature')->with('species')->with('rarity')->get() as $image)
+        @foreach ($mustang->images($user)->with('features.feature')->with('species')->get() as $image)
             <div class="tab-pane fade {{ $image->id == $mustang->mustang_image_id ? 'show active' : '' }}" id="image-{{ $image->id }}">
                 <div class="row mb-3">
                     <div class="col-md-7">
