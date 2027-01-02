@@ -19,6 +19,7 @@
         'loci' => config('lorekeeper.genetics.loci'),
         'coats' => config('lorekeeper.genetics.coats'),
         'dilutes' => config('lorekeeper.genetics.dilutes'),
+        'lethal' => config('lorekeeper.genetics.lethal'),
     ];
     $itemData = $breeding['items']->mapWithKeys(fn($stack) => [$stack->id => ['tag' => $stack->breeding_tag, 'group' => \App\Services\BreedingManager::TAGS[$stack->breeding_tag]]]);
 @endphp
@@ -26,8 +27,7 @@
     <div class="card-body">
         <h3 class="h5">Breeding</h3>
         <p class="small text-muted mb-2">
-            Breed a stallion with a mare to get a Geno. Either can be your own or a Group Horse. Each parent passes one random allele of every gene.
-            Wild horses can be bred once a month and domestic horses 5 times. Slots reset on the 1st of each month. Group Horses have no limit, but use up an item.
+            Breed any stallion and mare together you have access to in order to breed or preview a foal.
         </p>
 
         @if ($breeding['stallions']->isEmpty() || $breeding['mares']->isEmpty())
@@ -60,7 +60,7 @@
             <div class="form-group d-none" id="groupHorseItem">
                 <label for="group_item_id">Group Horse Item</label>
                 <select name="group_item_id" id="group_item_id" class="form-control" data-old="{{ old('group_item_id') }}"></select>
-                <div class="small text-muted mt-1">One is used up. This doesn't count towards your 2 items below.</div>
+                <div class="small text-muted mt-1">Lethal White Syndrome will cause a failed breeding and consume your items. Plan your pairings carefully.</div>
             </div>
             <div class="alert alert-warning d-none" id="groupHorseNote"></div>
 
@@ -87,7 +87,7 @@
                 <div class="card-body" aria-live="polite">
                     <h4 class="h6">Random Offspring</h4>
                     <div id="offspringList"></div>
-                    <div class="small text-muted">Just an example. Nothing is used up, and the real Geno may be different.</div>
+                    <div class="small text-muted">Offspring previews will appear here.</div>
                 </div>
             </div>
 
@@ -127,7 +127,7 @@
                 @foreach ($breeding['breedings'] as $bred)
                     <li>
                         {!! $bred->sire?->displayName ?? 'A deleted stallion' !!} &times; {!! $bred->dam?->displayName ?? 'a deleted mare' !!}:
-                        {!! $bred->genos->map(fn($geno) => '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: 'no Genos left' !!}
+                        {!! $bred->genos->map(fn($geno) => '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: ($bred->geno_ids ? 'no Genos left' : 'failed due to LWS') !!}
                         @if ($bred->items)
                             <span class="small text-muted">(used {{ collect($bred->items)->map(fn($use) => $use['item'] . ($use['gene'] ? ': ' . str_replace(':', ' ', $use['gene']) : ''))->implode(', ') }})</span>
                         @endif
@@ -278,6 +278,8 @@
                     nmsf: ' (carries Mushroom)',
                     msfmsf: ' (Mushroom)',
                     nPr: ' (carries Primal)',
+                    OO: ' (LWS, not born)',
+                    WW: ' (LWS, not born)',
                     PrPr: ' (carries Primal)',
                     PrD: ' (Primal Dun)',
                     nMr: ' (carries Merle)',
@@ -308,6 +310,10 @@
                     if (use.tag === 'passing_abnormality' && use.gene) extras.push('Abnormality: ' + use.gene + '.');
                 });
                 if (tags.includes('wildcard')) extras.push('Plus a random abnormality (Wildcard).');
+                // The chance of two copies of Overo or of Dominant White
+                const healthy = Object.entries(genetics.lethal).reduce((chance, [locus, allele]) =>
+                    chance * (1 - odds[locus].filter(o => o.pair.every(a => a === allele)).reduce((sum, o) => sum + o.p, 0)), 1);
+                if (healthy < 1) extras.push((count > 1 ? 'Each Geno has a ' : 'This breeding has a ') + pct(1 - healthy) + ' chance of failing due to LWS (Lethal White Syndrome).');
                 $('#previewExtras').text(extras.join(' '));
             }
 
@@ -414,7 +420,8 @@
                         $('<strong>').text(foal.phenotype),
                         $('<div class="small">').text(foal.genotype),
                         $('<div class="small">').text([foal.sex, foal.build, foal.temperament].filter(Boolean).join(', ')),
-                        foal.anomaly ? $('<div class="small">').text('Abnormality: ' + foal.anomaly) : null
+                        foal.anomaly ? $('<div class="small">').text('Abnormality: ' + foal.anomaly) : null,
+                        foal.isLethal ? $('<div class="small text-danger">').text('This foal has LWS (Lethal White Syndrome), so it wouldn\'t be born.') : null
                     ))))
                     .fail(() => problem('Something went wrong. Please try again.'));
             });

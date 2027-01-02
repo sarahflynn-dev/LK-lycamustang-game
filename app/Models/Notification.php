@@ -190,4 +190,5 @@ class Notification extends Model {
     public const STORY_ART_REJECTED = 1115;
     public const FACILITY_LEVEL_REWARD = 1116;
     public const DESIGN_APPROVED_CHANGED = 1117;
+    public const BREEDING_FAILED = 1118;
 }

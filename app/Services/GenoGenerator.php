@@ -463,7 +463,7 @@ class GenoGenerator extends Service {
     }
 
     /**
-     * Adds a gene: one copy most of the time, or two. If its locus is already taken, it goes on the other copy.
+     * Adds a gene: one copy most of the time, or two unless that's lethal. If its locus is already taken, it goes on the other copy.
      *
      * @param array $genes
      * @param array $gene  locus => allele
@@ -477,7 +477,8 @@ class GenoGenerator extends Service {
 
             return;
         }
-        $genes[$locus] = random_int(1, 4) == 1 ? [$allele, $allele] : ['n', $allele];
+        $isLethal = Genetics::isLethal([$locus => [$allele, $allele]]);
+        $genes[$locus] = !$isLethal && random_int(1, 4) == 1 ? [$allele, $allele] : ['n', $allele];
     }
     /*
     |--------------------------------------------------------------------------

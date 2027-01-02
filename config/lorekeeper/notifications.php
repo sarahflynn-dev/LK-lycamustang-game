@@ -549,4 +549,11 @@ return [
         'message' => 'The <a href="{design_url}">request</a> for <a href="{mustang_url}">{name}</a> has been approved. ({changes}.)',
         'url'     => 'designs/approved',
     ],
+
+    // BREEDING_FAILED
+    1118 => [
+        'name'    => 'Breeding Failed',
+        'message' => 'Your breeding has failed due to LWS (Lethal White Syndrome).{items}',
+        'url'     => 'mustangs?tab=breeding',
+    ],
 ];

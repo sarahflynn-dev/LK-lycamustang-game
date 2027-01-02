@@ -131,7 +131,25 @@ class Genetics {
     }
 
     /**
+     * Checks for Lethal White Syndrome: two copies of Overo, or of Dominant White.
+     *
+     * @param array $genes from parse(), or only some of its loci
+     *
+     * @return bool
+     */
+    public static function isLethal($genes) {
+        foreach (config('lorekeeper.genetics.lethal') as $locus => $allele) {
+            if (($genes[$locus] ?? null) === [$allele, $allele]) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Checks whether two parents could have a foal with these genes: at each locus, one allele from the sire and one from the dam.
+     * A foal with Lethal White Syndrome is never born, so that isn't possible either.
      *
      * @param array $sireGenes from parse()
      * @param array $damGenes
@@ -140,6 +158,9 @@ class Genetics {
      * @return bool
      */
     public static function isPossible($sireGenes, $damGenes, $genes) {
+        if (self::isLethal($genes)) {
+            return false;
+        }
         foreach ($genes as $locus => [$first, $second]) {
             $sire = $sireGenes[$locus];
             $dam = $damGenes[$locus];

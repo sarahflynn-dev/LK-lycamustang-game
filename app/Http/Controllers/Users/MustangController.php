@@ -118,8 +118,16 @@ class MustangController extends Controller {
         ]);
 
         if ($genos = $service->breed($data, Auth::user())) {
+            if ($genos->isEmpty()) {
+                flash('Your breeding has failed due to LWS (Lethal White Syndrome).'.($service->usedItems ? ' Your items have been consumed.' : ''))->error();
+
+                return redirect()->to('mustangs?tab=breeding');
+            }
             $links = $genos->map(fn ($geno) => '<a href="'.$geno->url.'">'.e($geno->phenotype ?: 'Geno').'</a>')->implode(', ');
             flash(($genos->count() > 1 ? $genos->count().' Genos were born: ' : 'A Geno was born: ').$links)->success();
+            if ($service->lost) {
+                flash(($service->lost > 1 ? $service->lost.' foals were' : 'One foal was').' lost to LWS (Lethal White Syndrome).')->warning();
+            }
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {
                 flash($error)->error();

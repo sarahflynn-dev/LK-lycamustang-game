@@ -52,6 +52,9 @@ return [
         'distribution' => ['Str', 'trt'],
     ],
 
+    // Two copies of these are fatal (Lethal White Syndrome), so a foal that gets them is never born
+    'lethal' => ['overo' => 'O', 'white' => 'W'],
+
     // The loci each breeding item can pass on (Passing: Basecoat, Modifier and Mutation).
     // White markings count as modifiers. The base genes (E and A) are always inherited at random.
     // Dun and Primal share a locus but not a group, and so do Roan and Merle, so theirs list the allele too.

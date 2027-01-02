@@ -39,7 +39,16 @@
 
 
 @if ($facilityArt)
-    <p><a href="{{ $facilityArt->url }}">{{ $facilityArt->title }}</a> is your Facility's art.</p>
+    <div class="d-flex align-items-center mb-3" style="clear: both;">
+        @if ($facilityArt->thumbnailUrl)
+            <img src="{{ $facilityArt->thumbnailUrl }}" class="rounded mr-3" style="width: 48px; height: 48px; object-fit: cover;" alt="" />
+        @endif
+        <div class="d-sm-flex align-items-center mr-3" style="min-width: 0;">
+            <strong class="d-block mr-sm-3">{{ $facilityArt->displayTitle }}</strong>
+            <span class="text-muted">{{ $facilityArt->gallery->name }}</span>
+        </div>
+        <a href="{{ $facilityArt->url }}" class="btn btn-outline-info btn-sm ml-auto text-nowrap">View In Gallery</a>
+    </div>
 @endif
 
 {!! Form::open(['url' => 'mustangs/facility', 'onsubmit' => "return confirm('Close your Facility? You need approved art to open it again.')"]) !!}

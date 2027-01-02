@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Facades\Notifications;
 use App\Helpers\Genetics;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangBreeding;
@@ -12,6 +13,20 @@ use App\Models\User\UserItem;
 use Illuminate\Support\Facades\DB;
 
 class BreedingManager extends Service {
+    /**
+     * How many foals the last breeding lost to Lethal White Syndrome.
+     *
+     * @var int
+     */
+    public $lost = 0;
+
+    /**
+     * Whether the last breeding used up any items.
+     *
+     * @var bool
+     */
+    public $usedItems = false;
+
     /**
      * How many breedings a horse has left this month.
      *
@@ -99,12 +114,13 @@ class BreedingManager extends Service {
     }
 
     /**
-     * Breeds a stallion and mare and grants the Genos.
+     * Breeds a stallion and mare and grants the Genos. A foal with Lethal White Syndrome isn't born. If none are,
+     * the breeding has failed: the items and slots are still used, and the user is notified.
      *
      * @param array                 $data sire_id, dam_id, group_item_id if a parent is a Group Horse, and items: up to two of [stack_id, gene]
      * @param \App\Models\User\User $user
      *
-     * @return bool|\Illuminate\Support\Collection the Genos
+     * @return bool|\Illuminate\Support\Collection the Genos, empty if the breeding failed
      */
     public function breed($data, $user) {
         DB::beginTransaction();
@@ -167,6 +183,9 @@ class BreedingManager extends Service {
             $genos = collect();
             for ($i = 0; $i < $count; $i++) {
                 $foal = $this->foal($sire, $dam, $sireGenes, $damGenes, $used);
+                if (Genetics::isLethal(Genetics::parse($foal['genotype']))) {
+                    continue;
+                }
 
                 $manager = new MustangManager;
                 // The next number in the Lineaged sequence, counting deleted mustangs so no number is used twice
@@ -216,6 +235,12 @@ class BreedingManager extends Service {
                 'geno_ids' => $genos->pluck('id')->all(),
             ]);
 
+            $this->lost = $count - $genos->count();
+            $this->usedItems = $used || $groupItem;
+            if ($genos->isEmpty()) {
+                Notifications::create('BREEDING_FAILED', $user, ['items' => $this->usedItems ? ' Your items have been consumed.' : '']);
+            }
+
             return $this->commitReturn($genos);
         } catch (\Exception $e) {
             $this->setError('error', $e->getMessage());
@@ -253,6 +278,7 @@ class BreedingManager extends Service {
                 $foal = $this->foal($sire, $dam, $sireGenes, $damGenes, $used);
 
                 return $foal + [
+                    'isLethal'  => Genetics::isLethal(Genetics::parse($foal['genotype'])),
                     'phenotype' => Genetics::read($foal['genotype'])['phenotype'],
                     'build'     => Subtype::where('id', $foal['subtype_id'])->value('name'),
                 ];
@@ -275,7 +301,14 @@ class BreedingManager extends Service {
      * @return array sex, temperament, subtype_id, genotype and anomaly
      */
     public function offspring($sire, $dam, $sireGenes, $damGenes) {
-        return $this->foal($sire, $dam, $sireGenes, $damGenes, []);
+        // Only one that could be born
+        for ($try = 0; $try < 200; $try++) {
+            $foal = $this->foal($sire, $dam, $sireGenes, $damGenes, []);
+            if (!Genetics::isLethal(Genetics::parse($foal['genotype']))) {
+                return $foal;
+            }
+        }
+        throw new \Exception('These parents can\'t have a healthy foal. Please let staff know.');
     }
 
     /**
@@ -369,7 +402,7 @@ class BreedingManager extends Service {
             } elseif ($group) {
                 [$locus, $allele] = array_pad(explode(':', $gene, 2), 2, '');
                 if ($allele === 'n' || $allele === '') {
-                    throw new \Exception('Please pick an allele for '.$stack->item->name.'. "n" can\'t be passed on.');
+                    throw new \Exception('Please select which allele to pass on.');
                 }
                 if (!isset(self::groups()[$group][$locus]) || !in_array($allele, self::groups()[$group][$locus], true)) {
                     throw new \Exception($stack->item->name.' can only pass on '.$group.'.');
