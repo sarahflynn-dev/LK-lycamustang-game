@@ -323,6 +323,32 @@ class UserService extends Service {
     }
 
     /**
+     * Gives one user's horses, or everyone's, their full breeding slots for the month back. Slots other users hold stay theirs.
+     *
+     * @param User|null $user  null for every user
+     * @param User      $staff
+     *
+     * @return bool
+     */
+    public function resetBreedingSlots($user, $staff) {
+        DB::beginTransaction();
+
+        try {
+            \App\Models\User\UserSettings::when($user, fn ($query) => $query->where('user_id', $user->id))->update(['breeding_slots_reset_at' => Carbon::now()]);
+
+            if (!$this->logAdminAction($staff, 'Reset Breeding Slots', $user ? 'Reset breeding slots for '.$user->displayName : 'Reset breeding slots for all users')) {
+                throw new \Exception('Failed to log admin action.');
+            }
+
+            return $this->commitReturn(true);
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
+
+        return $this->rollbackReturn(false);
+    }
+
+    /**
      * Renames an open Facility, or links different art to it.
      *
      * @param array $data facility_name and facility_submission_id

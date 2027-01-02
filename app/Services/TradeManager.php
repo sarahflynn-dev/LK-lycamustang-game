@@ -187,6 +187,11 @@ class TradeManager extends Service {
                 throw new \Exception('Invalid trade.');
             }
 
+            // Unconfirming always works, so the offer can be changed
+            if (!$trade->{$trade->sender_id == $user->id ? 'is_sender_confirmed' : 'is_recipient_confirmed'}) {
+                (new BreedingSlotManager)->checkTrade($trade);
+            }
+
             // Mark the offer as confirmed
             if ($trade->sender_id == $user->id) {
                 $trade->is_sender_confirmed = !$trade->is_sender_confirmed;
@@ -256,6 +261,8 @@ class TradeManager extends Service {
                 throw new \Exception('Both parties are required to confirm their offers before the trade can be confirmed.');
             }
 
+            (new BreedingSlotManager)->checkTrade($trade);
+
             if ($user->id == $trade->sender_id) {
                 $trade->is_sender_trade_confirmed = 1;
             } else {
@@ -265,7 +272,9 @@ class TradeManager extends Service {
             if ($trade->is_sender_trade_confirmed && $trade->is_recipient_trade_confirmed) {
                 if (!(Settings::get('open_transfers_queue') && (isset($trade->data['sender']['mustangs']) || isset($trade->data['recipient']['mustangs'])))) {
                     // Distribute the trade attachments
-                    $this->creditAttachments($trade);
+                    if (!$this->creditAttachments($trade)) {
+                        throw new \Exception('The trade couldn\'t be completed, so nothing was exchanged.');
+                    }
 
                     $trade->status = 'Completed';
 
@@ -507,6 +516,12 @@ class TradeManager extends Service {
                 throw new \Exception("You may only include a maximum of {$assetLimit} things in a trade.");
             }
 
+            // Attach breeding slots, before their mustangs are held for the trade
+            foreach ((new BreedingSlotManager)->setTradeSlots($trade, $user, $data) as $slot) {
+                addAsset($userAssets, $slot, 1);
+                $assetCount++;
+            }
+
             // Attach mustangs.
             if (isset($data['mustang_id'])) {
                 foreach ($data['mustang_id'] as $mustangId) {
@@ -537,6 +552,7 @@ class TradeManager extends Service {
                     $assetCount++;
                 }
             }
+
             if ($assetCount > $assetLimit) {
                 throw new \Exception("You may only include a maximum of {$assetLimit} things in a trade.");
             }
@@ -580,6 +596,7 @@ class TradeManager extends Service {
             }
 
             Mustang::where('trade_id', $trade->id)->update(['trade_id' => null]);
+            (new BreedingSlotManager)->cancelTrade($trade);
             $currencyManager = new CurrencyManager;
             foreach (['sender', 'recipient'] as $type) {
                 if (isset($tradeData[$type]['currencies'])) {
@@ -617,6 +634,9 @@ class TradeManager extends Service {
 
         try {
             $inventoryManager = new InventoryManager;
+
+            // Breeding slots go first, while the mustangs still have their old owners
+            (new BreedingSlotManager)->completeTrade($trade);
 
             // Get all items
             $senderStacks = null;

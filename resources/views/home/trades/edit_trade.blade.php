@@ -26,6 +26,7 @@
     @endif
     @include('widgets._inventory_select', ['user' => Auth::user(), 'inventory' => $inventory, 'categories' => $categories, 'selected' => $trade->getInventory(Auth::user()), 'page' => $page])
     @include('widgets._my_mustang_select', ['readOnly' => true, 'categories' => $mustangCategories, 'selected' => $trade->getMustangs(Auth::user())])
+    @include('widgets._breeding_slot_select')
     @include('widgets._bank_select', ['owner' => Auth::user(), 'selected' => $trade->getCurrencies(Auth::user()), 'isTransferrable' => true])
     <div class="text-right">{!! Form::submit('Edit Trade', ['class' => 'btn btn-primary']) !!}</div>
     {!! Form::close() !!}

@@ -14,7 +14,7 @@ class UserSettings extends Model {
     protected $fillable = [
         'is_fto', 'submission_count', 'banned_at', 'ban_reason', 'birthday_setting',
         'deactivate_reason', 'deactivated_at', 'has_facility', 'herd_name',
-        'facility_name', 'facility_submission_id', 'facility_opened_at', 'cooldowns_reset_at',
+        'facility_name', 'facility_submission_id', 'facility_opened_at', 'cooldowns_reset_at', 'breeding_slots_reset_at',
         'allow_likes', 'selected_mustang_id', 'hide_getting_started',
     ];
 
@@ -31,10 +31,11 @@ class UserSettings extends Model {
      * @var array
      */
     protected $casts = [
-        'banned_at'          => 'datetime',
-        'deactivated_at'     => 'datetime',
-        'facility_opened_at' => 'datetime',
-        'cooldowns_reset_at' => 'datetime',
+        'banned_at'               => 'datetime',
+        'deactivated_at'          => 'datetime',
+        'facility_opened_at'      => 'datetime',
+        'cooldowns_reset_at'      => 'datetime',
+        'breeding_slots_reset_at' => 'datetime',
     ];
 
     /**

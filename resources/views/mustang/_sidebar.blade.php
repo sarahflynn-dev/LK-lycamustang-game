@@ -8,6 +8,7 @@
         @if ($mustang->lineageRestriction < 2)
             <div class="sidebar-item"><a href="{{ $mustang->url . '/lineage' }}" class="{{ set_active('mustang/' . $mustang->slug . '/lineage') }}">Lineage</a></div>
         @endif
+        <div class="sidebar-item"><a href="{{ $mustang->url . '/breeding-slots' }}" class="{{ set_active('mustang/' . $mustang->slug . '/breeding-slots') }}">Breeding Slots</a></div>
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">History</div>

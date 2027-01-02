@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Facades\Notifications;
 use App\Helpers\Genetics;
+use App\Models\Mustang\BreedingSlot;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangBreeding;
 use App\Models\Mustang\MustangCategory;
@@ -28,37 +29,61 @@ class BreedingManager extends Service {
     public $usedItems = false;
 
     /**
-     * How many breedings a horse has left this month.
+     * How many of its own breeding slots a horse has free this month. Ones reserved for other users don't count.
      *
      * @param Mustang $mustang
      *
      * @return int
      */
-    public static function slotsLeft($mustang) {
-        // Group Horses can be bred as often as players have the item for it
-        if ($mustang->isGroupHorse) {
-            return PHP_INT_MAX;
-        }
-        // Staff can reset the owner's cooldowns, which gives back the slots used before then
-        $since = now()->startOfMonth();
-        $reset = $mustang->user?->settings?->cooldowns_reset_at;
-        if ($reset && $reset->gt($since)) {
-            $since = $reset;
-        }
-        $used = MustangBreeding::where('created_at', '>', $since)->where(fn ($query) => $query->where('sire_id', $mustang->id)->orWhere('dam_id', $mustang->id))->count();
+    public static function freeSlots($mustang) {
+        $since = self::slotsSince($mustang);
+        $slots = BreedingSlot::where('mustang_id', $mustang->id)->whereNull('released_at');
+        $used = MustangBreeding::where('created_at', '>', $since)->where(fn ($query) => $query->where('sire_id', $mustang->id)->orWhere('dam_id', $mustang->id))
+            // A breeding with a reserved slot was counted when the slot was given
+            ->whereNotIn('id', BreedingSlot::where('mustang_id', $mustang->id)->whereNotNull('breeding_id')->select('breeding_id'))->count();
+        $reserved = $slots->where(fn ($query) => $query->whereNull('holder_id')->orWhere('counted_at', '>', $since))->count();
 
-        return max(0, self::slotsFor($mustang) - $used);
+        return max(0, self::slotsFor($mustang) - $used - $reserved);
     }
 
     /**
-     * How many breedings a horse gets each month.
+     * How many times a user can breed a horse now. Group Horses have no limit.
+     *
+     * @param Mustang $mustang
+     * @param User    $user
+     *
+     * @return int
+     */
+    public static function slotsLeft($mustang, $user) {
+        if ($mustang->isGroupHorse) {
+            return 1;
+        }
+
+        return ($mustang->user_id == $user->id ? self::freeSlots($mustang) : 0) + BreedingSlot::usableBy($user)->where('mustang_id', $mustang->id)->count();
+    }
+
+    /**
+     * When a horse's slots were last refreshed: the 1st, or when staff last reset them.
+     *
+     * @param Mustang $mustang
+     *
+     * @return \Carbon\Carbon
+     */
+    public static function slotsSince($mustang) {
+        $settings = $mustang->user?->settings;
+
+        return collect([now()->startOfMonth(), $settings?->cooldowns_reset_at, $settings?->breeding_slots_reset_at])->filter()->max();
+    }
+
+    /**
+     * How many slots a horse gets each month.
      *
      * @param Mustang $mustang
      *
      * @return int
      */
     public static function slotsFor($mustang) {
-        return self::SLOTS[$mustang->temperament] ?? self::SLOTS['Wild'];
+        return self::SLOTS[$mustang->sex] ?? 0;
     }
 
     /**
@@ -69,8 +94,11 @@ class BreedingManager extends Service {
      * @return array
      */
     public function options($user) {
-        $horses = $this->eligible($user)->get()->map(function ($mustang) {
-            $mustang->slots_left = self::slotsLeft($mustang);
+        $horses = $this->eligible($user)->with('user')->get()->map(function ($mustang) use ($user) {
+            $mustang->slots_left = self::slotsLeft($mustang, $user);
+            $mustang->is_own = $mustang->user_id == $user->id;
+            // Still listed, so breeding can say which slot to unlink
+            $mustang->is_reserved = !$mustang->slots_left && self::hasReserved($mustang);
             $mustang->genes = Genetics::parse($mustang->genotype);
 
             return $mustang;
@@ -134,15 +162,33 @@ class BreedingManager extends Service {
             $sire = $this->eligible($user)->where('id', (int) ($data['sire_id'] ?? 0))->first();
             $dam = $this->eligible($user)->where('id', (int) ($data['dam_id'] ?? 0))->first();
             if (!$sire || !$dam) {
-                throw new \Exception('Please pick a stallion and a mare. Each can be your own or a Group Horse.');
+                throw new \Exception('Please pick a stallion and a mare. Each can be your own, a Group Horse, or one you have a slot for.');
             }
             if ($sire->sex != 'Stallion' || $dam->sex != 'Mare') {
                 throw new \Exception('The sire must be a stallion and the dam a mare.');
             }
+            // Each parent uses one of its own free slots, or one the user was given
+            Mustang::whereIn('id', [$sire->id, $dam->id])->orderBy('id')->lockForUpdate()->get();
+            $slots = [];
+            $problems = [];
             foreach ([$sire, $dam] as $parent) {
-                if (!self::slotsLeft($parent)) {
-                    throw new \Exception($parent->fullName.' has no breeding slots left this month. Slots reset on the 1st.');
+                if ($parent->isGroupHorse || ($parent->user_id == $user->id && self::freeSlots($parent))) {
+                    continue;
                 }
+                if ($slot = BreedingSlot::usableBy($user)->where('mustang_id', $parent->id)->lockForUpdate()->first()) {
+                    $slots[] = $slot;
+                } elseif (self::hasReserved($parent)) {
+                    $problems[] = e($parent->fullName).'\'s slot is reserved. Please unlink it in <a href="'.$parent->url.'/breeding-slots">Breeding Slots</a> in order to continue this breeding.';
+                } else {
+                    $problems[] = e($parent->fullName).' has no breeding slots left this month. Slots reset on the 1st.';
+                }
+            }
+            if ($problems) {
+                foreach ($problems as $problem) {
+                    $this->setError('error', $problem);
+                }
+
+                return $this->rollbackReturn(false);
             }
             $sireGenes = Genetics::parse($sire->genotype);
             $damGenes = Genetics::parse($dam->genotype);
@@ -227,13 +273,26 @@ class BreedingManager extends Service {
                 $genos->push($geno);
             }
 
-            MustangBreeding::create([
+            $breeding = MustangBreeding::create([
                 'user_id'  => $user->id,
                 'sire_id'  => $sire->id,
                 'dam_id'   => $dam->id,
                 'items'    => array_merge(array_map(fn ($use) => ['item' => $use['item'], 'tag' => $use['tag'], 'gene' => $use['gene']], $used), $groupItem ? [['item' => $groupItem->name, 'tag' => self::GROUP_TAGS[$groupCount], 'gene' => null]] : []),
                 'geno_ids' => $genos->pluck('id')->all(),
             ]);
+
+            foreach ($slots as $slot) {
+                $slot->update(['breeding_id' => $breeding->id]);
+                $owner = $slot->mustang->user;
+                if ($owner && $owner->id != $user->id) {
+                    Notifications::create('BREEDING_SLOT_USED', $owner, [
+                        'sender_url'   => $user->url,
+                        'sender_name'  => $user->name,
+                        'mustang_url'  => $slot->mustang->url,
+                        'mustang_name' => e($slot->mustang->fullName),
+                    ]);
+                }
+            }
 
             $this->lost = $count - $genos->count();
             $this->usedItems = $used || $groupItem;
@@ -312,14 +371,28 @@ class BreedingManager extends Service {
     }
 
     /**
-     * The horses a user can breed: their own that aren't Genos or in a trade, and every visible Group Horse.
+     * Whether some of a horse's slots for the month are reserved, and not used yet.
+     *
+     * @param Mustang $mustang
+     *
+     * @return bool
+     */
+    private static function hasReserved($mustang) {
+        return BreedingSlot::reserved()->where('mustang_id', $mustang->id)
+            ->where(fn ($query) => $query->whereNull('holder_id')->orWhere('counted_at', '>', self::slotsSince($mustang)))->exists();
+    }
+
+    /**
+     * The horses a user can breed: their own that aren't Genos or in a trade, every visible Group Horse,
+     * and any they've been given a slot for.
      *
      * @param \App\Models\User\User $user
      *
      * @return \Illuminate\Database\Eloquent\Builder
      */
     private function eligible($user) {
-        return Mustang::with('category')->where(fn ($query) => $query->ownHorses($user)->orWhere(fn ($query) => $query->groupHorse()->where('is_visible', 1)))->orderBy('sort', 'DESC')->orderBy('id');
+        return Mustang::with('category')->where(fn ($query) => $query->ownHorses($user)->orWhere(fn ($query) => $query->groupHorse()->where('is_visible', 1))
+            ->orWhere(fn ($query) => $query->where('is_geno', 0)->where('is_visible', 1)->whereIn('id', BreedingSlot::usableBy($user)->select('mustang_id'))))->orderBy('sort', 'DESC')->orderBy('id');
     }
 
     /**
@@ -562,7 +635,7 @@ class BreedingManager extends Service {
     public const GROUP_TAGS = [1 => 'group-horse-single', 2 => 'group-horse-pair'];
 
     /**
-     * Each horse's breedings a month, by temperament. Anything else counts as wild.
+     * Each horse's breeding slots a month, by sex.
      */
-    public const SLOTS = ['Wild' => 1, 'Domestic' => 5];
+    public const SLOTS = ['Stallion' => 5, 'Mare' => 2];
 }

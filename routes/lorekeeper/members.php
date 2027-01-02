@@ -199,6 +199,12 @@ Route::group(['prefix' => 'mustang', 'namespace' => 'Mustangs'], function () {
     Route::get('{slug}/approval', 'MustangController@getMustangApproval');
 
     Route::post('{slug}/like', 'MustangController@postLike');
+
+    Route::post('{slug}/breeding-slots', 'BreedingSlotController@postReserve');
+});
+Route::group(['prefix' => 'breeding-slots', 'namespace' => 'Mustangs'], function () {
+    Route::get('/', 'BreedingSlotController@getIndex');
+    Route::post('{id}/{action}', 'BreedingSlotController@postAction')->whereNumber('id')->whereIn('action', ['accept', 'cancel', 'pass-on', 'give-back', 'ask-back']);
 });
 Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs'], function () {
     Route::get('{id}/profile/edit', 'GenoController@getEditMustangProfile');

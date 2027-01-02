@@ -16,6 +16,13 @@
     ]) !!}
     {!! Form::button('<i class="fas fa-redo"></i> Reset All Cooldowns', ['type' => 'submit', 'class' => 'btn btn-outline-danger btn-sm']) !!}
     {!! Form::close() !!}
+    {!! Form::open([
+        'url' => 'admin/users/breeding-slots/reset',
+        'class' => 'float-right ml-2',
+        'onsubmit' => "return confirm('Reset breeding slots for every user? Every mustang gets its full slots for this month back.')",
+    ]) !!}
+    {!! Form::button('<i class="fas fa-redo"></i> Reset All Breeding Slots', ['type' => 'submit', 'class' => 'btn btn-outline-danger btn-sm']) !!}
+    {!! Form::close() !!}
     <p>Click on a user's name to view/edit their information.</p>
 
     <div>
@@ -76,6 +83,9 @@
                                 <a href="{{ $user->adminUrl }}" class="btn btn-link btn-sm py-0 ml-2">Edit</a>
                                 {!! Form::open(['url' => 'admin/users/' . $user->name . '/cooldowns/reset', 'class' => 'd-inline', 'onsubmit' => 'return confirm(' . e(json_encode('Reset ' . $user->name . '\'s cooldowns?')) . ')']) !!}
                                 {!! Form::button('Reset Cooldowns', ['type' => 'submit', 'class' => 'btn btn-link btn-sm py-0 text-danger']) !!}
+                                {!! Form::close() !!}
+                                {!! Form::open(['url' => 'admin/users/' . $user->name . '/breeding-slots/reset', 'class' => 'd-inline', 'onsubmit' => 'return confirm(' . e(json_encode('Reset breeding slots for ' . $user->name . '\'s mustangs?')) . ')']) !!}
+                                {!! Form::button('Reset Breeding Slots', ['type' => 'submit', 'class' => 'btn btn-link btn-sm py-0 text-danger']) !!}
                                 {!! Form::close() !!}
                             </div>
                         </div>

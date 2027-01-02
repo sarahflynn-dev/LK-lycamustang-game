@@ -43,6 +43,8 @@ Route::group(['prefix' => 'users', 'namespace' => 'Users'], function () {
         Route::get('/', 'UserController@getIndex');
         Route::post('cooldowns/reset', 'UserController@postResetCooldowns');
         Route::post('{name}/cooldowns/reset', 'UserController@postResetCooldowns');
+        Route::post('breeding-slots/reset', 'UserController@postResetBreedingSlots');
+        Route::post('{name}/breeding-slots/reset', 'UserController@postResetBreedingSlots');
 
         Route::get('{name}/edit', 'UserController@getUser');
         Route::post('{name}/basic', 'UserController@postUserBasicInfo');

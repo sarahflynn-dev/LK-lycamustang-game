@@ -92,6 +92,7 @@ Route::group(['prefix' => 'mustang', 'namespace' => 'Mustangs'], function () {
     Route::get('{slug}/gallery', 'MustangController@getMustangGallery');
 
     Route::get('{slug}/lineage', 'LineageController@getLineage');
+    Route::get('{slug}/breeding-slots', 'BreedingSlotController@getMustangSlots');
     Route::get('{slug}/{type}', 'LineageController@getDescendants')->whereIn('type', ['children', 'grandchildren', 'great-grandchildren']);
 });
 Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs'], function () {

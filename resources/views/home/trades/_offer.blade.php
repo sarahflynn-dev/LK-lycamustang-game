@@ -80,6 +80,16 @@
                 </div>
             </div>
         @endif
+        @if ($data['breeding_slots'])
+            <div class="card-header border-top border-bottom-0">
+                Breeding Slots
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach ($data['breeding_slots'] as $slot)
+                    <li class="list-group-item border-bottom-0 border-top">{!! $slot['asset']?->displayName ?? 'Breeding slot' !!}</li>
+                @endforeach
+            </ul>
+        @endif
         @if ($data['currencies'])
             <div class="card-header border-top border-bottom-0">
                 Currencies
@@ -92,7 +102,7 @@
                 @endforeach
             </ul>
         @endif
-        @if (!$data['user_items'] && !$data['currencies'] && !$data['mustangs'])
+        @if (!$data['user_items'] && !$data['currencies'] && !$data['mustangs'] && !$data['breeding_slots'])
             <div class="card-body">{!! $user->displayName !!} has not added anything to their offer.</div>
         @endif
     @else

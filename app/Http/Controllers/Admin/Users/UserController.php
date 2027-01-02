@@ -90,6 +90,30 @@ class UserController extends Controller {
     }
 
     /**
+     * Resets this month's breeding slots for one user's horses, or for every horse when no name is given.
+     *
+     * @param string|null $name
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postResetBreedingSlots(UserService $service, $name = null) {
+        $user = $name ? User::where('name', $name)->first() : null;
+        if ($name && !$user) {
+            abort(404);
+        }
+
+        if ($service->resetBreedingSlots($user, Auth::user())) {
+            flash($user ? 'Breeding slots reset for '.$user->name.'\'s mustangs.' : 'Breeding slots reset for all mustangs.')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash($error)->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Show a user's admin page.
      *
      * @param mixed $name

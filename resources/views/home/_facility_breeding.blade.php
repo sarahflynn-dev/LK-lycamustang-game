@@ -46,8 +46,8 @@
                         <select name="{{ $field }}" id="{{ $field }}" class="form-control breeding-parent" required>
                             <option value="">Pick a {{ $label == 'Sire' ? 'stallion' : 'mare' }}</option>
                             @foreach ($breeding[$list] as $horse)
-                                <option value="{{ $horse->id }}" {{ $horse->slots_left ? '' : 'disabled' }} {{ old($field) == $horse->id ? 'selected' : '' }}>
-                                    {{ $horse->fullName }} ({{ $horse->isGroupHorse ? 'Group Horse' : $horse->slots_left . ' of ' . \App\Services\BreedingManager::slotsFor($horse) . ' left' }})
+                                <option value="{{ $horse->id }}" {{ $horse->slots_left || $horse->is_reserved ? '' : 'disabled' }} {{ old($field) == $horse->id ? 'selected' : '' }}>
+                                    {{ $horse->fullName }} ({{ $horse->isGroupHorse ? 'Group Horse' : ($horse->is_own ? ($horse->is_reserved ? 'slot reserved' : $horse->slots_left . ' ' . ($horse->slots_left == 1 ? 'slot' : 'slots') . ' left') : $horse->slots_left . ' ' . ($horse->slots_left == 1 ? 'slot' : 'slots') . ' from ' . ($horse->user->name ?? 'another owner')) }})
                                 </option>
                             @endforeach
                         </select>

@@ -72,7 +72,7 @@ function calculateGroupCurrency($data) {
  */
 function getAssetKeys($isMustang = false) {
     if (!$isMustang) {
-        return ['items', 'currencies', 'raffle_tickets', 'loot_tables', 'user_items', 'mustangs', 'recipes', 'geno_presets'];
+        return ['items', 'currencies', 'raffle_tickets', 'loot_tables', 'user_items', 'mustangs', 'recipes', 'geno_presets', 'breeding_slots'];
     } else {
         return ['currencies', 'items', 'mustang_items', 'loot_tables'];
     }
@@ -147,6 +147,10 @@ function getAssetModelString($type, $namespaced = true) {
 
         case 'geno_presets':
             return $namespaced ? '\App\Models\Mustang\GenoPreset' : 'Geno';
+            break;
+
+        case 'breeding_slots':
+            return $namespaced ? '\App\Models\Mustang\BreedingSlot' : 'BreedingSlot';
             break;
 
         case 'mustang_items':

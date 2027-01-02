@@ -556,4 +556,32 @@ return [
         'message' => 'Your breeding has failed due to LWS (Lethal White Syndrome).{items}',
         'url'     => 'mustangs?tab=breeding',
     ],
+
+    // BREEDING_SLOT_OFFERED
+    1119 => [
+        'name'    => 'Breeding Slot Offered',
+        'message' => '<a href="{sender_url}">{sender_name}</a> offered you a breeding slot for <a href="{mustang_url}/breeding-slots">{mustang_name}</a> {price}. (<a href="{url}">My Breeding Slots</a>)',
+        'url'     => 'breeding-slots',
+    ],
+
+    // BREEDING_SLOT_ACCEPTED
+    1120 => [
+        'name'    => 'Breeding Slot Accepted',
+        'message' => '<a href="{sender_url}">{sender_name}</a> accepted a breeding slot for <a href="{mustang_url}/breeding-slots">{mustang_name}</a>.',
+        'url'     => 'breeding-slots',
+    ],
+
+    // BREEDING_SLOT_ENDED
+    1121 => [
+        'name'    => 'Breeding Slot Returned or Declined',
+        'message' => '<a href="{sender_url}">{sender_name}</a> {action} a breeding slot for <a href="{mustang_url}/breeding-slots">{mustang_name}</a>.',
+        'url'     => 'breeding-slots',
+    ],
+
+    // BREEDING_SLOT_USED
+    1122 => [
+        'name'    => 'Breeding Slot Used',
+        'message' => '<a href="{sender_url}">{sender_name}</a> used a breeding slot for <a href="{mustang_url}/breeding-slots">{mustang_name}</a>.',
+        'url'     => 'breeding-slots',
+    ],
 ];

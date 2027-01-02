@@ -9,6 +9,7 @@ use App\Models\Mustang\MustangCategory;
 use App\Models\Trade;
 use App\Models\User\User;
 use App\Models\User\UserItem;
+use App\Services\BreedingSlotManager;
 use App\Services\TradeManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -104,6 +105,7 @@ class TradeController extends Controller {
             'item_filter'         => Item::orderBy('name')->get()->keyBy('id'),
             'inventory'           => $inventory,
             'userOptions'         => User::visible()->where('id', '!=', Auth::user()->id)->orderBy('name')->pluck('name', 'id')->toArray(),
+            'slotOptions'         => (new BreedingSlotManager)->tradeOptions(Auth::user()),
             'mustangs'            => Auth::user()->allMustangs()->visible()->tradable()->with('designUpdate')->get(),
             'mustangCategories'   => MustangCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get(),
             'page'                => 'trade',
@@ -140,6 +142,7 @@ class TradeController extends Controller {
             'item_filter'         => Item::orderBy('name')->get()->keyBy('id'),
             'inventory'           => $inventory,
             'userOptions'         => User::visible()->orderBy('name')->pluck('name', 'id')->toArray(),
+            'slotOptions'         => (new BreedingSlotManager)->tradeOptions(Auth::user(), $trade),
             'mustangs'            => Auth::user()->allMustangs()->visible()->with('designUpdate')->get(),
             'mustangCategories'   => MustangCategory::visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->get(),
             'page'                => 'trade',
@@ -154,7 +157,7 @@ class TradeController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postCreateTrade(Request $request, TradeManager $service) {
-        if ($trade = $service->createTrade($request->only(['recipient_id', 'comments', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity', 'mustang_id']), Auth::user())) {
+        if ($trade = $service->createTrade($request->only(['recipient_id', 'comments', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity', 'mustang_id', 'breeding_slot_id', 'breeding_slot_count']), Auth::user())) {
             flash('Trade created successfully.')->success();
 
             return redirect()->to($trade->url);
@@ -176,7 +179,7 @@ class TradeController extends Controller {
      * @return \Illuminate\Http\RedirectResponse
      */
     public function postEditTrade(Request $request, TradeManager $service, $id) {
-        if ($trade = $service->editTrade($request->only(['comments', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity', 'mustang_id']) + ['id' => $id], Auth::user())) {
+        if ($trade = $service->editTrade($request->only(['comments', 'stack_id', 'stack_quantity', 'currency_id', 'currency_quantity', 'mustang_id', 'breeding_slot_id', 'breeding_slot_count']) + ['id' => $id], Auth::user())) {
             flash('Trade offer edited successfully.')->success();
         } else {
             foreach ($service->errors()->getMessages()['error'] as $error) {

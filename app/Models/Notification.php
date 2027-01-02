@@ -191,4 +191,8 @@ class Notification extends Model {
     public const FACILITY_LEVEL_REWARD = 1116;
     public const DESIGN_APPROVED_CHANGED = 1117;
     public const BREEDING_FAILED = 1118;
+    public const BREEDING_SLOT_OFFERED = 1119;
+    public const BREEDING_SLOT_ACCEPTED = 1120;
+    public const BREEDING_SLOT_ENDED = 1121;
+    public const BREEDING_SLOT_USED = 1122;
 }

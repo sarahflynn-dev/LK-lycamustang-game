@@ -19,6 +19,7 @@
         <div class="sidebar-item"><a href="{{ url('submissions') }}" class="{{ set_active('submissions*') }}"><i class="fas fa-map-signs fa-fw" aria-hidden="true"></i>Mission Entries</a></div>
         <div class="sidebar-item"><a href="{{ url('claims') }}" class="{{ set_active('claims*') }}"><i class="fas fa-file-invoice fa-fw" aria-hidden="true"></i>Claims</a></div>
         <div class="sidebar-item"><a href="{{ url('mustangs/transfers/incoming') }}" class="{{ set_active('mustangs/transfers*') }}"><i class="fas fa-exchange-alt fa-fw" aria-hidden="true"></i>Transfers</a></div>
+        <div class="sidebar-item"><a href="{{ url('breeding-slots') }}" class="{{ set_active('breeding-slots*') }}"><i class="fas fa-ticket-alt fa-fw" aria-hidden="true"></i>Breeding Slots</a></div>
         <div class="sidebar-item"><a href="{{ url('trades/open') }}" class="{{ set_active('trades/open*') }}"><i class="fas fa-handshake fa-fw" aria-hidden="true"></i>Trades</a></div>
         <div class="sidebar-item"><a href="{{ url('comments/liked') }}" class="{{ set_active('comments/liked*') }}"><i class="fas fa-heart fa-fw" aria-hidden="true"></i>Liked Comments</a></div>
     </li>

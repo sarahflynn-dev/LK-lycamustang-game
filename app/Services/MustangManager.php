@@ -1816,6 +1816,9 @@ class MustangManager extends Service {
             $recipient->settings->save();
         }
 
+        // Breeding slots the old owner hadn't finished giving away
+        BreedingSlotManager::ownerChanged($mustang);
+
         // Update mustang owner, sort order and cooldown
         $mustang->sort = 0;
         if (is_object($recipient)) {

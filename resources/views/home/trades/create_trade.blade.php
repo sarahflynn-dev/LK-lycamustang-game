@@ -28,6 +28,7 @@
     </div>
     @include('widgets._inventory_select', ['user' => Auth::user(), 'inventory' => $inventory, 'categories' => $categories, 'selected' => [], 'page' => $page])
     @include('widgets._my_mustang_select', ['readOnly' => true, 'categories' => $mustangCategories])
+    @include('widgets._breeding_slot_select')
     @include('widgets._bank_select', ['owner' => Auth::user(), 'selected' => null, 'isTransferrable' => true])
     <div class="text-right">{!! Form::submit('Create Trade', ['class' => 'btn btn-primary']) !!}</div>
     {!! Form::close() !!}

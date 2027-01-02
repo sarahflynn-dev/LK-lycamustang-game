@@ -31,6 +31,9 @@
             @endforeach
         </div>
     @endif
+    @foreach ($data['breeding_slots'] as $slot)
+        <div>{!! $slot['asset']?->displayName ?? 'Breeding slot' !!}</div>
+    @endforeach
     @if ($data['currencies'])
         <div>
             @foreach ($data['currencies'] as $currency)
