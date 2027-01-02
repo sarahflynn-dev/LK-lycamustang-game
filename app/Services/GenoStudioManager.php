@@ -195,6 +195,7 @@ class GenoStudioManager extends Service {
             return $this->reroll($geno, $genes, $anomalies, $sire, $dam, $isFinal);
         }
 
+        $oldGenes = $genes;
         $old = [Genetics::write($genes), $anomalies];
         $notes = [];
         $isRandom = false;
@@ -217,6 +218,14 @@ class GenoStudioManager extends Service {
         }
         if (!$isRandom && $old == [Genetics::write($genes), $anomalies]) {
             throw new \Exception($data['message'] ?: $tag->item->name.' wouldn\'t change anything on this Geno.');
+        }
+        // Only the genes that changed, so one that was already unusual doesn't get in the way of other items
+        $changed = array_filter($genes, fn ($pair, $locus) => $pair !== $oldGenes[$locus], ARRAY_FILTER_USE_BOTH);
+        if ($sire && $dam) {
+            [$sireGenes, $damGenes] = $this->parentGenes($geno, $sire, $dam);
+            if (!Genetics::isPossible($sireGenes, $damGenes, $changed)) {
+                throw new \Exception('That item cannot be used because the result is not genetically possible from the parents.');
+            }
         }
 
         return ['after' => $this->describe($geno, [
@@ -300,7 +309,7 @@ class GenoStudioManager extends Service {
 
         $kept = array_values(array_filter($anomalies, fn () => random_int(0, 1) == 1));
         if ($hasParents) {
-            $foal = (new BreedingManager)->offspring($sire, $dam);
+            $foal = (new BreedingManager)->offspring($sire, $dam, ...$this->parentGenes($geno, $sire, $dam));
         } else {
             $foal = ['genotype' => $generator->drawExact($counts)];
             // A re-rolled abnormality can be any of them
@@ -358,7 +367,25 @@ class GenoStudioManager extends Service {
         $sire = $parents->get($lineage->sire_id);
         $dam = $parents->get($lineage->dam_id);
 
-        return $sire && $dam && Genetics::parse($sire->genotype) && Genetics::parse($dam->genotype) ? [$sire, $dam] : [null, null];
+        return $sire && $dam && count(array_filter($this->parentGenes($geno, $sire, $dam))) == 2 ? [$sire, $dam] : [null, null];
+    }
+
+    /**
+     * Gets the genes a Geno's parents had when it was born. Uses what they have now if that wasn't saved, or can't be read anymore.
+     *
+     * @param Mustang $geno
+     * @param Mustang $sire
+     * @param Mustang $dam
+     *
+     * @return array the sire's and dam's, each null if it can't be read
+     */
+    private function parentGenes($geno, $sire, $dam) {
+        $saved = $geno->parent_genotypes;
+
+        return [
+            Genetics::parse($saved['sire'] ?? null) ?? Genetics::parse($sire->genotype),
+            Genetics::parse($saved['dam'] ?? null) ?? Genetics::parse($dam->genotype),
+        ];
     }
 
     /**

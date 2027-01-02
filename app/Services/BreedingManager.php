@@ -265,11 +265,13 @@ class BreedingManager extends Service {
      *
      * @param Mustang $sire
      * @param Mustang $dam
+     * @param array   $sireGenes
+     * @param array   $damGenes
      *
      * @return array sex, temperament, subtype_id, genotype and anomaly
      */
-    public function offspring($sire, $dam) {
-        return $this->foal($sire, $dam, Genetics::parse($sire->genotype), Genetics::parse($dam->genotype), []);
+    public function offspring($sire, $dam, $sireGenes, $damGenes) {
+        return $this->foal($sire, $dam, $sireGenes, $damGenes, []);
     }
 
     /**

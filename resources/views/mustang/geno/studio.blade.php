@@ -9,7 +9,7 @@
     @php $editsLeft = $mustang->genoEditsLeft; @endphp
 
     <h1>Geno Studio</h1>
-    <p>Change this Geno with an item. You'll see a preview first, and changes don't need staff approval. Each one uses up the item and one edit, and can't be undone.</p>
+    <p>Change this Geno with an item. You'll see a preview first, and changes don't need staff approval. Each one uses up the item and one edit, and can't be undone. If this Geno has two parents, its genes can only become ones they could have passed on.</p>
 
     <div class="card mb-3">
         <div class="card-body">

@@ -131,6 +131,27 @@ class Genetics {
     }
 
     /**
+     * Checks whether two parents could have a foal with these genes: at each locus, one allele from the sire and one from the dam.
+     *
+     * @param array $sireGenes from parse()
+     * @param array $damGenes
+     * @param array $genes     the foal's, by locus. Only the loci given are checked
+     *
+     * @return bool
+     */
+    public static function isPossible($sireGenes, $damGenes, $genes) {
+        foreach ($genes as $locus => [$first, $second]) {
+            $sire = $sireGenes[$locus];
+            $dam = $damGenes[$locus];
+            if (!(in_array($first, $sire, true) && in_array($second, $dam, true)) && !(in_array($second, $sire, true) && in_array($first, $dam, true))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Writes allele pairs back as a genotype, in the usual order and spelling.
      *
      * @param array $genes pairs of alleles, by locus

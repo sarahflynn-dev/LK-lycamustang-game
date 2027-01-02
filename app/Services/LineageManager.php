@@ -53,7 +53,11 @@ class LineageManager extends Service {
             $lineage->mustang_id = $mustang->id;
             $lineage->forceFill($columns);
             if ($lineage->isDirty()) {
+                $newParents = $lineage->isDirty(['sire_id', 'dam_id']);
                 $lineage->save();
+                if ($mustang->is_geno && $newParents) {
+                    $this->saveParentGenotypes($mustang, $lineage);
+                }
 
                 // Creation is already logged
                 if (!$mustang->wasRecentlyCreated) {
@@ -74,6 +78,21 @@ class LineageManager extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Keeps a copy of both parents' genotypes on a Geno. The Geno Studio uses them to tell what the parents could produce,
+     * even if they're changed later.
+     *
+     * @param Mustang        $geno
+     * @param MustangLineage $lineage
+     */
+    private function saveParentGenotypes($geno, $lineage) {
+        $genotypes = Mustang::withTrashed()->whereIn('id', array_filter([$lineage->sire_id, $lineage->dam_id]))->pluck('genotype', 'id');
+        $geno->parent_genotypes = $lineage->sire_id && $lineage->dam_id
+            ? ['sire' => $genotypes->get($lineage->sire_id), 'dam' => $genotypes->get($lineage->dam_id)]
+            : null;
+        $geno->save();
     }
 
     /**

@@ -55,7 +55,16 @@ class Mustang extends Model {
      */
     protected $casts = [
         'transferrable_at' => 'datetime',
+        // The sire's and dam's when a Geno got them, which decide what the Geno Studio can turn it into
+        'parent_genotypes' => 'array',
     ];
+
+    /**
+     * The attributes left out when the model is turned into an array or JSON.
+     *
+     * @var array
+     */
+    protected $hidden = ['parent_genotypes'];
 
     /**
      * Whether the model contains timestamps to be saved and updated.

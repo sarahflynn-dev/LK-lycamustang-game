@@ -4,6 +4,7 @@
 @endphp
 <p>Players use this item on their Genos in the Geno Studio, without staff approval. It uses up the item and one of the Geno's edits.</p>
 <p>For example, a Winterberry that gives two copies of Lp would use "Give two copies, if it has one" with "Lp". To refuse a Geno that already has both, pick "Has two copies of" with "Lp" below, and write the message.</p>
+<p>If a Geno has two parents, the item is always refused when they couldn't have a foal with those genes. You don't need to set that up. Abnormalities aren't checked.</p>
 
 <h3 class="h5">What It Does</h3>
 <p class="small">Changes happen in order. A change that can't be made is skipped, such as adding a copy when there's no room. A re-roll has to be the only change.</p>
