@@ -59,17 +59,17 @@
     <div class="card-body {{ $withTabs ? 'tab-content' : '' }}">
         <div class="{{ $withTabs ? 'tab-pane fade show active' : '' }}" id="info-{{ $tabId }}">
             @foreach (['Phenotype' => $geno->phenotype, 'Genotype' => $geno->genotype, 'Build' => $geno->image?->subtype?->name] as $label => $value)
-                <div class="row no-gutters">
+                <div class="row no-gutters {{ $iconLabels ? '' : 'align-items-baseline' }}">
                     @if ($iconLabels)
                         <div class="col-auto geno-icon-label" title="{{ $label }}">
                             <i class="fa-solid {{ $labelIcons[$label] }}" aria-hidden="true"></i><span class="sr-only">{{ $label }}</span>
                         </div>
                     @else
-                        <div class="col-4">
-                            <h5>{{ $label }}</h5>
+                        <div class="col-4 col-sm-3">
+                            <h5 class="mb-0">{{ $label }}</h5>
                         </div>
                     @endif
-                    <div class="{{ $iconLabels ? 'col' : 'col-8' }} pl-1">
+                    <div class="{{ $iconLabels ? 'col' : 'col-8 col-sm-9' }} pl-1">
                         @if ($value)
                             {{ $value }}
                         @else
@@ -78,8 +78,8 @@
                     </div>
                 </div>
             @endforeach
-            {{-- My Genos and the Geno masterlist: only the owner, centred at the bottom --}}
-            <div class="info-pills {{ $iconLabels ? 'justify-content-center' : '' }}">
+            {{-- Centred at the bottom. My Genos and the Geno masterlist only show the owner --}}
+            <div class="info-pills justify-content-center">
                 <div class="info-pill owner-pill">{!! $geno->displayOwner !!}</div>
                 @if (!$iconLabels)
                 <div class="info-pill image-dates">

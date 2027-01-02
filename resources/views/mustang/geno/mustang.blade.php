@@ -11,7 +11,7 @@
 
     {{-- Genos have no image: their info card sits where it would be --}}
     <div class="row mb-3">
-        <div class="col-lg-7 col-md-9 d-flex">
+        <div class="col-12 d-flex" style="max-width: 456px;">
             @include('mustang.geno._info_card', ['geno' => $mustang, 'withTabs' => true])
         </div>
     </div>
