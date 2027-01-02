@@ -119,7 +119,7 @@ return [
         'Och Sc'    => ['Rust', 'Rusted Bay', 'Rusted Black'],
         'Och S'     => ['Sage', 'Hunter Bay', 'Nightcap'],
         'Och msf'   => ['Oyster', 'Oyster Bay', 'Black Oyster'],
-        'Sc S'      => ['Plum', 'Plum Bay', 'Plum Black'],
+        'Sc S'      => ['Sherry', 'Sherry Bay', 'Sherry Black'],
         'Sc msf'    => ['Rosegold', 'Rosegold Bay', 'Smoky Rosegold'],
         'S msf'     => ['Flint Chestnut', 'India Bay', 'Blueblack'],
     ],
