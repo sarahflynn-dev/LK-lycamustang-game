@@ -121,11 +121,11 @@ class MustangImageController extends Controller {
         if (!$image) {
             abort(404);
         }
-        // Height is edited here for mustangs; Genos have none
+        // The name and height are edited here for mustangs; Genos have neither
         if (!$image->mustang->is_geno) {
-            $request->validate(Mustang::heightRules());
+            $request->validate(['name' => 'required|string|max:100'] + Mustang::heightRules());
         }
-        $data = $request->only(['species_id', 'subtype_id', 'feature_id', 'feature_data', 'background_item_id', 'height']);
+        $data = $request->only(['species_id', 'subtype_id', 'feature_id', 'feature_data', 'background_item_id', 'height', 'name']);
         if ($service->updateImageFeatures($data, $image, Auth::user())) {
             flash('Mustang traits edited successfully.')->success();
         } else {
@@ -413,7 +413,7 @@ class MustangImageController extends Controller {
         }
         $options = $mustang->user ? $mustang->getSpareBackgrounds()->all() : [];
         if ($item = $mustang->background()->with('stack.item')->first()?->stack?->item) {
-            $options = [$item->id => $item->name.' (applied now)'] + $options;
+            $options = [$item->id => $item->name.' (equipped)'] + $options;
         }
 
         return $options;

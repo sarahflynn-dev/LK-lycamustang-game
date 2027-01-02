@@ -503,6 +503,7 @@ class MustangManager extends Service {
             $old['features'] = $this->generateFeatureList($image);
             $old['species'] = $image->species_id ? $image->species->displayName : null;
             $old['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
+            $old['name'] = $image->mustang->name;
             $old['height'] = $image->mustang->height;
             $applied = $image->mustang->background()->with('stack.item')->first();
             $old['background'] = $applied?->stack?->item?->displayName;
@@ -527,11 +528,15 @@ class MustangManager extends Service {
             $new['species'] = $image->species_id ? $image->species->displayName : null;
             $new['subtype'] = $image->subtype_id ? $image->subtype->displayName : null;
 
-            // Height is set here for mustangs (Genos have none)
+            // The name and height are set here for mustangs (Genos have neither)
+            if (!$image->mustang->is_geno && isset($data['name'])) {
+                $image->mustang->name = $data['name'];
+            }
             if (!$image->mustang->is_geno && isset($data['height'])) {
                 $image->mustang->height = $data['height'];
             }
             $image->mustang->save();
+            $new['name'] = $image->mustang->name;
             $new['height'] = $image->mustang->height;
 
             // The background behind the art: the same one the owner applies from their inventory.

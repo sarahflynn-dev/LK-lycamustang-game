@@ -1,4 +1,11 @@
 {!! Form::open(['url' => 'admin/mustang/image/' . $image->id . '/traits']) !!}
+@if (!$image->mustang->is_geno)
+    <div class="form-group">
+        {!! Form::label('name', 'Name') !!} {!! add_help('What the mustang is called day to day. This doesn\'t change its Registered Title.') !!}
+        {!! Form::text('name', $image->mustang->name, ['class' => 'form-control', 'maxlength' => 100, 'required']) !!}
+    </div>
+@endif
+
 <div class="form-group">
     {!! Form::label('Species') !!}
     {!! Form::select('species_id', $specieses, $image->species_id, ['class' => 'form-control', 'id' => 'species']) !!}

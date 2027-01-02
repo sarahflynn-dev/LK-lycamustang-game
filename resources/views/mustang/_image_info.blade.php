@@ -15,9 +15,11 @@
                     @if ($bioMustang->registered_name)
                         <span class="mustang-bio-name">{{ $bioMustang->registered_name }}</span>
                     @elseif (!$bioMustang->is_geno)
-                        <span class="text-muted">Not registered yet</span>
+                        {{-- The owner's goes to the registration form --}}
                         @if (Auth::check() && Auth::user()->id == $bioMustang->user_id)
-                            <a href="{{ $bioMustang->url . '/approval' }}" class="ml-1">Register</a>
+                            <a href="{{ $bioMustang->url . '/approval' }}">Unregistered</a>
+                        @else
+                            <span class="text-muted">Unregistered</span>
                         @endif
                     @endif
                     @if ($bioTraits)
