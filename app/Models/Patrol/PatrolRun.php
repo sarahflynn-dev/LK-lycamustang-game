@@ -8,7 +8,7 @@ use App\Models\Model;
 use App\Models\Mustang\Mustang;
 
 /**
- * A Trail Patrol a user has sent out.
+ * A patrol a user has sent out.
  */
 class PatrolRun extends Model {
     /**

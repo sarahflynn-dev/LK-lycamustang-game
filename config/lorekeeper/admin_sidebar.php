@@ -302,7 +302,7 @@ return [
                 'sort' => 'Currenc',
             ],
             [
-                'name' => 'Trail Patrols',
+                'name' => 'Patrols',
                 'url'  => 'admin/data/patrols',
             ],
             [

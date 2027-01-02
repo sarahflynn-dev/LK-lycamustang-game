@@ -5,7 +5,7 @@
 @endsection
 
 @section('admin-content')
-    {!! breadcrumbs(['Admin Panel' => 'admin', 'Trail Patrols' => 'admin/data/patrols', ($event->id ? 'Edit' : 'Create') . ' Event' => 'admin/data/patrols/events/' . ($event->id ? 'edit/' . $event->id : 'create')]) !!}
+    {!! breadcrumbs(['Admin Panel' => 'admin', 'Patrols' => 'admin/data/patrols', ($event->id ? 'Edit' : 'Create') . ' Event' => 'admin/data/patrols/events/' . ($event->id ? 'edit/' . $event->id : 'create')]) !!}
     <h1>{{ $event->id ? 'Edit' : 'Create' }} Event</h1>
 
     {!! Form::open(['url' => 'admin/data/patrols/events/' . ($event->id ? 'edit/' . $event->id : 'create')]) !!}

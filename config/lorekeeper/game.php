@@ -44,7 +44,7 @@ return [
             'train_d_2'         => ['name' => 'Stat 85 to 99: chance of +2 (%)', 'default' => 2, 'min' => 1, 'max' => 97],
             'train_d_3'         => ['name' => 'Stat 85 to 99: chance of +3 (%)', 'default' => 1, 'min' => 1, 'max' => 97],
         ],
-        'Trail Patrols' => [
+        'Patrols' => [
             'patrol_limit'       => ['name' => 'Patrols a player can have out at once', 'default' => 2, 'min' => 1, 'max' => 20],
             'patrol_group_bonus' => ['name' => 'Extra rewards for each member after the first horse (%)', 'default' => 10, 'min' => 0, 'max' => 100],
         ],

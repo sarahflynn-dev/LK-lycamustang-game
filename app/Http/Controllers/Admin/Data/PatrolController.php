@@ -19,7 +19,7 @@ class PatrolController extends Controller {
     | Admin / Patrol Controller
     |--------------------------------------------------------------------------
     |
-    | Handles where Trail Patrols can go, and what can happen on them.
+    | Handles where Patrols can go, and what can happen on them.
     |
     */
 

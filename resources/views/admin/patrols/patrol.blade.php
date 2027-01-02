@@ -5,7 +5,7 @@
 @endsection
 
 @section('admin-content')
-    {!! breadcrumbs(['Admin Panel' => 'admin', 'Trail Patrols' => 'admin/data/patrols', ($patrol->id ? 'Edit' : 'Create') . ' Patrol' => 'admin/data/patrols/' . ($patrol->id ? 'edit/' . $patrol->id : 'create')]) !!}
+    {!! breadcrumbs(['Admin Panel' => 'admin', 'Patrols' => 'admin/data/patrols', ($patrol->id ? 'Edit' : 'Create') . ' Patrol' => 'admin/data/patrols/' . ($patrol->id ? 'edit/' . $patrol->id : 'create')]) !!}
     <h1>{{ $patrol->id ? 'Edit' : 'Create' }} Patrol</h1>
 
     {!! Form::model($patrol, ['url' => 'admin/data/patrols/' . ($patrol->id ? 'edit/' . $patrol->id : 'create')]) !!}
@@ -29,7 +29,7 @@
             {!! Form::number('minutes', null, ['class' => 'form-control', 'min' => 1, 'max' => 43200, 'required']) !!}
         </div>
         <div class="col-md-4 form-group">
-            {!! Form::label('energy', 'Energy') !!} {!! add_help('Used by each of the player\'s own horses. Group Horses never get tired.') !!}
+            {!! Form::label('energy', 'Energy') !!} {!! add_help('Used by each horse that goes. Group Horses can\'t be sent.') !!}
             {!! Form::number('energy', null, ['class' => 'form-control', 'min' => 0, 'max' => 1000, 'required']) !!}
         </div>
         <div class="col-md-4 form-group">

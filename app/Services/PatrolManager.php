@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 class PatrolManager extends Service {
     /**
-     * Gets what a user can send: their own horses, the Group Horses, their Handlers and their patrol items.
+     * Gets what a user can send: their own horses, their Handlers and their patrol items.
      *
      * @param User $user
      *
@@ -33,7 +33,6 @@ class PatrolManager extends Service {
 
         return [
             'horses'      => $horses,
-            'groupHorses' => Mustang::groupHorse()->where('is_visible', 1)->with('category')->orderBy('number')->get()->each(fn ($horse) => $horse->is_busy = in_array($horse->id, $busy['mustangs'])),
             'handlers'    => Character::where('user_id', $user->id)->orderBy('name')->get()->each(fn ($handler) => $handler->is_busy = in_array($handler->id, $busy['characters'])),
             'items'       => $this->items($user),
         ];
@@ -96,17 +95,13 @@ class PatrolManager extends Service {
                 throw new \Exception('Somebody you picked is already out on a patrol.');
             }
 
-            // Horses. Group Horses have every stat at its best, and never get tired.
+            // The user's own horses. Group Horses can't go.
             $stats = array_fill_keys(array_keys(HorseState::STATS), 0);
             sort($mustangIds);
             foreach ($mustangIds as $id) {
-                $horse = Mustang::where('id', $id)->where(fn ($query) => $query->ownHorses($user)->orWhere(fn ($query) => $query->groupHorse()->where('is_visible', 1)))->lockForUpdate()->first();
+                $horse = Mustang::where('id', $id)->ownHorses($user)->lockForUpdate()->first();
                 if (!$horse) {
-                    throw new \Exception('Please pick your own horses or Group Horses. Horses in a trade can\'t go.');
-                }
-                if ($horse->isGroupHorse) {
-                    $stats = array_map(fn () => HorseState::MAX_STAT, $stats);
-                    continue;
+                    throw new \Exception('Please pick your own horses. Group Horses and horses in a trade can\'t go.');
                 }
                 $state = HorseManager::lockState($horse);
                 if ($patrol->energy) {
@@ -314,7 +309,7 @@ class PatrolManager extends Service {
     | Patrol Manager
     |--------------------------------------------------------------------------
     |
-    | Sends players' horses and Handlers on Trail Patrols, and gives them what
+    | Sends players' horses and Handlers on Patrols, and gives them what
     | they bring back. The user is locked first, so double clicks can't send or
     | finish a patrol twice.
     |

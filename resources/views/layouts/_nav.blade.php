@@ -23,7 +23,7 @@
                         </a>
                         <div class="dropdown-menu" aria-labelledby="queueDropdown">
                             <a class="dropdown-item" href="{{ url('patrols') }}">
-                                <i class="fas fa-route"></i>Trail Patrols
+                                <i class="fas fa-route"></i>Patrols
                             </a>
                             <a class="dropdown-item" href="{{ url('sightings') }}">
                                 <i class="hgi hgi-stroke hgi-rounded hgi-binoculars"></i>Sightings

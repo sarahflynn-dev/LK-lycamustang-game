@@ -15,7 +15,7 @@ class PatrolService extends XpService {
     | Patrol Service
     |--------------------------------------------------------------------------
     |
-    | Handles the Trail Patrols and events that staff set up. Rewards are chosen
+    | Handles the Patrols and events that staff set up. Rewards are chosen
     | and checked as they are for levels; see XpService. Players' patrols are in
     | PatrolManager.
     |

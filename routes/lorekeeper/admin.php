@@ -199,7 +199,7 @@ Route::group(['prefix' => 'data', 'namespace' => 'Data', 'middleware' => 'power:
     // XP & LEVELS
     Route::get('xp', 'XpController@getIndex');
     Route::post('xp', 'XpController@postIndex');
-    // TRAIL PATROLS
+    // PATROLS
     Route::get('patrols', 'PatrolController@getIndex');
     Route::get('patrols/create', 'PatrolController@getPatrol');
     Route::post('patrols/create', 'PatrolController@postPatrol');

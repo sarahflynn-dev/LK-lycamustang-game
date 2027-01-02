@@ -1,4 +1,4 @@
-<p>A player can pick one of these when they send a Trail Patrol. It's used up straight away.</p>
+<p>A player can pick one of these when they send a patrol. It's used up straight away.</p>
 <div class="row">
     <div class="col-md-8 form-group">
         {!! Form::label('effect', 'What It Does') !!}

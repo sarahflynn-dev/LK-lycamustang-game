@@ -5,7 +5,7 @@
 @endsection
 
 @section('home-content')
-    {!! breadcrumbs(['Trail Patrols' => 'patrols', $patrol->name => 'patrols/' . $patrol->id]) !!}
+    {!! breadcrumbs(['Patrols' => 'patrols', $patrol->name => 'patrols/' . $patrol->id]) !!}
     <h1>{{ $patrol->name }}</h1>
     @if ($patrol->description)
         <p>{!! nl2br(e($patrol->description)) !!}</p>
@@ -17,8 +17,8 @@
 
     @if ($isFull)
         <div class="alert alert-info">You have as many patrols out as you can. <a href="{{ url('patrols') }}">Finish one</a> to send another.</div>
-    @elseif ($horses->isEmpty() && $groupHorses->isEmpty())
-        <div class="alert alert-secondary">There aren't any horses to send yet.</div>
+    @elseif ($horses->isEmpty())
+        <div class="alert alert-secondary">You don't have any mustangs to send yet. Group Horses can't go on patrols.</div>
     @else
         {!! Form::open(['url' => 'patrols/' . $patrol->id]) !!}
         <h2>Pick Your Group</h2>
@@ -29,21 +29,10 @@
                     <label for="horse{{ $index }}">{{ $label }}</label>
                     <select name="mustang_ids[]" id="horse{{ $index }}" class="form-control" {{ $index ? '' : 'required' }}>
                         <option value="">{{ $index ? 'None' : 'Pick a horse' }}</option>
-                        @if ($horses->count())
-                            <optgroup label="Your Mustangs">
-                                @foreach ($horses as $horse)
-                                    <option value="{{ $horse->id }}" {{ $horse->is_busy || $horse->energy_now < $patrol->energy ? 'disabled' : '' }} {{ old('mustang_ids.' . $index) == $horse->id ? 'selected' : '' }}>
-                                        {{ $horse->fullName }} ({{ $horse->is_busy ? 'on patrol' : ($patrol->statName ? $patrol->statName . ' ' . ($horse->horseState->{$patrol->stat} ?? 0) . ', ' : '') . $horse->energy_now . ' energy' }})</option>
-                                @endforeach
-                            </optgroup>
-                        @endif
-                        @if ($groupHorses->count())
-                            <optgroup label="Group Horses">
-                                @foreach ($groupHorses as $horse)
-                                    <option value="{{ $horse->id }}" {{ $horse->is_busy ? 'disabled' : '' }} {{ old('mustang_ids.' . $index) == $horse->id ? 'selected' : '' }}>{{ $horse->fullName }}{{ $horse->is_busy ? ' (on your other patrol)' : '' }}</option>
-                                @endforeach
-                            </optgroup>
-                        @endif
+                        @foreach ($horses as $horse)
+                            <option value="{{ $horse->id }}" {{ $horse->is_busy || $horse->energy_now < $patrol->energy ? 'disabled' : '' }} {{ old('mustang_ids.' . $index) == $horse->id ? 'selected' : '' }}>
+                                {{ $horse->fullName }} ({{ $horse->is_busy ? 'on patrol' : ($patrol->statName ? $patrol->statName . ' ' . ($horse->horseState->{$patrol->stat} ?? 0) . ', ' : '') . $horse->energy_now . ' energy' }})</option>
+                        @endforeach
                     </select>
                 </div>
             @endforeach

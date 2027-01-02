@@ -1385,7 +1385,7 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .facility-progress .progress { max-width: none; }
 .horse-stats { max-width: 420px; }
 
-/* Trail Patrols */
+/* Patrols */
 .patrol-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-bottom: 1.5rem; }
 .patrol-cards .card { margin: 0; }
 .patrol-facts li { margin-bottom: .2rem; }

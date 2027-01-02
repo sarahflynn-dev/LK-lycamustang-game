@@ -1,12 +1,12 @@
 @extends('admin.layout')
 
 @section('admin-title')
-    Trail Patrols
+    Patrols
 @endsection
 
 @section('admin-content')
-    {!! breadcrumbs(['Admin Panel' => 'admin', 'Trail Patrols' => 'admin/data/patrols']) !!}
-    <h1>Trail Patrols</h1>
+    {!! breadcrumbs(['Admin Panel' => 'admin', 'Patrols' => 'admin/data/patrols']) !!}
+    <h1>Patrols</h1>
     <p>These are the trails players can send their horses down. How many patrols a player can have out, and the bonus for bigger groups, are in <a href="{{ url('admin/game-settings') }}">Game Settings</a>.</p>
     <div class="text-right mb-3"><a class="btn btn-primary" href="{{ url('admin/data/patrols/create') }}"><i class="fas fa-plus"></i> Create Patrol</a></div>
     @if ($patrols->count())

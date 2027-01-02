@@ -11,7 +11,7 @@ class PatrolService extends Service {
     | Patrol Item Service
     |--------------------------------------------------------------------------
     |
-    | Patrol items are picked when sending a Trail Patrol, and used up. Their
+    | Patrol items are picked when sending a patrol, and used up. Their
     | settings are what they do and how much.
     |
     */

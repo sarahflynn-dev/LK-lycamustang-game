@@ -136,7 +136,7 @@ return [
         'background_color' => '#4f6b3a',
     ],
 
-    // Used up when sending a Trail Patrol, for better stats, more rewards or a shorter trip.
+    // Used up when sending a patrol, for better stats, more rewards or a shorter trip.
     // Used up in the Geno Studio, to change a Geno without staff approval.
     'geno-studio' => [
         'name'             => 'Geno Studio',
@@ -145,7 +145,7 @@ return [
     ],
 
     'patrol' => [
-        'name'             => 'Trail Patrol',
+        'name'             => 'Patrol',
         'text_color'       => '#ffffff',
         'background_color' => '#2f6f73',
     ],

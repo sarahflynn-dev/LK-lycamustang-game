@@ -62,7 +62,7 @@ class GameSetup {
         $add('Things to Do', 'A published story', StoryStoryline::where('is_published', 1)->exists(), 'Story Mode is where new players start.', 'admin/story/storylines');
         $add('Things to Do', 'A story that gives a Geno', self::storyGivesGeno(), 'A player\'s first Geno comes from the story. Add a Random Geno to a page or an ending.', 'admin/story/storylines');
         $add('Things to Do', 'Random Genos', GenoPreset::exists(), 'The limits for Genos given as rewards.', 'admin/data/random-genos');
-        $add('Things to Do', 'Trail Patrols', Patrol::active()->whereNotNull('rewards')->exists(), 'At least one active patrol with rewards.', 'admin/data/patrols');
+        $add('Things to Do', 'Patrols', Patrol::active()->whereNotNull('rewards')->exists(), 'At least one active patrol with rewards.', 'admin/data/patrols');
         $add('Things to Do', 'Patrol events', PatrolEvent::where('is_active', 1)->exists(), 'Optional, but patrols are more fun when something happens.', 'admin/data/patrols');
         $add('Things to Do', 'Missions', Mission::where('is_active', 1)->exists(), 'At least one active mission.', 'admin/data/missions');
 

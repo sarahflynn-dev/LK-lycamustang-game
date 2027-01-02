@@ -1,12 +1,12 @@
 @extends('home.layout')
 
 @section('home-title')
-    Trail Patrols
+    Patrols
 @endsection
 
 @section('home-content')
-    {!! breadcrumbs(['Trail Patrols' => 'patrols']) !!}
-    <h1>Trail Patrols</h1>
+    {!! breadcrumbs(['Patrols' => 'patrols']) !!}
+    <h1>Patrols</h1>
     <p class="mb-1">Send a group of horses &amp; riders on a patrol to scout the area.</p>
     <p class="small text-muted"><i class="fas fa-info" aria-hidden="true"></i> Trained horses with higher stats increase your reward yield.</p>
 

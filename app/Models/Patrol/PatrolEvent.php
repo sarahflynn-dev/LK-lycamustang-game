@@ -5,7 +5,7 @@ namespace App\Models\Patrol;
 use App\Models\Model;
 
 /**
- * Something that can happen on a Trail Patrol, with 2 to 4 choices. Each choice has a name, an optional stat check,
+ * Something that can happen on a patrol, with 2 to 4 choices. Each choice has a name, an optional stat check,
  * and what happens and is found when it works and when it doesn't.
  */
 class PatrolEvent extends Model {

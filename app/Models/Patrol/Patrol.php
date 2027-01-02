@@ -8,7 +8,7 @@ use App\Models\WorldExpansion\Location;
 use App\Models\Xp\Level;
 
 /**
- * Somewhere horses can be sent on a Trail Patrol.
+ * Somewhere horses can be sent on a patrol.
  */
 class Patrol extends Model {
     /**

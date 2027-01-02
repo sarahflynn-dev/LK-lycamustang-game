@@ -115,7 +115,7 @@ class GenoPreset extends Model {
             $uses[] = 'a Facility level';
         }
         if (Patrol::all()->contains(fn ($patrol) => $has($patrol->rewards) || $has($patrol->fail_rewards))) {
-            $uses[] = 'a Trail Patrol';
+            $uses[] = 'a patrol';
         }
         if (PatrolEvent::all()->contains(fn ($event) => collect($event->choices)->contains(fn ($choice) => $has($choice['pass_rewards']) || $has($choice['fail_rewards'])))) {
             $uses[] = 'a patrol event';

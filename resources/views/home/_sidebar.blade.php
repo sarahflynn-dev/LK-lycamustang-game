@@ -13,7 +13,7 @@
     </li>
     <li class="sidebar-section">
         <div class="sidebar-section-header">Activity</div>
-        <div class="sidebar-item"><a href="{{ url('patrols') }}" class="{{ set_active('patrols*') }}"><i class="fas fa-route fa-fw" aria-hidden="true"></i>Trail Patrols</a></div>
+        <div class="sidebar-item"><a href="{{ url('patrols') }}" class="{{ set_active('patrols*') }}"><i class="fas fa-route fa-fw" aria-hidden="true"></i>Patrols</a></div>
         <div class="sidebar-item"><a href="{{ url('sightings') }}" class="{{ set_active('sightings*') }}"><i class="fas fa-binoculars fa-fw" aria-hidden="true"></i>Sightings</a></div>
         <div class="sidebar-item"><a href="{{ url('imports') }}" class="{{ set_active('imports*') }}"><i class="fas fa-certificate fa-fw" aria-hidden="true"></i>Imports</a></div>
         <div class="sidebar-item"><a href="{{ url('submissions') }}" class="{{ set_active('submissions*') }}"><i class="fas fa-map-signs fa-fw" aria-hidden="true"></i>Mission Entries</a></div>
