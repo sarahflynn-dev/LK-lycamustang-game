@@ -11,7 +11,7 @@
         @if ($request->status == 'Draft' && $request->user_id == Auth::user()->id)
             <p>Select the traits for the {{ $request->mustang->is_geno ? 'created' : 'updated' }} mustang. @if ($request->mustang->is_geno)
                     Some traits may have been restricted for you - you cannot change them.
-                @endif Staff will not be able to modify these traits for you during approval, so if in doubt, please communicate with them beforehand to make sure that your design is acceptable.</p>
+                @endif Staff may correct these during approval. If in doubt, please ask them beforehand to make sure that your design is acceptable.</p>
             {!! Form::open(['url' => 'designs/' . $request->id . '/traits']) !!}
             <div class="form-group">
                 {!! Form::label('species_id', 'Species') !!}

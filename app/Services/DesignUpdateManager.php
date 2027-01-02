@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Facades\Notifications;
+use App\Helpers\Genetics;
 use App\Models\Currency\Currency;
 use App\Models\Feature\Feature;
 use App\Models\Mustang\Mustang;
@@ -442,6 +443,9 @@ class DesignUpdateManager extends Service {
 
             $this->consumeAddons($request, $user);
 
+            // Save what staff corrected before the request is turned into a mustang
+            $changes = $request->mustang->is_geno && !empty($data['edit_geno']) ? $this->editGeno($data, $request, $user) : null;
+
             // Create a new image with the request data
             $image = MustangImage::create([
                 'mustang_id'         => $request->mustang_id,
@@ -571,11 +575,12 @@ class DesignUpdateManager extends Service {
             $request->save();
 
             // Notify the user
-            Notifications::create('DESIGN_APPROVED', $request->user, [
+            $showChanges = $changes && !empty($data['notify_changes']);
+            Notifications::create($showChanges ? 'DESIGN_APPROVED_CHANGED' : 'DESIGN_APPROVED', $request->user, [
                 'design_url'    => $request->url,
                 'mustang_url'   => $request->mustang->url,
                 'name'          => $request->mustang->fullName,
-            ]);
+            ] + ($showChanges ? ['changes' => e($user->name).' '.$changes] : []));
 
             // Notify bookmarkers
             $request->mustang->notifyBookmarkers('BOOKMARK_IMAGE');
@@ -923,6 +928,131 @@ class DesignUpdateManager extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Lists the traits a Geno will have once its request is approved: the ones it came with, then the ones its owner chose.
+     *
+     * @param MustangDesignUpdate $request
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    public function genoTraits($request) {
+        $traits = fn ($type, $id) => MustangFeature::with('feature')->where('mustang_type', $type)->where('mustang_image_id', $id)->orderBy('id')->get();
+
+        return $traits('Mustang', $request->mustang->mustang_image_id)->concat($traits('Update', $request->id));
+    }
+
+    /**
+     * Saves the details staff corrected while approving a Geno.
+     *
+     * @param array               $data
+     * @param MustangDesignUpdate $request
+     * @param User                $user    the staff member approving it
+     *
+     * @return string|null what changed, such as "changed Build to Standard", or null if nothing did
+     */
+    private function editGeno($data, $request, $user) {
+        $mustang = $request->mustang;
+        $changed = [];
+        $old = [];
+        $new = [];
+
+        // If only the genotype was changed, a phenotype that came from the old one is worked out again
+        if (trim((string) ($data['genotype'] ?? '')) !== trim((string) $mustang->genotype)) {
+            if (($data['phenotype'] ?? null) == $mustang->phenotype && $mustang->phenotype == Genetics::read($mustang->genotype)['phenotype']) {
+                $data['phenotype'] = null;
+            }
+            $data = Genetics::fill($data);
+        }
+
+        $fields = [
+            'name'        => 'Name', 'registered_name' => 'Registered Title', 'height' => 'Height',
+            'sex'         => 'Sex', 'temperament' => 'Temperament', 'breed' => 'Breed',
+            'genotype'    => 'Genotype', 'phenotype' => 'Phenotype', 'anomaly' => 'Abnormality',
+        ];
+        foreach ($fields as $field => $label) {
+            $value = trim((string) ($data[$field] ?? ''));
+            $value = $value === '' ? null : $value;
+            // A Geno usually gets its height as it's approved, which isn't a correction
+            if (!array_key_exists($field, $data) || $value === $mustang->$field || (string) $value === (string) $mustang->$field || ($field == 'height' && !$mustang->height)) {
+                continue;
+            }
+            $changed[] = $label.' to '.e($field == 'height' ? $value.'hh' : ($value ?? 'none'));
+            $old[$field] = $mustang->$field;
+            $new[$field] = $value;
+            $mustang->$field = $value;
+        }
+
+        $image = $mustang->image;
+        $oldBuild = $image->subtype_id ?: $request->subtype_id;
+        $newBuild = ($data['subtype_id'] ?? null) ?: null;
+        if ($newBuild != $oldBuild) {
+            $name = fn ($id) => $id ? Subtype::where('id', $id)->value('name') : null;
+            $changed[] = 'Build to '.e($name($newBuild) ?? 'none');
+            $old['build'] = $name($oldBuild);
+            $new['build'] = $name($newBuild);
+            $image->update(['subtype_id' => $newBuild]);
+            $request->subtype_id = $newBuild;
+        }
+
+        // Traits are matched up with the ones the Geno has. What's left over was added or removed
+        $added = [];
+        $removed = [];
+        $left = $this->genoTraits($request);
+        $before = $left->map(fn ($trait) => $trait->feature?->name.($trait->data ? ' ('.$trait->data.')' : ''))->implode(', ');
+        foreach ($data['feature_id'] ?? [] as $key => $featureId) {
+            if (!$featureId) {
+                continue;
+            }
+            $info = trim((string) ($data['feature_data'][$key] ?? ''));
+            $info = $info === '' ? null : $info;
+            $index = $left->search(fn ($trait) => $trait->feature_id == $featureId && (string) $trait->data === (string) $info);
+            if ($index === false) {
+                $index = $left->search(fn ($trait) => $trait->feature_id == $featureId);
+            }
+            if ($index === false) {
+                $feature = Feature::find($featureId);
+                if ($feature->species_id && $feature->species_id != $request->species_id) {
+                    throw new \Exception('The trait '.$feature->name.' is for a different species.');
+                }
+                MustangFeature::create(['mustang_image_id' => $request->id, 'feature_id' => $featureId, 'data' => $info, 'mustang_type' => 'Update']);
+                $added[] = e($feature->name.($info ? ' ('.$info.')' : ''));
+                continue;
+            }
+            $trait = $left->pull($index);
+            if ((string) $trait->data !== (string) $info) {
+                $changed[] = 'the extra info on '.e($trait->feature?->name).' to '.e($info ?? 'none');
+                $trait->update(['data' => $info]);
+            }
+        }
+        foreach ($left as $trait) {
+            $removed[] = e($trait->feature?->name ?? 'a deleted trait');
+            $trait->delete();
+        }
+        $after = $this->genoTraits($request)->map(fn ($trait) => $trait->feature?->name.($trait->data ? ' ('.$trait->data.')' : ''))->implode(', ');
+        if ($before !== $after) {
+            $old['traits'] = $before;
+            $new['traits'] = $after;
+        }
+
+        $list = fn ($items) => collect($items)->join(', ', ' and ');
+        $traits = fn ($items) => (count($items) == 1 ? 'the trait ' : 'the traits ').$list($items);
+        $summary = array_filter([
+            $changed ? 'changed '.$list($changed) : null,
+            $added ? 'added '.$traits($added) : null,
+            $removed ? 'removed '.$traits($removed) : null,
+        ]);
+        if (!$summary) {
+            return null;
+        }
+
+        // The details and traits were just changed, so they have to be read again when the mustang is made
+        $mustang->save();
+        $mustang->unsetRelation('image');
+        (new MustangManager)->createLog($user->id, null, null, null, $mustang->id, 'Mustang Updated', 'Edited during approval', 'mustang', true, $old, $new);
+
+        return implode(', ', $summary);
     }
 
     /**

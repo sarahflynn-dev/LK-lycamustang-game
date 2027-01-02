@@ -542,4 +542,11 @@ return [
         'message' => 'Your Facility reached <strong>{level_name}</strong>. You received {rewards}. (<a href="{url}">My Facility</a>)',
         'url'     => 'mustangs',
     ],
+
+    // DESIGN_APPROVED_CHANGED
+    1117 => [
+        'name'    => 'Request Approved With Changes',
+        'message' => 'The <a href="{design_url}">request</a> for <a href="{mustang_url}">{name}</a> has been approved. ({changes}.)',
+        'url'     => 'designs/approved',
+    ],
 ];

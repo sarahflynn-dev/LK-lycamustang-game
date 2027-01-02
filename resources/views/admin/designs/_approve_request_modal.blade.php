@@ -1,8 +1,11 @@
-<p>This will accept the approval request, creating an update for the mustang and consuming the items and/or currency attached to this request. You will not be able to edit the traits for the mustang, so if those require any corrections, please
-    cancel the request and ask the user to make changes.</p>
+<p>This will accept the approval request, creating an update for the mustang and consuming the items and/or currency attached to this request. You can correct the Geno's details below. If the
+    picture needs changes, please cancel the request and ask the user to make them.</p>
 {!! Form::open(['url' => 'admin/designs/edit/' . $request->id . '/approve']) !!}
 <h3>Basic Information</h3>
 @include('mustang.admin._name_fields', ['mustang' => $request->mustang])
+@include('admin.designs._geno_details')
+
+<h3>Masterlist Information</h3>
 <div class="form-group">
     {!! Form::label('Mustang Category') !!}
     <select name="mustang_category_id" id="category" class="form-control" placeholder="Select Category">
@@ -81,7 +84,11 @@
     </div>
 @endif
 
-<div class="text-right">
+<div class="d-flex flex-wrap align-items-center justify-content-end">
+    <div class="custom-control custom-checkbox mr-3">
+        {!! Form::checkbox('notify_changes', 1, false, ['class' => 'custom-control-input', 'id' => 'notifyChanges']) !!}
+        {!! Form::label('notifyChanges', 'Notify User', ['class' => 'custom-control-label']) !!} {!! add_help('Tells the user what you changed. If this is off, or you changed nothing, they only hear that the request was approved.') !!}
+    </div>
     {!! Form::submit('Approve Request', ['class' => 'btn btn-success']) !!}
 </div>
 {!! Form::close() !!}

@@ -56,7 +56,7 @@
                     @if (!Auth::user()->hasPower('manage_mustangs'))
                         Please wait for it to be processed.
                     @else
-                        As a staff member with the ability to edit the masterlist, you can view the details of the request, but can only edit certain parts of it.
+                        As a staff member with the ability to edit the masterlist, you can view the details of the request. {{ $request->isRegistration ? 'You can only edit certain parts of it.' : 'You can correct the Geno\'s details when you approve it.' }}
                     @endif
                 </p>
                 @if (Auth::user()->hasPower('manage_mustangs'))

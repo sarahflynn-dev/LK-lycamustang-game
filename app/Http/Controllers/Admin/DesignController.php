@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Facades\Settings;
 use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
+use App\Models\Feature\Feature;
 use App\Models\Mustang\Mustang;
 use App\Models\Mustang\MustangCategory;
 use App\Models\Mustang\MustangDesignUpdate;
+use App\Models\Species\Subtype;
 use App\Services\DesignUpdateManager;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -87,7 +90,7 @@ class DesignController extends Controller {
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function getDesignConfirmation($id, $action) {
+    public function getDesignConfirmation(DesignUpdateManager $service, $id, $action) {
         $r = MustangDesignUpdate::where('id', $id)->where('status', 'Pending')->first();
         if (!$r) {
             abort(404);
@@ -97,6 +100,9 @@ class DesignController extends Controller {
             'request' => $r,
         ] + ($action == 'approve' && !$r->isRegistration ? [
             'categories' => MustangCategory::orderBy('sort')->get(),
+            'subtypes'   => Subtype::where('species_id', $r->species_id)->orderBy('sort', 'DESC')->pluck('name', 'id')->all(),
+            'features'   => Feature::getDropdownItems(1),
+            'traits'     => $service->genoTraits($r),
         ] : []));
     }
 
@@ -119,7 +125,18 @@ class DesignController extends Controller {
             return redirect()->back();
         }
         if ($action == 'approve') {
-            $request->validate(Mustang::nameRules($r->mustang_id) + Mustang::heightRules());
+            $request->validate(
+                Mustang::nameRules($r->mustang_id) + Mustang::heightRules()
+                + Arr::only(Mustang::$genoRules, ['breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly'])
+                + [
+                    'subtype_id'     => ['nullable', Rule::exists('subtypes', 'id')->where('species_id', $r->species_id)],
+                    'feature_id'     => 'nullable|array',
+                    'feature_id.*'   => 'nullable|exists:features,id',
+                    'feature_data.*' => 'nullable|string|max:255',
+                ],
+                [],
+                ['subtype_id' => 'build', 'feature_id.*' => 'trait', 'feature_data.*' => 'extra info']
+            );
         }
 
         if ($action == 'cancel' && $service->cancelRequest($request->only(['staff_comments', 'preserve_queue']), $r, Auth::user())) {
@@ -129,6 +146,9 @@ class DesignController extends Controller {
             'name', 'registered_name', 'height',
             'is_giftable', 'is_tradeable', 'is_sellable', 'sale_value',
             'transferrable_at', 'set_active', 'invalidate_old', 'remove_geno_image',
+            'edit_geno', 'notify_changes',
+            'breed', 'sex', 'temperament', 'genotype', 'phenotype', 'anomaly',
+            'subtype_id', 'feature_id', 'feature_data',
         ]), $r, Auth::user())) {
             flash('Request approved successfully.')->success();
         } elseif ($action == 'reject' && $service->rejectRequest($request->only(['staff_comments']), $r, Auth::user())) {
