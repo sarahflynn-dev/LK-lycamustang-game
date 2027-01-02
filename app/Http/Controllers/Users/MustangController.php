@@ -111,6 +111,7 @@ class MustangController extends Controller {
         $data = $request->validate([
             'sire_id'            => 'required|integer',
             'dam_id'             => 'required|integer',
+            'group_item_id'      => 'nullable|integer',
             'items'              => 'nullable|array|max:2',
             'items.*.stack_id'   => 'nullable|integer',
             'items.*.gene'       => 'nullable|string|max:60',

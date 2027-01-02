@@ -70,7 +70,7 @@ class BreedingManager extends Service {
             'stallions'  => $horses->where('sex', 'Stallion')->values(),
             'mares'      => $horses->where('sex', 'Mare')->values(),
             'items'      => $items,
-            'groupItems' => collect(self::GROUP_TAGS)->map(fn ($tag) => $this->groupStack($user, $tag)?->item->name),
+            'groupItems' => collect(self::GROUP_TAGS)->map(fn ($tag) => $this->groupItems($user, $tag)->map(fn ($item) => ['id' => $item->id, 'name' => $item->name, 'left' => $item->owned])),
             'breedings'  => MustangBreeding::thisMonth()->where('user_id', $user->id)->with('sire', 'dam')->orderBy('id', 'DESC')->get(),
         ];
     }
@@ -101,7 +101,7 @@ class BreedingManager extends Service {
     /**
      * Breeds a stallion and mare and grants the Genos.
      *
-     * @param array                 $data sire_id, dam_id, and items: up to two of [stack_id, gene]
+     * @param array                 $data sire_id, dam_id, group_item_id if a parent is a Group Horse, and items: up to two of [stack_id, gene]
      * @param \App\Models\User\User $user
      *
      * @return bool|\Illuminate\Support\Collection the Genos
@@ -138,11 +138,15 @@ class BreedingManager extends Service {
             $groupItem = null;
             if ($groupCount = (int) $sire->isGroupHorse + (int) $dam->isGroupHorse) {
                 $tag = self::GROUP_TAGS[$groupCount];
-                $groupItem = $this->groupStack($user, $tag);
-                if (!$groupItem) {
-                    throw new \Exception('You do not have any items to breed Group Horses.');
+                $choices = $this->groupItems($user, $tag);
+                if ($choices->isEmpty()) {
+                    throw new \Exception('You do not have any items to breed '.($groupCount == 2 ? 'two Group Horses' : 'a Group Horse').'.');
                 }
-                HorseManager::spendItem($user, $groupItem->item_id, 'Used in Breeding', 'Used breeding '.$sire->fullName.' and '.$dam->fullName);
+                $groupItem = $choices->firstWhere('id', (int) ($data['group_item_id'] ?? 0));
+                if (!$groupItem) {
+                    throw new \Exception('Please pick which item to use for the Group Horse'.($groupCount == 2 ? 's' : '').'.');
+                }
+                HorseManager::spendItem($user, $groupItem->id, 'Used in Breeding', 'Used breeding '.$sire->fullName.' and '.$dam->fullName);
             }
 
             // Items
@@ -208,7 +212,7 @@ class BreedingManager extends Service {
                 'user_id'  => $user->id,
                 'sire_id'  => $sire->id,
                 'dam_id'   => $dam->id,
-                'items'    => array_merge(array_map(fn ($use) => ['item' => $use['item'], 'tag' => $use['tag'], 'gene' => $use['gene']], $used), $groupItem ? [['item' => $groupItem->item->name, 'tag' => self::GROUP_TAGS[$groupCount], 'gene' => null]] : []),
+                'items'    => array_merge(array_map(fn ($use) => ['item' => $use['item'], 'tag' => $use['tag'], 'gene' => $use['gene']], $used), $groupItem ? [['item' => $groupItem->name, 'tag' => self::GROUP_TAGS[$groupCount], 'gene' => null]] : []),
                 'geno_ids' => $genos->pluck('id')->all(),
             ]);
 
@@ -286,15 +290,21 @@ class BreedingManager extends Service {
     }
 
     /**
-     * Finds one of the user's items with a Group Horse tag.
+     * Lists the user's free items with a Group Horse tag.
      *
      * @param \App\Models\User\User $user
      * @param string                $tag
      *
-     * @return UserItem|null
+     * @return \Illuminate\Support\Collection each item, with how many they have as "owned"
      */
-    private function groupStack($user, $tag) {
-        return UserItem::where('user_id', $user->id)->where('count', '>', 0)->whereHas('item.tags', fn ($query) => $query->where('tag', $tag)->where('is_active', 1))->with('item')->get()->first(fn ($stack) => $stack->availableQuantity > 0);
+    private function groupItems($user, $tag) {
+        return UserItem::where('user_id', $user->id)->where('count', '>', 0)->whereHas('item.tags', fn ($query) => $query->where('tag', $tag)->where('is_active', 1))->with('item')->get()
+            ->groupBy('item_id')->map(function ($stacks) {
+                $item = $stacks->first()->item;
+                $item->owned = $stacks->sum(fn ($stack) => max(0, $stack->availableQuantity));
+
+                return $item;
+            })->where('owned', '>', 0)->sortBy('name')->values();
     }
 
     /**

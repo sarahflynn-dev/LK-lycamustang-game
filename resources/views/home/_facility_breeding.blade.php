@@ -56,7 +56,13 @@
                 @endforeach
             </div>
 
-            <div class="alert d-none" id="groupHorseNote"></div>
+            {{-- Only for Group Horses. The choices depend on how many of the parents are one --}}
+            <div class="form-group d-none" id="groupHorseItem">
+                <label for="group_item_id">Group Horse Item</label>
+                <select name="group_item_id" id="group_item_id" class="form-control" data-old="{{ old('group_item_id') }}"></select>
+                <div class="small text-muted mt-1">One is used up. This doesn't count towards your 2 items below.</div>
+            </div>
+            <div class="alert alert-warning d-none" id="groupHorseNote"></div>
 
             {{-- What the foal could be, worked out from the parents and any items --}}
             <div class="breeding-preview card mb-3 d-none" id="breedingPreview">
@@ -324,9 +330,15 @@
 
                 // Group Horses use up their own item
                 const groupCount = parents.filter(horse => horse.isGroup).length;
-                const groupItem = groupItems[groupCount];
-                $('#groupHorseNote').toggleClass('d-none', !groupCount).toggleClass('alert-info', Boolean(groupItem)).toggleClass('alert-warning', !groupItem)
-                    .text(groupItem ? 'This uses up 1 ' + groupItem + '.' : 'You do not have any items to breed Group Horses.');
+                const groupChoices = groupItems[groupCount] || [];
+                const $group = $('#group_item_id');
+                const pickedGroup = String($group.val() || $group.data('old') || '');
+                $group.empty().append($('<option>').val('').text('Pick an item'));
+                groupChoices.forEach(item => $group.append($('<option>').val(item.id).text(item.name + ' \u00d7' + item.left)));
+                $group.val(groupChoices.some(item => String(item.id) === pickedGroup) ? pickedGroup : '').prop('required', groupChoices.length > 0);
+                $('#groupHorseItem').toggleClass('d-none', !groupChoices.length);
+                $('#groupHorseNote').toggleClass('d-none', !groupCount || groupChoices.length > 0)
+                    .text('You do not have any items to breed ' + (groupCount === 2 ? 'two Group Horses' : 'a Group Horse') + '.');
 
                 const usedTags = [];
                 $('.breeding-item-row').each(function() {
