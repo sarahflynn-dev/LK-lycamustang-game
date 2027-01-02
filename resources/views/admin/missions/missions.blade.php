@@ -24,6 +24,9 @@
         <div class="form-group mr-3 mb-3">
             {!! Form::select('mission_category_id', $categories, Request::get('mission_category_id'), ['class' => 'form-control']) !!}
         </div>
+        <div class="form-group mr-3 mb-3">
+            @include('widgets._list_sort', ['default' => 'oldest'])
+        </div>
         <div class="form-group mb-3">{!! Form::submit('Search', ['class' => 'btn btn-primary']) !!}</div>
         {!! Form::close() !!}
     </div>

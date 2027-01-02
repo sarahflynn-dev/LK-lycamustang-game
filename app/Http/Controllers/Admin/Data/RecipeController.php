@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Data;
 
+use App\Helpers\ListSort;
 use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
 use App\Models\Item\Item;
@@ -33,7 +34,7 @@ class RecipeController extends Controller {
         }
 
         return view('admin.recipes.recipes', [
-            'recipes' => $query->orderBy('name')->paginate(20)->appends($request->query()),
+            'recipes' => ListSort::apply($query, 'alpha')->paginate(20)->appends($request->query()),
         ]);
     }
 

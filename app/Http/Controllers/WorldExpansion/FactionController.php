@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\ListSort;
 use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
@@ -48,7 +49,7 @@ class FactionController extends Controller {
         }
 
         return view('worldexpansion.faction_types', [
-            'types' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
+            'types' => PageToggle::paginate(ListSort::apply($query, 'default'), 20),
 
         ]);
     }

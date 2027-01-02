@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Data;
 
+use App\Helpers\ListSort;
 use App\Http\Controllers\Controller;
 use App\Models\Feature\Feature;
 use App\Models\Feature\FeatureCategory;
@@ -181,8 +182,15 @@ class FeatureController extends Controller {
             $query->where('name', 'LIKE', '%'.$data['name'].'%');
         }
 
+        $sort = $request->get('sort') ?: 'rarity-reverse';
+        if (in_array($sort, ['rarity', 'rarity-reverse'])) {
+            $query->sortRarity($sort == 'rarity-reverse')->sortAlphabetical();
+        } else {
+            ListSort::apply($query, 'alpha');
+        }
+
         return view('admin.features.features', [
-            'features'   => $query->paginate(20)->appends($request->query()),
+            'features'   => $query->orderBy('id')->paginate(20)->appends($request->query()),
             'rarities'   => ['none' => 'Any Rarity'] + Rarity::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'specieses'  => ['none' => 'Any Species'] + Species::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
             'subtypes'   => ['none' => 'Any Subtype'] + Subtype::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),

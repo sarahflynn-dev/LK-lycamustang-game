@@ -13,6 +13,9 @@
         <div class="form-group mr-3 mb-3">
             {!! Form::text('name', Request::get('name'), ['class' => 'form-control']) !!}
         </div>
+        <div class="form-group mr-3 mb-3">
+            @include('widgets._list_sort', ['default' => 'default'])
+        </div>
         <div class="form-group mb-3">
             {!! Form::submit('Search', ['class' => 'btn btn-primary']) !!}
         </div>

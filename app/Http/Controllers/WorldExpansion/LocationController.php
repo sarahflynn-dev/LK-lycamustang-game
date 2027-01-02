@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\ListSort;
 use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\WorldExpansion\EventCategory;
@@ -38,7 +39,7 @@ class LocationController extends Controller {
         }
 
         return view('worldexpansion.location_types', [
-            'types' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
+            'types' => PageToggle::paginate(ListSort::apply($query, 'default'), 20),
 
         ]);
     }

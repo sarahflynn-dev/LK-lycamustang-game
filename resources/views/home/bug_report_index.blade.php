@@ -23,6 +23,9 @@
     <div class="form-group mr-3 mb-3">
         {!! Form::text('url', Request::get('url'), ['class' => 'form-control', 'placeholder' => 'URL / Title']) !!}
     </div>
+    <div class="form-group mr-3 mb-3">
+        {!! Form::select('sort', ['newest' => 'Newest First', 'oldest' => 'Oldest First'], Request::get('sort'), ['class' => 'form-control', 'aria-label' => 'Sort']) !!}
+    </div>
     <div class="form-group mb-3">
         {!! Form::submit('Search', ['class' => 'btn btn-primary']) !!}
     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Story;
 
+use App\Helpers\ListSort;
 use App\Models\Character\Character;
 use App\Models\Story\StoryBackground;
 use App\Models\Story\StoryEffect;
@@ -28,9 +29,9 @@ class LibraryController extends StoryAdminController {
      */
     public function getSpriteSets(Request $request) {
         return view('admin.story.sprite_sets', [
-            'sets' => StorySpriteSet::with('sprites', 'character')
-                ->when($request->get('name'), fn ($query, $name) => $query->where('name', 'LIKE', '%'.$name.'%'))
-                ->orderBy('name')->paginate(24)->appends($request->query()),
+            'sets' => ListSort::apply(StorySpriteSet::with('sprites', 'character')
+                ->when($request->get('name'), fn ($query, $name) => $query->where('name', 'LIKE', '%'.$name.'%')), 'alpha')
+                ->paginate(24)->appends($request->query()),
         ]);
     }
 
@@ -95,8 +96,8 @@ class LibraryController extends StoryAdminController {
      */
     public function getBackgrounds(Request $request) {
         return view('admin.story.backgrounds', [
-            'backgrounds' => StoryBackground::when($request->get('name'), fn ($query, $name) => $query->where('name', 'LIKE', '%'.$name.'%'))
-                ->orderBy('name')->paginate(24)->appends($request->query()),
+            'backgrounds' => ListSort::apply(StoryBackground::when($request->get('name'), fn ($query, $name) => $query->where('name', 'LIKE', '%'.$name.'%')), 'alpha')
+                ->paginate(24)->appends($request->query()),
         ]);
     }
 
@@ -129,9 +130,9 @@ class LibraryController extends StoryAdminController {
 
         return view('admin.story.tracks', [
             'type'   => $type,
-            'tracks' => StoryTrack::where('type', $type)
-                ->when($request->get('name'), fn ($query, $name) => $query->where('name', 'LIKE', '%'.$name.'%'))
-                ->orderBy('name')->paginate(20)->appends($request->query()),
+            'tracks' => ListSort::apply(StoryTrack::where('type', $type)
+                ->when($request->get('name'), fn ($query, $name) => $query->where('name', 'LIKE', '%'.$name.'%')), 'alpha')
+                ->paginate(20)->appends($request->query()),
         ]);
     }
 

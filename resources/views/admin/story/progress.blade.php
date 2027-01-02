@@ -13,6 +13,7 @@
     {!! Form::text('name', Request::get('name'), ['class' => 'form-control', 'placeholder' => 'Username', 'aria-label' => 'Username']) !!}
     {!! Form::select('storyline', $storylines, Request::get('storyline'), ['class' => 'form-control', 'placeholder' => 'Any storyline', 'aria-label' => 'Storyline']) !!}
     {!! Form::select('status', ['active' => 'Playing', 'completed' => 'Finished'], Request::get('status'), ['class' => 'form-control', 'placeholder' => 'Any progress', 'aria-label' => 'Progress']) !!}
+    {!! Form::select('sort', ['newest' => 'Played Most Recently', 'oldest' => 'Played Longest Ago'], Request::get('sort'), ['class' => 'form-control', 'aria-label' => 'Sort']) !!}
     {!! Form::submit('Search', ['class' => 'btn btn-primary']) !!}
     {!! Form::close() !!}
 

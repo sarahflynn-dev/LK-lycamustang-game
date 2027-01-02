@@ -509,7 +509,7 @@ class StorylineController extends StoryAdminController {
                 ->when($request->get('name'), fn ($query, $name) => $query->whereHas('user', fn ($query) => $query->where('name', 'LIKE', '%'.$name.'%')))
                 ->when($request->get('storyline'), fn ($query, $id) => $query->where('storyline_id', $id))
                 ->when($request->get('status'), fn ($query, $status) => $query->where('status', $status))
-                ->orderByDesc('updated_at')->orderByDesc('id')->paginate(30)->appends($request->query()),
+                ->orderBy('updated_at', $request->get('sort') == 'oldest' ? 'ASC' : 'DESC')->orderByDesc('id')->paginate(30)->appends($request->query()),
         ]);
     }
 

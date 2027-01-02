@@ -14,6 +14,7 @@
     <div class="d-flex flex-wrap justify-content-between mb-3">
         {!! Form::open(['method' => 'GET', 'class' => 'form-inline']) !!}
         {!! Form::text('name', Request::get('name'), ['class' => 'form-control mr-2', 'placeholder' => 'Name', 'aria-label' => 'Name']) !!}
+        @include('widgets._list_sort', ['default' => 'alpha', 'class' => 'mr-2 my-2 my-sm-0'])
         {!! Form::submit('Search', ['class' => 'btn btn-primary']) !!}
         {!! Form::close() !!}
         <a class="btn btn-primary" href="{{ url('admin/data/recipes/create') }}"><i class="fas fa-plus"></i> Create New Recipe</a>

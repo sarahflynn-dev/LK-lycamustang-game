@@ -47,7 +47,7 @@ class HomeController extends Controller {
             $query->where('action', $data['action']);
         }
 
-        $query->orderBy('created_at', 'DESC');
+        $query->orderBy('created_at', $request->get('sort') == 'oldest' ? 'ASC' : 'DESC');
 
         return view('admin.logs', [
             'logs'    => $query->paginate(20)->appends($request->query()),

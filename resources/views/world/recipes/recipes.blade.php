@@ -24,6 +24,9 @@
                 {!! Form::select('type', ['' => 'All recipes', 'free' => 'Known by everyone', 'locked' => 'Need unlocking'] + (Auth::check() ? ['known' => 'Ones I can craft'] : []), Request::get('type'), ['class' => 'form-control', 'aria-label' => 'Show']) !!}
             </div>
             <div class="form-group ml-3 mb-3">
+                @include('widgets._list_sort', ['default' => 'alpha'])
+            </div>
+            <div class="form-group ml-3 mb-3">
                 {!! Form::submit('Search', ['class' => 'btn btn-primary']) !!}
             </div>
         </div>

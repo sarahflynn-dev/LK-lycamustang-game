@@ -51,7 +51,7 @@ class ReportController extends Controller {
         }
 
         return view('home.bug_report_index', [
-            'reports' => $reports->orderBy('id', 'DESC')->paginate(20)->appends($request->query()),
+            'reports' => $reports->orderBy('id', $request->get('sort') == 'oldest' ? 'ASC' : 'DESC')->paginate(20)->appends($request->query()),
         ]);
     }
 

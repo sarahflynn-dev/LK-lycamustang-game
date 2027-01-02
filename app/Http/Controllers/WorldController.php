@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Genetics;
+use App\Helpers\ListSort;
 use App\Helpers\PageToggle;
 use App\Models\Currency\Currency;
 use App\Models\Feature\Feature;
@@ -98,7 +99,7 @@ class WorldController extends Controller {
         }
 
         return view('world.currencies', [
-            'currencies' => PageToggle::paginate($query->orderBy('name')->orderBy('id'), 20),
+            'currencies' => PageToggle::paginate(ListSort::apply($query, 'alpha'), 20),
         ]);
     }
 
@@ -115,7 +116,7 @@ class WorldController extends Controller {
         }
 
         return view('world.rarities', [
-            'rarities' => PageToggle::paginate($query->orderBy('sort', 'DESC')->orderBy('id'), 20),
+            'rarities' => PageToggle::paginate(ListSort::apply($query, 'default'), 20),
         ]);
     }
 
@@ -137,9 +138,9 @@ class WorldController extends Controller {
         }
 
         return view('world.specieses', [
-            'specieses' => PageToggle::paginate($query->with(['subtypes' => function ($query) {
+            'specieses' => PageToggle::paginate(ListSort::apply($query->with(['subtypes' => function ($query) {
                 $query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC');
-            }])->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
+            }])->visible(Auth::check() ? Auth::user() : null), 'default'), 20),
         ]);
     }
 
@@ -156,7 +157,7 @@ class WorldController extends Controller {
         }
 
         return view('world.subtypes', [
-            'subtypes' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
+            'subtypes' => PageToggle::paginate(ListSort::apply($query->visible(Auth::check() ? Auth::user() : null), 'default'), 20),
         ]);
     }
 
@@ -173,7 +174,7 @@ class WorldController extends Controller {
         }
 
         return view('world.item_categories', [
-            'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
+            'categories' => PageToggle::paginate(ListSort::apply($query->visible(Auth::check() ? Auth::user() : null), 'default'), 20),
         ]);
     }
 
@@ -190,7 +191,7 @@ class WorldController extends Controller {
         }
 
         return view('world.feature_categories', [
-            'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
+            'categories' => PageToggle::paginate(ListSort::apply($query->visible(Auth::check() ? Auth::user() : null), 'default'), 20),
         ]);
     }
 
@@ -249,10 +250,10 @@ class WorldController extends Controller {
                     $this->sortFeatures($query);
                     break;
                 case 'rarity':
-                    $query->sortRarity();
+                    $query->sortRarity()->sortAlphabetical();
                     break;
                 case 'rarity-reverse':
-                    $query->sortRarity(true);
+                    $query->sortRarity(true)->sortAlphabetical();
                     break;
                 case 'species':
                     $query->sortSpecies();
@@ -268,7 +269,7 @@ class WorldController extends Controller {
                     break;
             }
         } else {
-            $this->sortFeatures($query);
+            $query->sortRarity(true)->sortAlphabetical();
         }
 
         return view('world.features', [
@@ -444,7 +445,7 @@ class WorldController extends Controller {
         }
 
         return view('world.recipes.recipes', [
-            'recipes' => PageToggle::paginate($query->orderBy('name'), 20),
+            'recipes' => PageToggle::paginate(ListSort::apply($query, 'alpha'), 20),
         ]);
     }
 
@@ -510,11 +511,11 @@ class WorldController extends Controller {
 
         $name = $request->get('name');
         if ($name) {
-            $query->where('name', 'LIKE', '%'.$name.'%')->orWhere('code', 'LIKE', '%'.$name.'%');
+            $query->where(fn ($query) => $query->where('name', 'LIKE', '%'.$name.'%')->orWhere('code', 'LIKE', '%'.$name.'%'));
         }
 
         return view('world.mustang_categories', [
-            'categories' => PageToggle::paginate($query->visible(Auth::check() ? Auth::user() : null)->orderBy('sort', 'DESC')->orderBy('id'), 20),
+            'categories' => PageToggle::paginate(ListSort::apply($query->visible(Auth::check() ? Auth::user() : null), 'default'), 20),
         ]);
     }
 

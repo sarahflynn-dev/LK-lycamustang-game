@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\WorldExpansion;
 
+use App\Helpers\ListSort;
 use App\Helpers\PageToggle;
 use App\Http\Controllers\Controller;
 use App\Models\Mission\MissionCategory;
@@ -37,7 +38,7 @@ class EventController extends Controller {
         }
 
         return view('worldexpansion.event_categories', [
-            'categories' => PageToggle::paginate($query->orderBy('sort', 'DESC'), 20),
+            'categories' => PageToggle::paginate(ListSort::apply($query, 'default'), 20),
 
         ]);
     }

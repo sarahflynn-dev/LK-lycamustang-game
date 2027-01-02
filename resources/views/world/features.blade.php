@@ -42,7 +42,7 @@
                         'newest' => 'Newest First',
                         'oldest' => 'Oldest First',
                     ],
-                    Request::get('sort') ?: 'category',
+                    Request::get('sort') ?: 'rarity-reverse',
                     ['class' => 'form-control'],
                 ) !!}
             </div>

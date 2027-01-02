@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ListSort;
 use App\Models\Mission\Mission;
 use App\Models\Mission\MissionCategory;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class MissionsController extends Controller {
         }
 
         return view('missions.mission_categories', [
-            'categories' => $query->orderBy('sort', 'DESC')->paginate(20)->appends($request->query()),
+            'categories' => ListSort::apply($query, 'default')->paginate(20)->appends($request->query()),
         ]);
     }
 

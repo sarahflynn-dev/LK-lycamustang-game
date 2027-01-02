@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Data;
 
+use App\Helpers\ListSort;
 use App\Http\Controllers\Controller;
 use App\Models\Currency\Currency;
 use App\Models\Item\Item;
@@ -176,7 +177,7 @@ class ItemController extends Controller {
         }
 
         return view('admin.items.items', [
-            'items'      => $query->paginate(20)->appends($request->query()),
+            'items'      => ListSort::apply($query, 'oldest')->paginate(20)->appends($request->query()),
             'categories' => ['none' => 'Any Category'] + ItemCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }

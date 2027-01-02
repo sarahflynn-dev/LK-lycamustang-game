@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Data;
 
+use App\Helpers\ListSort;
 use App\Http\Controllers\Controller;
 use App\Models\Character\CharacterCategory;
 use App\Models\Mission\Mission;
@@ -165,7 +166,7 @@ class MissionController extends Controller {
         }
 
         return view('admin.missions.missions', [
-            'missions'    => $query->paginate(20)->appends($request->query()),
+            'missions'    => ListSort::apply($query, 'oldest')->paginate(20)->appends($request->query()),
             'categories'  => ['none' => 'Any Category'] + MissionCategory::orderBy('sort', 'DESC')->pluck('name', 'id')->toArray(),
         ]);
     }
