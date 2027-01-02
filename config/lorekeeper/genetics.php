@@ -108,7 +108,7 @@ return [
         'prl Och'   => ['Sunny Ochre', 'Mustard Bay', 'Mustard Black'],
         'prl Sc'    => ['Red Pearl', 'Cranberry Bay', 'Black Cherry Pearl'],
         'prl S'     => ['Blue Silver', 'Silver Bay', 'Smoky Silver'],
-        'prl msf'   => ['Waxed Chestnut', 'Waxed Oyster Bay', 'Wither Black'],
+        'prl msf'   => ['Waxed Chestnut', 'Waxed Bay', 'Waxy Black'],
         'prl Ch'    => ['Gold Pearl Champagne', 'Bay Pearl Champagne', 'Black Pearl Champagne'],
 
         'Ch Och'    => ['Sienna', 'Sienna Bay', 'Sienna Black'],
@@ -118,7 +118,7 @@ return [
 
         'Och Sc'    => ['Rust', 'Rusted Bay', 'Rusted Black'],
         'Och S'     => ['Sage', 'Hunter Bay', 'Nightcap'],
-        'Och msf'   => ['Toadstool', 'Portabella', 'Truffle'],
+        'Och msf'   => ['Oyster', 'Oyster Bay', 'Black Oyster'],
         'Sc S'      => ['Plum', 'Plum Bay', 'Plum Black'],
         'Sc msf'    => ['Rosegold', 'Rosegold Bay', 'Smoky Rosegold'],
         'S msf'     => ['Flint Chestnut', 'India Bay', 'Blueblack'],
