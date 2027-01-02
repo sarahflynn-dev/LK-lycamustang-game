@@ -64,7 +64,7 @@
                         </div>
                     @endif
                 @endforeach
-                <p class="small text-muted">Some traits only show in the right place: Flaxen on chestnut, Silver on bay and black, Holstein with Tobiano or Overo, and Primal with Dun. Others are still carried and can be passed on. See <a
+                <p class="small text-muted">Some traits only show in the right place: Flaxen on chestnut, Silver on bay and black, Holstein with Tobiano or Overo, Primal with Dun, Merle and Tortoiseshell with Roan, and Striped with both Merle and Roan. Others are still carried and can be passed on. See <a
                         href="{{ url('world/genetics') }}">Genetics</a>.</p>
 
                 <div class="alert alert-secondary" id="importPreview" role="status" hidden></div>

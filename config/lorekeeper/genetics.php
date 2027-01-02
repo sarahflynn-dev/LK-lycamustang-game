@@ -35,7 +35,7 @@ return [
         'sooty'        => ['Sty'],
         'pangare'      => ['P'],
         'dun'          => ['Pr', 'D'],
-        'roan'         => ['Rn'],
+        'roan'         => ['Mr', 'R'],
         'tobiano'      => ['T'],
         'sabino'       => ['Sb'],
         'overo'        => ['O'],
@@ -49,16 +49,16 @@ return [
         'peony'        => ['Py'],
         'monarch'      => ['Kb'],
         'carto'        => ['Ct'],
-        'distribution' => ['Mr', 'Str', 'trt'],
+        'distribution' => ['Str', 'trt'],
     ],
 
     // The loci each breeding item can pass on (Passing: Basecoat, Modifier and Mutation).
     // White markings and the base genes (E and A) are always inherited at random.
-    // Dun and Primal share a locus but not a group, so theirs list the allele too.
+    // Dun and Primal share a locus but not a group, and so do Roan and Merle, so theirs list the allele too.
     'breeding_groups' => [
         'dilutes'   => ['cream', 'champagne', 'ochre', 'cherry', 'smoke', 'mushroom'],
-        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun' => ['D'], 'roan'],
-        'mutations' => ['tinted', 'dun' => ['Pr'], 'rosal', 'holstein', 'shepard', 'osprey', 'peony', 'monarch', 'carto', 'distribution'],
+        'modifiers' => ['grey', 'silver', 'flaxen', 'sooty', 'pangare', 'dun' => ['D'], 'roan' => ['R']],
+        'mutations' => ['tinted', 'dun' => ['Pr'], 'rosal', 'holstein', 'shepard', 'osprey', 'peony', 'monarch', 'carto', 'roan' => ['Mr'], 'distribution'],
     ],
 
     // Names for the dilutes, used when a horse has a combination the chart below doesn't name.
@@ -190,7 +190,7 @@ return [
             'Sooty'   => ['Sty', 'A distribution of black hairs that originate at the topline, affects any coat color. Can darken up to 80% of the coat in this breed.'],
             'Pangare' => ['P', 'Pale hair around the eyes, muzzle and underside, sometimes reaching the throat, chest, flanks and buttocks. The pale areas range from off-white to light tan, depending on the coat color. Also called "mealy".'],
             'Dun'     => ['D', 'Lightens the body but leaves the points dark. Always comes with a dark stripe down the back, and usually a darker face and legs. Can also add stripes across the shoulders and on the forelegs.'],
-            'Roan'    => ['Rn', 'An even mix of white and colored hairs across the body, which can make the coat look bluish or pinkish. It\'s present from birth and can change with the seasons, but doesn\'t lighten with age like Grey does.'],
+            'Roan'    => ['R', 'An even mix of white and colored hairs across the body, which can make the coat look bluish or pinkish. It\'s present from birth and can change with the seasons, but doesn\'t lighten with age like Grey does. Shares a locus with Merle.'],
         ],
         'Mutations' => [
             'Tinted'        => ['t', 'Dark hairs that affect the mane and the base of the tail, in the darkest color of the coat. They appear even where white is touching. Think the opposite of silver and flaxen. Needs two copies to show, alongside Silver or Flaxen.'],
@@ -202,9 +202,9 @@ return [
             'Peony'         => ['Py', 'Lightens or "grays" the skin underneath all markings. Notably causes a lavender purple or gray eye color.'],
             'Monarch'       => ['Kb', 'A white marking that looks like a "reverse" splash. It only affects the frame of the horse, not the head or neck, and does not cross areas affected by Overo.'],
             'Carto'         => ['Ct', 'Turns white markings into an outline of their original placement. On nCt, overlapping markings share one outline. On CtCt, they pass through one another and sometimes create filled spaces. With Roan, it creates a hazy roaning frame around the affected area. It has no visible effect on Appaloosa patterns.'],
-            'Tortoiseshell' => ['trt', 'All modifiers appear marbled instead of evenly distributed. Needs two copies to show. With Merle (Mrtrt), all coat colors follow the merle pattern instead. Shares a locus with Striped and Merle.'],
-            'Striped'       => ['Str', 'Creates long stripes that cross the frame. Not to be confused with Dun. Shares a locus with Tortoiseshell and Merle.'],
-            'Merle'         => ['Mr', 'Large, dark blotches all around the frame of the body, avoiding the points. MrMr also affects the head, mane, tail and legs. Shares a locus with Tortoiseshell and Striped.'],
+            'Tortoiseshell' => ['trt', 'All modifiers appear marbled instead of evenly distributed. Needs two copies and Roan (R) to show, otherwise carried. With Merle and Roan (MrR), all coat colors follow the merle pattern instead. Shares a locus with Striped.'],
+            'Striped'       => ['Str', 'Creates long stripes that cross the frame. Not to be confused with Dun. Merle and Roan (MrR) must be present to show, otherwise carried. Together with Tortoiseshell (Strtrt), it shows as Tabby. Shares a locus with Tortoiseshell.'],
+            'Merle'         => ['Mr', 'Large, dark blotches all around the frame of the body, avoiding the points. Roan must be present, (MrR), to show, otherwise carried. Shares a locus with Roan.'],
         ],
     ],
 

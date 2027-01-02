@@ -365,6 +365,12 @@ class BreedingManager extends Service {
                 if (!in_array($allele, $sireGenes[$locus], true) && !in_array($allele, $damGenes[$locus], true)) {
                     throw new \Exception('Neither parent has '.$allele.' to pass on.');
                 }
+                // Two alleles on one locus can only both be passed on if they come from different parents
+                foreach ($used as $other) {
+                    if ($other['locus'] === $locus && !(in_array($allele, $sireGenes[$locus], true) && in_array($other['allele'], $damGenes[$locus], true)) && !(in_array($allele, $damGenes[$locus], true) && in_array($other['allele'], $sireGenes[$locus], true))) {
+                        throw new \Exception($other['allele'].' and '.$allele.' share a locus, so they can only both be passed on if each parent has one of them.');
+                    }
+                }
                 $use = ['locus' => $locus, 'allele' => $allele];
             } else {
                 $gene = null;
@@ -443,7 +449,7 @@ class BreedingManager extends Service {
         $guaranteed = [];
         foreach ($used as $use) {
             if ($use['locus']) {
-                $guaranteed[$use['locus']] = $use['allele'];
+                $guaranteed[$use['locus']][] = $use['allele'];
             }
         }
 
@@ -453,8 +459,11 @@ class BreedingManager extends Service {
             $fromSire = $sirePair[random_int(0, 1)];
             $fromDam = $damPair[random_int(0, 1)];
 
-            if (isset($guaranteed[$locus]) && $fromSire !== $guaranteed[$locus] && $fromDam !== $guaranteed[$locus]) {
-                $allele = $guaranteed[$locus];
+            if (count($guaranteed[$locus] ?? []) == 2) {
+                // Two items on one locus, such as Roan and Merle: the foal gets one from each parent, which readItems() checked is possible
+                [$fromSire, $fromDam] = $guaranteed[$locus];
+            } elseif (isset($guaranteed[$locus]) && $fromSire !== $guaranteed[$locus][0] && $fromDam !== $guaranteed[$locus][0]) {
+                $allele = $guaranteed[$locus][0];
                 $carriers = array_values(array_filter(['sire', 'dam'], fn ($parent) => in_array($allele, $parent == 'sire' ? $sirePair : $damPair, true)));
                 if ($carriers[random_int(0, count($carriers) - 1)] == 'sire') {
                     $fromSire = $allele;

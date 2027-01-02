@@ -148,6 +148,15 @@
             function locusOdds(locus, sirePair, damPair, guaranteed) {
                 const order = genetics.loci[locus];
                 const sort = pair => pair.slice().sort((a, b) => (a === 'n' ? -1 : order.indexOf(a)) - (b === 'n' ? -1 : order.indexOf(b)));
+                // Two items on one locus, such as Roan and Merle: the foal always gets both
+                if (guaranteed && guaranteed.length > 1) {
+                    const [a, b] = guaranteed;
+                    if ((sirePair.includes(a) && damPair.includes(b)) || (sirePair.includes(b) && damPair.includes(a))) return [{
+                        pair: sort(guaranteed),
+                        p: 1
+                    }];
+                }
+                guaranteed = guaranteed && guaranteed[0];
                 const out = {};
                 const add = (pair, p) => {
                     const key = sort(pair).join('|');
@@ -202,6 +211,16 @@
                 return genetics.coats[''][base];
             }
 
+            // What Roan shows as with the genes that depend on it, as App\Helpers\Genetics names it
+            function roanPattern(roan, distribution) {
+                if (!roan.includes('R')) return null;
+                const merle = roan.includes('Mr');
+                const tortoiseshell = distribution.filter(a => a === 'trt').length;
+                if (merle && distribution.includes('Str')) return tortoiseshell ? 'Tabby Roan' : 'Striped Roan';
+                if (tortoiseshell === 2) return 'Tortoiseshell Roan';
+                return merle ? 'Merle Roan' : 'Roan';
+            }
+
             function preview(sire, dam, usedItems) {
                 const $box = $('#breedingPreview');
                 if (!sire || !dam || !sire.genes || !dam.genes) {
@@ -214,7 +233,7 @@
                 usedItems.forEach(use => {
                     if (use.gene && use.gene.includes(':')) {
                         const [locus, allele] = use.gene.split(':');
-                        guaranteed[locus] = allele;
+                        (guaranteed[locus] = guaranteed[locus] || []).push(allele);
                     }
                 });
 
@@ -254,7 +273,9 @@
                     msfmsf: ' (Mushroom)',
                     nPr: ' (carries Primal)',
                     PrPr: ' (carries Primal)',
-                    PrD: ' (Primal Dun)'
+                    PrD: ' (Primal Dun)',
+                    nMr: ' (carries Merle)',
+                    MrMr: ' (carries Merle)'
                 };
                 Object.keys(genetics.loci).filter(locus => locus === 'mushroom' || !coatLoci.includes(locus)).forEach(locus => {
                     if (odds[locus].length === 1 && odds[locus][0].pair.join('') === 'nn') return;
@@ -262,6 +283,15 @@
                         .map(o => o.pair.join('') + (notes[o.pair.join('')] || '') + ' ' + pct(o.p)).join(', ');
                     $genes.append($('<li>').text(text));
                 });
+                // Merle, Striped and Tortoiseshell depend on Roan, so the chance of each pattern is worked out from both genes
+                const patterns = {};
+                odds.roan.forEach(r => odds.distribution.forEach(d => {
+                    const name = roanPattern(r.pair, d.pair);
+                    if (name) patterns[name] = (patterns[name] || 0) + r.p * d.p;
+                }));
+                if (Object.keys(patterns).some(name => name !== 'Roan')) {
+                    $genes.append($('<li>').text('Shows as: ' + Object.entries(patterns).sort((a, b) => b[1] - a[1]).map(([name, p]) => name + ' ' + pct(p)).join(', ')));
+                }
                 if (!$genes.children().length) $genes.append($('<li class="text-muted">').text('None'));
 
                 const tags = usedItems.map(use => use.tag);

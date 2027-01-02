@@ -30,6 +30,14 @@ class Genetics {
                 $errors[] = '"'.$gene.'" is the old way to write Mushroom. Use msfmsf if it shows, or nmsf if it\'s only carried.';
                 continue;
             }
+            if (preg_match('/^(nRn|Rnn|RnRn|Rn_)$/', $gene)) {
+                $errors[] = '"'.$gene.'" is the old way to write Roan. Use nR or RR.';
+                continue;
+            }
+            if (preg_match('/^(Mr(Str|trt)|(Str|trt)Mr)$/', $gene)) {
+                $errors[] = '"'.$gene.'" is the old way to write Merle. It shares a locus with Roan now, such as nMr or MrR, and Striped and Tortoiseshell are written separately.';
+                continue;
+            }
             if (!isset($pairs[$gene])) {
                 $errors[] = '"'.$gene.'" is not a gene in this breed. Capital letters matter, and each gene needs both copies, such as nCr or CrCr.';
                 continue;
@@ -288,10 +296,31 @@ class Genetics {
         if ($primal && !$showsPrimal) {
             $carried[] = 'Primal';
         }
-        foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', $showsPrimal ? 'Primal Dun' : 'Dun'], 'roan' => ['Rn', 'Roan']] as $locus => [$allele, $name]) {
+        foreach (['sooty' => ['Sty', 'Sooty'], 'pangare' => ['P', 'Pangare'], 'dun' => ['D', $showsPrimal ? 'Primal Dun' : 'Dun']] as $locus => [$allele, $name]) {
             if ($count($locus, $allele)) {
                 $shown[] = $name;
             }
+        }
+
+        // Roan, and the patterns that only show with it. Striped needs Merle too, and Tortoiseshell needs two copies
+        $roan = $count('roan', 'R');
+        $merle = $count('roan', 'Mr');
+        $striped = $count('distribution', 'Str');
+        $tortoiseshell = $count('distribution', 'trt');
+        $showsStriped = $roan && $merle && $striped;
+        $showsTortoiseshell = $roan && $tortoiseshell == 2;
+        if ($showsStriped && !$tortoiseshell) {
+            // Goes before the coat, e.g. "Striped Chestnut Roan"
+            array_unshift($shown, 'Striped');
+        } elseif ($showsStriped) {
+            $shown[] = 'Tabby';
+        } elseif ($showsTortoiseshell) {
+            $shown[] = 'Tortoiseshell';
+        } elseif ($roan && $merle) {
+            $shown[] = 'Merle';
+        }
+        if ($roan) {
+            $shown[] = 'Roan';
         }
 
         // White markings
@@ -348,23 +377,21 @@ class Genetics {
             }
         }
         if ($count('carto', 'Ct')) {
-            if ($hasWhite || $count('roan', 'Rn')) {
+            if ($hasWhite || $roan) {
                 $shown[] = 'Carto';
             } else {
                 $carried[] = 'Carto';
             }
         }
-        $tortoiseshell = $count('distribution', 'trt');
-        if ($count('distribution', 'Mr')) {
-            $shown[] = $tortoiseshell ? 'Tortoiseshell Merle' : 'Merle';
+        if ($striped && !$showsStriped) {
+            $carried[] = 'Striped';
         }
-        if ($count('distribution', 'Str')) {
-            $shown[] = 'Striped';
-        }
-        if ($tortoiseshell == 2) {
-            $shown[] = 'Tortoiseshell';
-        } elseif ($tortoiseshell && !$count('distribution', 'Mr')) {
+        if ($tortoiseshell && !$showsTortoiseshell && !$showsStriped) {
             $carried[] = 'Tortoiseshell';
+        }
+        // Merle is only listed when there's no pattern gene to list instead
+        if ($merle && !$roan && !$striped && !$tortoiseshell) {
+            $carried[] = 'Merle';
         }
 
         // Words are separated by spaces only, e.g. "Chestnut Tobiano Holstein"

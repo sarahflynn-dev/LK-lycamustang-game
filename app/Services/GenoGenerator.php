@@ -251,8 +251,13 @@ class GenoGenerator extends Service {
         if (in_array('Primal', $mutations) && !in_array('Dun', $markings)) {
             throw new \Exception('Primal only shows with Dun, so please pick Dun as a modifier too.');
         }
-        if (count(array_intersect($mutations, ['Merle', 'Striped', 'Tortoiseshell'])) > 2) {
-            throw new \Exception('A Geno can only have two of Merle, Striped and Tortoiseshell.');
+        foreach (['Merle', 'Tortoiseshell', 'Striped'] as $trait) {
+            if (in_array($trait, $mutations) && !in_array('Roan', $markings)) {
+                throw new \Exception($trait.' only shows with Roan, so please pick Roan as a modifier too.');
+            }
+        }
+        if (in_array('Striped', $mutations) && !in_array('Merle', $mutations)) {
+            throw new \Exception('Striped only shows with Merle and Roan, so please pick Merle as a mutation too.');
         }
         foreach ($markings as $trait) {
             if (isset(self::APPALOOSAS[$trait])) {
@@ -527,7 +532,7 @@ class GenoGenerator extends Service {
         'Sooty'          => ['sooty' => 'Sty'],
         'Pangare'        => ['pangare' => 'P'],
         'Dun'            => ['dun' => 'D'],
-        'Roan'           => ['roan' => 'Rn'],
+        'Roan'           => ['roan' => 'R'],
         'Tobiano'        => ['tobiano' => 'T'],
         'Sabino'         => ['sabino' => 'Sb'],
         'Overo'          => ['overo' => 'O'],
@@ -548,7 +553,7 @@ class GenoGenerator extends Service {
         'Peony'         => ['peony' => 'Py'],
         'Monarch'       => ['monarch' => 'Kb'],
         'Carto'         => ['carto' => 'Ct'],
-        'Merle'         => ['distribution' => 'Mr'],
+        'Merle'         => ['roan' => 'Mr'],
         'Striped'       => ['distribution' => 'Str'],
         'Tortoiseshell' => ['distribution' => 'trt'],
     ];
