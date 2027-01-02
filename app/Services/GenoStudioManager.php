@@ -2,15 +2,26 @@
 
 namespace App\Services;
 
+use App\Facades\Notifications;
 use App\Helpers\Genetics;
+use App\Models\Feature\Feature;
 use App\Models\Mustang\GenoEdit;
 use App\Models\Mustang\Mustang;
+use App\Models\Mustang\MustangFeature;
+use App\Models\Sales\SalesMustang;
 use App\Models\Species\Subtype;
 use App\Models\User\User;
 use App\Models\User\UserItem;
 use Illuminate\Support\Facades\DB;
 
 class GenoStudioManager extends Service {
+    /**
+     * Whether the last re-roll was lost to Lethal White Syndrome.
+     *
+     * @var bool
+     */
+    public $isLost = false;
+
     /**
      * Lists every allele with the trait it belongs to, for menus.
      *
@@ -47,15 +58,16 @@ class GenoStudioManager extends Service {
     }
 
     /**
-     * Lists the Geno Studio items a user has free.
+     * Lists the items a user has free that change Genos.
      *
-     * @param User $user
+     * @param User   $user
+     * @param string $tag
      *
      * @return \Illuminate\Support\Collection each item, with how many they have as "owned"
      */
-    public function items($user) {
+    public function items($user, $tag = 'geno-studio') {
         return UserItem::where('user_id', $user->id)->where('count', '>', 0)
-            ->whereHas('item.tags', fn ($query) => $query->where('tag', 'geno-studio')->where('is_active', 1))
+            ->whereHas('item.tags', fn ($query) => $query->where('tag', $tag)->where('is_active', 1))
             ->with('item.tags')->get()->groupBy('item_id')->map(function ($stacks) {
                 $item = $stacks->first()->item;
                 $item->owned = $stacks->sum(fn ($stack) => max(0, $stack->availableQuantity));
@@ -111,17 +123,49 @@ class GenoStudioManager extends Service {
             $before = $this->describe($geno);
             $after = $this->result($geno, $tag, true)['after'];
 
-            HorseManager::spendItem($user, $itemId, 'Used in Geno Studio', 'Used on '.$geno->fullName);
+            return $this->commitReturn($this->save($geno, $tag->item, $before, $after, $user, 'Geno Studio'));
+        } catch (\Exception $e) {
+            $this->setError('error', $e->getMessage());
+        }
 
-            $geno->update(array_intersect_key($after, array_flip(['genotype', 'phenotype', 'anomaly', 'sex', 'temperament'])));
-            if ($after['subtype_id'] != $geno->image?->subtype_id) {
-                $geno->image->update(['subtype_id' => $after['subtype_id']]);
-            }
+        return $this->rollbackReturn(false);
+    }
 
-            $edit = GenoEdit::create(['mustang_id' => $geno->id, 'user_id' => $user->id, 'item_id' => $itemId, 'item_name' => $tag->item->name, 'old' => $before, 'new' => $this->describe($geno->fresh())]);
-            if (!(new MustangManager)->createLog($user->id, null, null, null, $geno->id, 'Geno Studio', 'Used '.e($tag->item->name).': '.e($before['genotype']).' to '.e($after['genotype']), 'mustang', true, $before, $edit->new)) {
-                throw new \Exception('The change couldn\'t be logged.');
+    /**
+     * Uses an item to re-roll a Geno. One with no lineage is drawn like a new random import, and one with parents becomes
+     * a new foal of theirs. A foal with Lethal White Syndrome is removed.
+     *
+     * @param Mustang $geno
+     * @param int     $itemId
+     * @param User    $user
+     *
+     * @return bool|GenoEdit check $isLost for whether the Geno was removed
+     */
+    public function rerollWithItem($geno, $itemId, $user) {
+        DB::beginTransaction();
+
+        try {
+            User::where('id', $user->id)->lockForUpdate()->first();
+            $geno = Mustang::where('id', $geno->id)->lockForUpdate()->first();
+            if (!$type = $geno?->rerollType($user)) {
+                throw new \Exception('This Geno can\'t be re-rolled. It needs at least one edit left, can\'t be in a design request, trade or transfer, and needs either no lineage or two parents on the site.');
             }
+            $item = $this->items($user, self::REROLL_TAGS[$type])->firstWhere('id', (int) $itemId);
+            if (!$item) {
+                throw new \Exception('Please pick an item from your inventory.');
+            }
+            $name = $geno->fullName;
+            $before = $this->describe($geno);
+            $draw = $type == 'foal' ? $this->drawFoal($geno) : $this->drawImport();
+            $anomalies = $this->drawAnomalies();
+            $after = $this->describe($geno, ['anomaly' => $anomalies ? implode(', ', $anomalies) : null] + $draw);
+            $edit = $this->save($geno, $item, $before, $after, $user, $type == 'foal' ? 'Foal Re-Roll' : 'Geno Re-Roll');
+
+            if ($isLost = Genetics::isLethal(Genetics::parse($after['genotype']))) {
+                Notifications::create('GENO_REROLL_FAILED', $user, ['geno_id' => e($name)]);
+                (new MustangManager)->removeMustang($geno->fresh());
+            }
+            $this->isLost = $isLost;
 
             return $this->commitReturn($edit);
         } catch (\Exception $e) {
@@ -129,6 +173,161 @@ class GenoStudioManager extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Whether a Geno's parents can have a foal with Lethal White Syndrome.
+     *
+     * @param Mustang $geno
+     *
+     * @return bool
+     */
+    public function canBeLethal($geno) {
+        [$sire, $dam] = $this->parents($geno);
+        if (!$sire) {
+            return false;
+        }
+        [$sireGenes, $damGenes] = $this->parentGenes($geno, $sire, $dam);
+        foreach (config('lorekeeper.genetics.lethal') as $locus => $allele) {
+            if (in_array($allele, $sireGenes[$locus], true) && in_array($allele, $damGenes[$locus], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Gets a Geno's parents, if both are on the site with genotypes that can be read.
+     *
+     * @param Mustang $geno
+     *
+     * @return array the sire and dam, or nulls
+     */
+    public function parents($geno) {
+        $lineage = $geno->lineage;
+        if (!$lineage?->sire_id || !$lineage->dam_id) {
+            return [null, null];
+        }
+        $parents = Mustang::withTrashed()->whereIn('id', [$lineage->sire_id, $lineage->dam_id])->with('image')->get()->keyBy('id');
+        $sire = $parents->get($lineage->sire_id);
+        $dam = $parents->get($lineage->dam_id);
+
+        return $sire && $dam && count(array_filter($this->parentGenes($geno, $sire, $dam))) == 2 ? [$sire, $dam] : [null, null];
+    }
+
+    /**
+     * Draws a new foal of a Geno's parents. It can have Lethal White Syndrome.
+     *
+     * @param Mustang $geno
+     *
+     * @return array
+     */
+    private function drawFoal($geno) {
+        if (SalesMustang::where('mustang_id', $geno->id)->whereHas('sales')->exists()) {
+            throw new \Exception('This Geno is listed in a sale post, so it can\'t be re-rolled.');
+        }
+        [$sire, $dam] = $this->parents($geno);
+        [$sireGenes, $damGenes] = $this->parentGenes($geno, $sire, $dam);
+
+        return (new BreedingManager)->offspring($sire, $dam, $sireGenes, $damGenes, true);
+    }
+
+    /**
+     * Draws a Geno like a random import. It never has Lethal White Syndrome.
+     *
+     * @return array
+     */
+    private function drawImport() {
+        $limits = ['anomalies' => 0] + ImportService::randomLimits();
+        for ($try = 0; $try < 200; $try++) {
+            $draw = (new GenoGenerator)->draw($limits);
+            if (!Genetics::isLethal(Genetics::parse($draw['genotype']))) {
+                return $draw;
+            }
+        }
+        throw new \Exception('This Geno couldn\'t be re-rolled. Please let staff know.');
+    }
+
+    /**
+     * Draws a re-rolled Geno's abnormalities, by the chances in REROLL_ANOMALIES.
+     *
+     * @return array
+     */
+    private function drawAnomalies() {
+        $roll = random_int(1, 100);
+        foreach (self::REROLL_ANOMALIES as $count => $chance) {
+            $roll -= $chance;
+            if ($roll <= 0) {
+                break;
+            }
+        }
+        $names = array_values(self::anomalies());
+        $picked = [];
+        while (count($picked) < $count) {
+            $picked[] = array_splice($names, random_int(0, count($names) - 1), 1)[0];
+        }
+
+        return $picked;
+    }
+
+    /**
+     * Replaces a Geno's traits with the ones that show in its genotype, and its abnormalities.
+     *
+     * @param Mustang $geno
+     */
+    private function replaceTraits($geno) {
+        if (!$geno->image) {
+            return;
+        }
+        $geno->image->features()->delete();
+        $names = array_unique(array_merge(Genetics::read($geno->genotype)['traits'], $this->anomaliesOf($geno)));
+        foreach (Feature::whereIn('name', $names)->orderBy('id')->get()->unique('name') as $feature) {
+            MustangFeature::create(['mustang_image_id' => $geno->image->id, 'feature_id' => $feature->id, 'mustang_type' => 'Mustang']);
+        }
+    }
+
+    /**
+     * Lists the names of a Geno's traits.
+     *
+     * @param Mustang $geno
+     *
+     * @return array
+     */
+    private function traitsOf($geno) {
+        return $geno->image ? MustangFeature::where('mustang_type', 'Mustang')->where('mustang_image_id', $geno->image->id)->orderBy('id')->get()->pluck('feature.name')->filter()->values()->all() : [];
+    }
+
+    /**
+     * Spends the item, changes the Geno and its traits, and logs it. This counts as one of the Geno's edits.
+     *
+     * @param Mustang               $geno
+     * @param \App\Models\Item\Item $item
+     * @param array                 $before
+     * @param array                 $after
+     * @param User                  $user
+     * @param string                $type   what the logs call it
+     *
+     * @return GenoEdit
+     */
+    private function save($geno, $item, $before, $after, $user, $type) {
+        HorseManager::spendItem($user, $item->id, $type == 'Geno Studio' ? 'Used in Geno Studio' : 'Used to Re-Roll Geno', 'Used on '.$geno->fullName);
+
+        $geno->update(array_intersect_key($after, array_flip(['genotype', 'phenotype', 'anomaly', 'sex', 'temperament'])));
+        if ($after['subtype_id'] != $geno->image?->subtype_id) {
+            $geno->image->update(['subtype_id' => $after['subtype_id']]);
+        }
+
+        $before['traits'] = $this->traitsOf($geno);
+        $geno = $geno->fresh();
+        $this->replaceTraits($geno);
+
+        $edit = GenoEdit::create(['mustang_id' => $geno->id, 'user_id' => $user->id, 'item_id' => $item->id, 'item_name' => $item->name, 'old' => $before, 'new' => $this->describe($geno) + ['traits' => $this->traitsOf($geno)]]);
+        if (!(new MustangManager)->createLog($user->id, null, null, null, $geno->id, $type, 'Used '.e($item->name).': '.e($before['genotype']).' to '.e($after['genotype']), 'mustang', true, $before, $edit->new)) {
+            throw new \Exception('The change couldn\'t be logged.');
+        }
+
+        return $edit;
     }
 
     /**
@@ -352,25 +551,6 @@ class GenoStudioManager extends Service {
     }
 
     /**
-     * Gets a Geno's parents, if both are on the site with genotypes that can be read.
-     *
-     * @param Mustang $geno
-     *
-     * @return array the sire and dam, or nulls
-     */
-    private function parents($geno) {
-        $lineage = $geno->lineage;
-        if (!$lineage?->sire_id || !$lineage->dam_id) {
-            return [null, null];
-        }
-        $parents = Mustang::withTrashed()->whereIn('id', [$lineage->sire_id, $lineage->dam_id])->with('image')->get()->keyBy('id');
-        $sire = $parents->get($lineage->sire_id);
-        $dam = $parents->get($lineage->dam_id);
-
-        return $sire && $dam && count(array_filter($this->parentGenes($geno, $sire, $dam))) == 2 ? [$sire, $dam] : [null, null];
-    }
-
-    /**
      * Gets the genes a Geno's parents had when it was born. Uses what they have now if that wasn't saved, or can't be read anymore.
      *
      * @param Mustang $geno
@@ -443,6 +623,16 @@ class GenoStudioManager extends Service {
     | and one of the Geno's edits.
     |
     */
+
+    /**
+     * The item tag each kind of re-roll uses.
+     */
+    public const REROLL_TAGS = ['import' => 'reroll_import_geno', 'foal' => 'reroll_lineaged_geno'];
+
+    /**
+     * How many abnormalities a re-roll gives => the chance, out of 100. The old ones are always lost.
+     */
+    public const REROLL_ANOMALIES = [0 => 90, 1 => 5, 2 => 5];
 
     /**
      * What an item can do, and the kind of target each one needs.

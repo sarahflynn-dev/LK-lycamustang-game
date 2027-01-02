@@ -118,6 +118,51 @@ class GenoController extends Controller {
     }
 
     /**
+     * Shows the Re-Roll Geno or Re-Roll Foal window.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function getReroll(GenoStudioManager $service, $id) {
+        $this->checkOwner();
+        $type = $this->mustang->rerollType(Auth::user()) ?? abort(404);
+
+        return view('mustang.geno._reroll_modal', [
+            'geno'        => $this->mustang,
+            'isFoal'      => $type == 'foal',
+            'canBeLethal' => $type == 'foal' && $service->canBeLethal($this->mustang),
+            'items'       => $service->items(Auth::user(), $service::REROLL_TAGS[$type]),
+        ]);
+    }
+
+    /**
+     * Re-rolls a Geno with an item.
+     *
+     * @param int $id
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function postReroll(Request $request, GenoStudioManager $service, $id) {
+        $this->checkOwner();
+        if ($edit = $service->rerollWithItem($this->mustang, (int) $request->input('item_id'), Auth::user())) {
+            if ($service->isLost) {
+                flash('You re-rolled your breeding, but it was non-viable. Your items have been consumed.')->error();
+
+                // Its own page is gone
+                return redirect()->to('mustangs/genos');
+            }
+            flash(e($this->mustang->fullName).' is now '.e($edit->new['phenotype']).' ('.e($edit->new['genotype']).').')->success();
+        } else {
+            foreach ($service->errors()->getMessages()['error'] as $error) {
+                flash(e($error))->error();
+            }
+        }
+
+        return redirect()->back();
+    }
+
+    /**
      * Shows a Geno's profile.
      *
      * @param int $id

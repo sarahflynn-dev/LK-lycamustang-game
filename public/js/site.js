@@ -59,5 +59,10 @@ function showHexColors() {
     });
 }
 $(document).ready(showHexColors);
+// The re-roll button on a Geno
+$(document).on('click', '.geno-reroll', function() {
+    $(this).tooltip('hide');
+    loadModal($(this).data('url'), $(this).data('heading'));
+});
 // Boxes and lists that load later
 $(document).ajaxComplete(function() { setTimeout(showHexColors); });

@@ -356,14 +356,15 @@ class BreedingManager extends Service {
      * @param Mustang $dam
      * @param array   $sireGenes
      * @param array   $damGenes
+     * @param bool    $canFail   whether it can have Lethal White Syndrome, as when breeding
      *
      * @return array sex, temperament, subtype_id, genotype and anomaly
      */
-    public function offspring($sire, $dam, $sireGenes, $damGenes) {
-        // Only one that could be born
+    public function offspring($sire, $dam, $sireGenes, $damGenes, $canFail = false) {
+        // Only one that could be born, unless it can fail
         for ($try = 0; $try < 200; $try++) {
             $foal = $this->foal($sire, $dam, $sireGenes, $damGenes, []);
-            if (!Genetics::isLethal(Genetics::parse($foal['genotype']))) {
+            if ($canFail || !Genetics::isLethal(Genetics::parse($foal['genotype']))) {
                 return $foal;
             }
         }

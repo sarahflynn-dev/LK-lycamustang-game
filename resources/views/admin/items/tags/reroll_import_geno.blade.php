@@ -1,0 +1,1 @@
+<p>This tag has no settings. Players use this item with the dice button on their own Genos that have no lineage. The Geno is drawn again within the same limits as a random import, without staff approval. It uses up the item and one of the Geno's edits.</p>

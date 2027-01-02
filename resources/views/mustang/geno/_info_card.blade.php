@@ -11,6 +11,8 @@
     $editsLeft = $geno->genoEditsLeft;
     $tabId = 'geno-' . $geno->id;
     $editsPill = '<span class="badge badge-pill geno-edits ' . ($editsLeft ? 'badge-success' : 'badge-secondary') . '" title="Edits left: how many more times this Geno can be changed"><i class="geno-edits-icon" aria-hidden="true"></i><span class="sr-only">Edits left:</span><span class="geno-edits-count">' . $editsLeft . '/' . \App\Models\Mustang\Mustang::GENO_EDITS . '</span></span>';
+    // The owner can re-roll a Geno with no lineage, or with two parents
+    $rerollType = $geno->rerollType(Auth::user());
 @endphp
 <div class="card mustang-bio geno-card {{ $iconLabels ? 'geno-card-compact' : '' }} w-100">
     <div class="card-header">
@@ -35,6 +37,7 @@
             {{-- My Genos and the Geno masterlist: the Edits pill is up here, rather than in the card's body --}}
             @if ($iconLabels)
                 {!! $editsPill !!}
+                @includeWhen($rerollType, 'mustang.geno._reroll_button')
             @endif
         </div>
         @if ($withTabs)
@@ -59,7 +62,10 @@
     <div class="card-body {{ $withTabs ? 'tab-content' : '' }}">
         <div class="{{ $withTabs ? 'tab-pane fade show active' : '' }}" id="info-{{ $tabId }}">
             @if (!$iconLabels)
-                <div class="mb-2">{!! $editsPill !!}</div>
+                <div class="mb-2 d-flex" style="gap: 6px;">
+                    {!! $editsPill !!}
+                    @includeWhen($rerollType, 'mustang.geno._reroll_button')
+                </div>
             @endif
             @foreach (['Phenotype' => $geno->phenotype, 'Genotype' => $geno->genotype, 'Build' => $geno->image?->subtype?->name] as $label => $value)
                 <div class="row no-gutters">

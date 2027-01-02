@@ -136,7 +136,6 @@ return [
         'background_color' => '#4f6b3a',
     ],
 
-    // Used up when sending a patrol, for better stats, more rewards or a shorter trip.
     // Used up in the Geno Studio, to change a Geno without staff approval.
     'geno-studio' => [
         'name'             => 'Geno Studio',
@@ -144,6 +143,21 @@ return [
         'background_color' => '#7a3f5c',
     ],
 
+    // Used up with the dice button on a Geno that has no lineage, to draw it again like a random import.
+    'reroll_import_geno' => [
+        'name'             => 'Re-Roll Import Geno',
+        'text_color'       => '#ffffff',
+        'background_color' => '#b2501f',
+    ],
+
+    // Used up with the repeat button on a Geno with two parents, to draw a new foal of theirs.
+    'reroll_lineaged_geno' => [
+        'name'             => 'Re-Roll Lineaged Geno',
+        'text_color'       => '#ffffff',
+        'background_color' => '#8f3f17',
+    ],
+
+    // Used up when sending a patrol, for better stats, more rewards or a shorter trip.
     'patrol' => [
         'name'             => 'Patrol',
         'text_color'       => '#ffffff',

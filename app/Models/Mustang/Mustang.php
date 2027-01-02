@@ -18,6 +18,7 @@ use App\Models\Traits\Likeable;
 use App\Models\Traits\WearsEquipment;
 use App\Models\User\User;
 use App\Models\User\UserMustangLog;
+use App\Services\GenoStudioManager;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\Rule;
@@ -485,6 +486,24 @@ class Mustang extends Model {
      */
     public function getGenoEditsLeftAttribute() {
         return max(0, self::GENO_EDITS - $this->genoEditsUsed);
+    }
+
+    /**
+     * How a user can re-roll this Geno with an item, if it's theirs, has edits left and is free.
+     *
+     * @param User|null $user
+     *
+     * @return string|null "import" if it has no known ancestors, "foal" if both parents can be bred again, or null
+     */
+    public function rerollType($user) {
+        if (!$user || !$this->is_geno || !$this->is_visible || $this->user_id != $user->id || $this->genoEditsLeft < 1 || !$this->isAvailable) {
+            return null;
+        }
+        if (!$this->lineage?->hasAncestors) {
+            return 'import';
+        }
+
+        return array_filter((new GenoStudioManager)->parents($this)) ? 'foal' : null;
     }
 
     /**

@@ -127,7 +127,7 @@
                 @foreach ($breeding['breedings'] as $bred)
                     <li>
                         {!! $bred->sire?->displayName ?? 'A deleted stallion' !!} &times; {!! $bred->dam?->displayName ?? 'a deleted mare' !!}:
-                        {!! $bred->genos->map(fn($geno) => '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: ($bred->geno_ids ? 'no Genos left' : 'failed due to LWS') !!}
+                        {!! $bred->genos->map(fn($geno) => $geno->trashed() && \App\Helpers\Genetics::isLethal(\App\Helpers\Genetics::parse($geno->genotype)) ? '<span class="text-danger">Lethal White Syndrome (LWS)</span>' : '<a href="' . $geno->url . '">' . e($geno->phenotype ?: 'Geno') . '</a>')->implode(', ') ?: ($bred->geno_ids ? 'no Genos left' : 'failed due to LWS') !!}
                         @if ($bred->items)
                             <span class="small text-muted">(used {{ collect($bred->items)->map(fn($use) => $use['item'] . ($use['gene'] ? ': ' . str_replace(':', ' ', $use['gene']) : ''))->implode(', ') }})</span>
                         @endif

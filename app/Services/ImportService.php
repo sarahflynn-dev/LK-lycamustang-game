@@ -60,6 +60,17 @@ class ImportService extends Service {
     }
 
     /**
+     * Gets the limits of a random import.
+     *
+     * @return array
+     */
+    public static function randomLimits() {
+        $preset = GenoPreset::find((int) Settings::get('import_preset_id'));
+
+        return $preset ? $preset->limits : self::limits();
+    }
+
+    /**
      * Imports a random Geno.
      *
      * @param User $user
@@ -68,9 +79,7 @@ class ImportService extends Service {
      */
     public function random($user) {
         return $this->import(Game::setting('import_random_cost'), 'a random import', $user, function ($generator) {
-            $preset = GenoPreset::find((int) Settings::get('import_preset_id'));
-
-            return $generator->draw($preset ? $preset->limits : self::limits());
+            return $generator->draw(self::randomLimits());
         });
     }
 

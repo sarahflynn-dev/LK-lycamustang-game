@@ -1400,29 +1400,7 @@ class MustangManager extends Service {
                 throw new \Exception('Failed to log admin action.');
             }
 
-            // Delete associated bookmarks
-            MustangBookmark::where('mustang_id', $mustang->id)->delete();
-
-            // Delete associated features and images
-            // Images use soft deletes
-            foreach ($mustang->images as $image) {
-                $image->features()->delete();
-                $image->delete();
-            }
-
-            // Delete associated currencies
-            MustangCurrency::where('mustang_id', $mustang->id)->delete();
-
-            // Delete associated design updates, giving back any registration fee still waiting on staff
-            // Design updates use soft deletes
-            foreach (MustangDesignUpdate::where('mustang_id', $mustang->id)->where('status', 'Pending')->get() as $update) {
-                (new DesignUpdateManager)->refundFee($update);
-            }
-            MustangDesignUpdate::where('mustang_id', $mustang->id)->delete();
-
-            // Delete mustang
-            // This is a soft delete, so the mustang still kind of exists
-            $mustang->delete();
+            $this->removeMustang($mustang);
 
             return $this->commitReturn(true);
         } catch (\Exception $e) {
@@ -1430,6 +1408,37 @@ class MustangManager extends Service {
         }
 
         return $this->rollbackReturn(false);
+    }
+
+    /**
+     * Removes a mustang and what's attached to it. Callers check that it can go, and use a transaction.
+     *
+     * @param Mustang $mustang
+     */
+    public function removeMustang($mustang) {
+        // Delete associated bookmarks
+        MustangBookmark::where('mustang_id', $mustang->id)->delete();
+
+        // Delete associated features and images
+        // Images use soft deletes
+        foreach ($mustang->images as $image) {
+            $image->features()->delete();
+            $image->delete();
+        }
+
+        // Delete associated currencies
+        MustangCurrency::where('mustang_id', $mustang->id)->delete();
+
+        // Delete associated design updates, giving back any registration fee still waiting on staff
+        // Design updates use soft deletes
+        foreach (MustangDesignUpdate::where('mustang_id', $mustang->id)->where('status', 'Pending')->get() as $update) {
+            (new DesignUpdateManager)->refundFee($update);
+        }
+        MustangDesignUpdate::where('mustang_id', $mustang->id)->delete();
+
+        // Delete mustang
+        // This is a soft delete, so the mustang still kind of exists
+        $mustang->delete();
     }
 
     /**

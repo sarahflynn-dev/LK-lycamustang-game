@@ -30,6 +30,21 @@ class MustangLineage extends Model {
     }
 
     /**
+     * Whether any ancestor is known.
+     *
+     * @return bool
+     */
+    public function getHasAncestorsAttribute() {
+        foreach (array_keys(self::ANCESTORS) as $key) {
+            if ($this[$key.'_id'] || $this[$key.'_name']) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Gets the ancestors a number of generations back (1 for parents, 2 for grandparents, and so on).
      *
      * @param int $generation

@@ -218,6 +218,9 @@ Route::group(['prefix' => 'geno', 'namespace' => 'Mustangs'], function () {
     Route::get('{id}/studio/preview', 'GenoController@getStudioPreview');
     Route::post('{id}/studio', 'GenoController@postStudio');
 
+    Route::get('{id}/reroll', 'GenoController@getReroll');
+    Route::post('{id}/reroll', 'GenoController@postReroll');
+
     Route::post('{id}/approval', 'GenoController@postMustangApproval');
     Route::get('{id}/approval', 'GenoController@getMustangApproval');
 });

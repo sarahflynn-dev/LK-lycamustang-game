@@ -990,6 +990,9 @@ a.dashboard-row:hover .dashboard-row-text strong { color: var(--lw-rust); text-d
 .geno-card-compact > .card-body > div { display: flex; flex: 1 1 auto; flex-direction: column; }
 .geno-card-compact .info-pills { margin-top: auto; padding-top: .55rem; }
 .geno-card .geno-edits { align-items: center; display: inline-flex; gap: 5px; height: 26px; justify-content: center; line-height: 14px; padding: 0 10px; }
+/* The re-roll button beside the edits pill, in the site's orange */
+.geno-card .geno-reroll { background-color: var(--lw-rust); border: 1px solid var(--lw-rust); color: #fff; cursor: pointer; flex-shrink: 0; font-size: 13px; }
+.geno-card .geno-reroll:hover, .geno-card .geno-reroll:focus { background-color: var(--lw-rust-dark); border-color: var(--lw-rust-dark); }
 /* The font's digits sit low in their line, so they're lifted to the middle */
 .geno-edits-count { margin-top: -1px; }
 /* The DNA and pencil in the edits pill: resources/icons/hugeicons/dna-edit-solid.svg, in the colour of the text */

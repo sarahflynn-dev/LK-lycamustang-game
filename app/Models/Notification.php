@@ -195,4 +195,5 @@ class Notification extends Model {
     public const BREEDING_SLOT_ACCEPTED = 1120;
     public const BREEDING_SLOT_ENDED = 1121;
     public const BREEDING_SLOT_USED = 1122;
+    public const GENO_REROLL_FAILED = 1123;
 }

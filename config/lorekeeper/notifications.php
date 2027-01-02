@@ -584,4 +584,11 @@ return [
         'message' => '<a href="{sender_url}">{sender_name}</a> used a breeding slot for <a href="{mustang_url}/breeding-slots">{mustang_name}</a>.',
         'url'     => 'breeding-slots',
     ],
+
+    // GENO_REROLL_FAILED
+    1123 => [
+        'name'    => 'Foal Re-Roll Failed',
+        'message' => 'Your rerolled {geno_id} has failed due to LWS. Your geno has been removed.',
+        'url'     => 'mustangs/genos',
+    ],
 ];
