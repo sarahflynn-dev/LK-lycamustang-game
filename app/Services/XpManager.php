@@ -540,6 +540,7 @@ class XpManager extends Service {
         }
         UserItem::whereIn('id', $stackIds)->lockForUpdate()->get();
         $stacks = $this->addonStacks($submission, $user, $saved);
+        $this->checkAddonCharacters($submission, $stacks->only($stackIds));
         $used = [];
         foreach ($stackIds as $key => $stackId) {
             $stack = $stacks->get((int) $stackId);
@@ -576,6 +577,24 @@ class XpManager extends Service {
         }
 
         return $addons;
+    }
+
+    /**
+     * Checks that the piece has someone each attached item can be used on.
+     *
+     * @param \App\Models\Gallery\GallerySubmission $submission
+     * @param \Illuminate\Support\Collection        $stacks
+     */
+    private function checkAddonCharacters($submission, $stacks) {
+        $linked = array_filter(['mustang' => $submission->mustangs()->exists(), 'handler' => $submission->handlers()->exists()]);
+        $problems = $stacks->filter(fn ($stack) => $stack['xp'] && !array_intersect_key($stack['xp'], $linked))->map(function ($stack) {
+            $types = implode(' or ', array_keys($stack['xp']));
+
+            return $stack['name'].' can only be used on a '.$types.', but no '.$types.' is linked to this piece. Add one, or remove the item.';
+        });
+        if ($problems->count()) {
+            throw new \Exception($problems->implode(' '));
+        }
     }
 
     /**

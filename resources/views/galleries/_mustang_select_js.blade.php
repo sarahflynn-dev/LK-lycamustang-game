@@ -100,6 +100,13 @@
                 $target.val(current);
                 if ($target.val() === null) $target.val('');
                 $target.data('selected', '');
+                // An item needs someone in the piece that it can be used on
+                var types = Object.keys(gives);
+                var usable = !types.length || list.some(function(character) {
+                    return gives[character.type] !== undefined;
+                });
+                var kind = types.join(' or ');
+                $(this).find('.xp-addon-error').text(usable ? '' : 'This can only be used on a ' + kind + ', but no ' + kind + ' is linked to this piece. Add one above, or remove the item.');
                 var code = $target.val();
                 if (code) extra[code] = (extra[code] || 0) + gives[code.split(':')[0]];
             });
@@ -131,6 +138,17 @@
             e.preventDefault();
             $(this).closest('.xp-addon').remove();
             update();
+        });
+        // Stops before the confirmation window, so that a chosen image isn't lost
+        $('#submitButton').on('click', function(e) {
+            var $errors = $form.find('.xp-addon-error:not(:empty)');
+            if (!$errors.length) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            $errors[0].closest('.xp-addon').scrollIntoView({
+                block: 'center'
+            });
+            $errors.first().closest('.xp-addon').find('.xp-addon-stack').focus();
         });
         $form.on('change', '.xp-select, .xp-addon-stack, .xp-addon-target', update);
 
